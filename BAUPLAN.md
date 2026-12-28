@@ -1,0 +1,53 @@
+# Bauplan: alle Features der Hauptwelt
+
+Der Nutzer hat am 2026-12-28 festgelegt: Eine Cloud-Sitzung baut nacheinander alle Features ein, die ein großes Farmspiel in seiner Hauptwelt hat, ohne zwischendurch auf Freigabe zu warten, **bis der Nutzer „Stop“ sagt**. Danach wird der ganze Code einmal auf Fehler geprüft und verbessert. Die Grafiken malt der Nutzer mit Claude an seinem PC weiter.
+
+## Feste Regeln
+- Zuerst `CLAUDE.md` und `files/NEUSTART_PROMPT.md` lesen. Neuere Nutzerregeln in `CLAUDE.md` gehen vor.
+- **Eigenständig bleiben:** Das bekannte Vorbild liefert nur Genre und Spielmechanik. Namen, Figuren, Texte, Symbole, Menüaufbau und Zahlen selbst entwerfen, passend zur Märchenwelt. Keine fremden Grafiken, Geräusche oder Texte.
+- **Keine Grafik aus dem alten Projekt fairy-bloom**, das alte Projekt nicht verändern.
+- **Kein Echtgeld**, keine Werbung, keine Kaufaufforderungen. Edelsteine (Arbeitstitel „Sternensplitter“) gibt es nur im Spiel zu verdienen.
+- **Nichts veröffentlichen:** kein Deployment, keine Webseite, Repo bleibt privat, keine Zugangsdaten im Code.
+- Fertige Gebäudegrafiken und die Skripte dafür (`grafik/muehle2`, `baeckerei`, `lagerhaus`, `tafel`, `gehege`, `fuers_spiel.py`) nicht verändern, damit es keine Konflikte mit der Malarbeit am PC gibt. Nur neue Dateien ergänzen.
+- Texte im Spiel auf Deutsch, kurz, ohne Emojis. Handy quer (932 x 430), sichere Ränder, große Knöpfe, Seiten zum Wischen.
+- Spielregeln bleiben rein und prüfbar: `tu(stand, aktion, jetzt)` ohne Anzeige, Zufall nur über die Saat im Spielstand, alle Zahlen in `daten.ts` (bei Bedarf in mehrere Datendateien teilen).
+- Spielstand: `VERSION` erhöhen und **alte Stände umwandeln, nie wegwerfen**. Es gibt einen echten Stand der Version 1. Dafür Tests schreiben.
+
+## Platzhalter für neue Grafiken
+- Selbst gebaut, schlicht, erkennbar. Erste Wahl: 3D mit `grafik/platzhalter.py` (`pip install bpy`, falls das in der Cloud geht). Sonst eigene SVG-Zeichnungen per Skript.
+- Jeder Platzhalter liegt als `grafik/platzhalter/<kennung>.png` plus `<kennung>.json` (`anker`), dann übernimmt ihn `fuers_spiel.py` später von selbst. Zusätzlich die fertige webp nach `spiel/public/grafik/` und den Eintrag in `spiel/src/grafik.json`, ohne vorhandene Einträge zu ändern.
+- Für jede neue Kennung einen Eintrag mit fertigem englischem Prompt in `grafik/grafikliste.py`, Regeln wie bei den vorhandenen (kein Sockel, keine Marken nennen).
+
+## Pakete in dieser Reihenfolge
+Nach jedem Paket: Tests, Typprüfung, Build, im Browser in Handygröße ansehen, committen, pushen, hier abhaken und einen Satz dazu schreiben.
+
+- [ ] 1. **Erfahrung und Level:** Punkte für Ernte, Tiere, Waren, Aufträge. Stufenaufstieg mit Belohnung und Übersicht, was neu ist. Freischaltungen für alles Weitere.
+- [ ] 2. **Shop und Bauen:** Gebäude, Felder, Gehege, Bäume, Deko kaufen und platzieren. Bearbeiten-Modus: verschieben, drehen, einlagern. Raster, Kollision, Vorschau in grün/rot. Bauzeit für Gebäude mit Richtfest zum Antippen.
+- [ ] 3. **Mehr Felder und Pflanzen:** mindestens 15 Sorten mit eigenen Zeiten, von Minuten bis Stunden. Saatgut-Rad zum Wischen.
+- [ ] 4. **Bäume und Büsche:** mehrmals ernten, danach verdorrt, Wiederbeleben oder Entfernen.
+- [ ] 5. **Mehr Tiere:** eigene Märchentiere mit Gehegen und eigenem Futter (zum Beispiel Mondkuh, Wolkenschaf, Trüffelschwein, Kräuterziege), Gehege-Platz wächst mit dem Level. Bienenstock mit Blumen in der Nähe. Haustiere, die Erfahrung bringen.
+- [ ] 6. **Mehr Werkstätten:** mindestens 12 mit Rezeptketten (Molkerei, Zuckermühle, Näherei, Grill, Saftpresse, Marmelade und so weiter). Warteschlange erweitern, Fertigstellen beschleunigen, Meistersterne durch Benutzung.
+- [ ] 7. **Lager getrennt:** Speicher für Ernte und Lagerhaus für Waren. Ausbau mit Baumaterial, das man beim Spielen findet.
+- [ ] 8. **Grundstück erweitern:** Land in Parzellen kaufen (Münzen, Level und Landmaterial). Hindernisse wie Bäume, Felsen und Tümpel mit Werkzeug wegräumen. Neues Land sichtbar mit Nebel oder Zaun abgegrenzt.
+- [ ] 9. **Aufträge ausbauen:** mehr Plätze, Lieferwagen mit Hin- und Rückfahrt, Erfahrung als Lohn, seltene Extras. Dazu ein Lieferschiff mit mehreren Kisten und Frist.
+- [ ] 10. **Besucher:** Dorfbewohner kommen auf die Farm und möchten etwas kaufen, annehmen oder freundlich ablehnen.
+- [ ] 11. **Marktstand:** eigene Waren mit Preis einstellen, Käufer kommen mit der Zeit auch offline. Dazu eine Zeitung mit Angeboten von erfundenen Nachbarn. So bauen, dass später echte Spieler dazukommen können.
+- [ ] 12. **Mine und Schmelze:** Werkzeug, Erze, Barren, Schmuck.
+- [ ] 13. **Belohnungen:** tägliche Geschenke, Glücksrad, Überraschungskisten auf der Farm, Erfolge mit Stufen.
+- [ ] 14. **Helfer:** ein Botenjunge oder eine Botin, die Waren besorgt, gegen Münzen und mit Ruhezeit.
+- [ ] 15. **Deko und Wege:** Wege, Zäune, Hecken, Blumen, Laternen, Brunnen. Farmname und Farm-Übersicht mit Statistik.
+- [ ] 16. **Leben:** Tag und Nacht, Wetter, Tieranimationen, selbst erzeugte Geräusche und leise Musik (per Programm, keine fremden Dateien), Einstellungen für Ton.
+- [ ] 17. **Einführung und Aufgaben:** sanfter Einstieg für neue Spieler, Hilfeseiten, Wochenaufgaben, Jahreszeiten-Ereignisse ohne Zeitdruck.
+- [ ] 18. **Angelsee** als eigener kleiner Bereich am Rand der Farm.
+
+Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spielern. Dafür braucht es einen Server und die Freigabe des Nutzers.
+
+## Zum Schluss: ganzer Code auf Fehler prüfen
+- [ ] Regeln: Zufallsbots spielen viele simulierte Tage in jedem Levelbereich, niemand bleibt stecken, keine negativen Mengen, keine doppelten Belohnungen, Zeit rückwärts und lange Pausen.
+- [ ] Umwandlung aller alten Spielstände, kaputte Stände, voller Speicher.
+- [ ] Wirtschaft: Fortschritt pro Level und Verdienst prüfen, keine Endlosgewinne durch Kaufen und Verkaufen.
+- [ ] Anzeige: jedes Menü in 932 x 430 und kleiner, nichts überlappt, keine Konsolenfehler, Zeichenreihenfolge, Speicherverbrauch und Bildrate mit großer Farm.
+- [ ] Gefundene Fehler beheben und mit einem Test absichern. Ergebnis unten eintragen, auch was nicht getestet werden konnte.
+
+## Protokoll
+(pro Paket eine Zeile: Datum, was drin ist, was offen ist)

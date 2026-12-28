@@ -1,0 +1,7 @@
+{"kanten": [
+  {"name": "Zaun vorn links", "von": [50, 694], "bis": [508, 930], "soll": 26.565},
+  {"name": "Zaun vorn rechts", "von": [508, 930], "bis": [974, 693], "soll": -26.565},
+  {"name": "Zaun hinten links", "von": [50, 560], "bis": [272, 440], "soll": -26.565},
+  {"name": "Zaun hinten rechts", "von": [735, 445], "bis": [974, 561], "soll": 26.565},
+  {"name": "Pfosten links", "von": [34, 600], "bis": [34, 685], "soll": 90}],
+ "korrektur": []}

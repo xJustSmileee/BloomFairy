@@ -1,0 +1,7 @@
+{"kanten": [
+  {"name": "Brett oben (Knaeufe)", "von": [352, 304], "bis": [634, 432], "soll": 26.565},
+  {"name": "Brett unten (Knaeufe)", "von": [353, 549], "bis": [634, 693], "soll": 26.565},
+  {"name": "Brett Unterkante", "von": [385, 590], "bis": [640, 712], "soll": 26.565},
+  {"name": "Paket unten links", "von": [414, 899], "bis": [511, 947], "soll": 26.565},
+  {"name": "Rahmen links", "von": [347, 330], "bis": [347, 530], "soll": 90}],
+ "korrektur": [{"x": [495, 150, 1, 1, 3000, 3000], "y": [-2001, -2000, 3000, 3001], "k": 0.012}]}
