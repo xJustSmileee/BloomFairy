@@ -13,6 +13,13 @@ export function holen(s: Phaser.Scene, name: string, dann: () => void) {
   s.load.once(`filecomplete-image-${name}`, () => { const l = wartend.get(name) ?? []; wartend.delete(name); for (const f of l) f(); });
   s.load.image(name, datei(name)); if (!s.load.isLoading()) s.load.start();
 }
+/** trifft der Finger wirklich gemalte Stellen? Durchsichtige Ecken lassen ihn durch. */
+export function trifftBild(im: Bild, x: number, y: number) {
+  const n = im.getData('name') as string, g = G[n]; if (!g || !im.visible || im.texture.key !== n) return false;
+  const s = Math.abs(im.getData('my') as number), k = im.scaleX < 0 ? -1 : 1, qx = (x - im.x) * k / s + g.anker[0], qy = (y - im.y) / s + g.anker[1], [l, o, r, u] = g.sichtbar;
+  if (qx < l || qx > r || qy < o || qy > u) return false;
+  return [[0, 0], [-7, 0], [7, 0], [0, -7], [0, 7]].some(([a, b]) => (im.scene.textures.getPixelAlpha(Math.round(qx + a / s), Math.round(qy + b / s), n) ?? 0) > 60);
+}
 /** gibt einem Bild eine Grafik mit ihrem Anker. mass = zusätzliche Größe, spiegel = seitenverkehrt */
 export function gib(im: Bild, name: string, mass = 1, spiegel = false): Bild {
   const g = G[name]; if (!g) { console.warn('Grafik fehlt:', name); return im.setTexture('leer'); }

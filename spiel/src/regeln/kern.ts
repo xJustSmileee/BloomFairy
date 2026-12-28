@@ -1,13 +1,15 @@
 // Spielregeln ohne jede Darstellung: tu(stand, aktion, jetzt) ergibt einen neuen Stand oder einen Grund, warum es nicht geht.
 // Gleicher Stand + gleiche Aktion + gleiche Zeit = gleiches Ergebnis. So kann später ein Server jede Aktion nachprüfen.
 import { belohnung, epBis, STUFE_MAX, type Menge } from './daten';
-import { Kontext, type Antwort, type Grund } from './kontext';
+import { Kontext, type Antwort, type Grund, type Uhr } from './kontext';
 import type { Stand } from './stand';
-import { auftraege, type AuftragAktion } from './teile/auftraege';
+import { auftraege, tafelUhr, type AuftragAktion } from './teile/auftraege';
 import { baeume, type BaumAktion } from './teile/baeume';
 import { bauen, type BauAktion } from './teile/bauen';
 import { felder, type FeldAktion } from './teile/felder';
+import { land, type LandAktion } from './teile/land';
 import { lager, type LagerAktion } from './teile/lager';
+import { schiff, schiffUhr, type SchiffAktion } from './teile/schiff';
 import { tiere, type TierAktion } from './teile/tiere';
 import { werke, type WerkAktion } from './teile/werke';
 export * from './stand';
@@ -15,8 +17,12 @@ export { neuerStand, VERSION } from './anfang';
 export { lesen, zeitHeilen } from './umwandeln';
 export type { Grund } from './kontext';
 
-export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion;
-const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
+export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | { art: 'uhr' };
+const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
+const UHREN: Uhr[] = [tafelUhr, schiffUhr];
+/** true: von selbst ist etwas fällig, dann soll die Anzeige die Aktion „uhr“ schicken */
+export const uhrFaellig = (s: Stand, jetzt: number) => UHREN.some((u) => u.naechste(s, jetzt) <= jetzt);
+const uhrLauf = (k: Kontext) => { for (const u of UHREN) if (u.naechste(k.s, k.jetzt) <= k.jetzt) u.lauf(k); };
 /** aufstieg = erreichte Level, muenzen und splitter = Unterschied zu vorher (mit Belohnung) */
 export type Ergebnis = { ok: true; stand: Stand; plus: Menge; muenzen: number; splitter: number; ep: number; aufstieg: number[] } | { ok: false; grund: Grund; fehlt?: Menge };
 
@@ -29,13 +35,13 @@ export function kopie<T>(o: T): T {
 export function tu(alt: Stand, a: Aktion, jetzt: number): Ergebnis {
   const regel = Object.hasOwn(REGELN, a.art) ? REGELN[a.art] : undefined;
   if (!regel) return { ok: false, grund: 'ungueltig' };
-  const s = kopie(alt), k = new Kontext(s, jetzt), nein = regel(k, a);
+  const s = kopie(alt), k = new Kontext(s, jetzt); uhrLauf(k); const nein = regel(k, a);
   if (nein) return typeof nein === 'string' ? { ok: false, grund: nein } : { ok: false, ...nein };
   const aufstieg: number[] = [];
   while (s.stufe < STUFE_MAX && s.ep >= epBis(s.stufe)) {
     s.ep -= epBis(s.stufe++); aufstieg.push(s.stufe);
     const b = belohnung(s.stufe); s.muenzen += b.muenzen; s.splitter += b.splitter;
   }
-  s.zuletzt = Math.max(s.zuletzt, jetzt);
+  uhrLauf(k); s.zuletzt = Math.max(s.zuletzt, jetzt);
   return { ok: true, stand: s, plus: k.plus, muenzen: s.muenzen - alt.muenzen, splitter: s.splitter - alt.splitter, ep: k.ep, aufstieg };
 }

@@ -5362,5 +5362,1607 @@
    215
   ],
   "platzhalter": true
+ },
+ "angelhuette": {
+  "anker": [
+   512,
+   700
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   250,
+   340,
+   774,
+   850
+  ],
+  "platzhalter": true
+ },
+ "ballon": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   119,
+   176,
+   393,
+   564
+  ],
+  "platzhalter": true
+ },
+ "bank": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   156,
+   367,
+   366,
+   583
+  ],
+  "platzhalter": true
+ },
+ "beet_rosen": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   122,
+   418,
+   391,
+   609
+  ],
+  "platzhalter": true
+ },
+ "beet_tulpen": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   122,
+   418,
+   391,
+   609
+  ],
+  "platzhalter": true
+ },
+ "beet_veilchen": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   122,
+   418,
+   391,
+   609
+  ],
+  "platzhalter": true
+ },
+ "besucher_1": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   112,
+   225,
+   271,
+   439
+  ],
+  "platzhalter": true
+ },
+ "besucher_2": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   137,
+   238,
+   252,
+   439
+  ],
+  "platzhalter": true
+ },
+ "besucher_3": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   215,
+   252,
+   439
+  ],
+  "platzhalter": true
+ },
+ "besucher_4": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   233,
+   252,
+   439
+  ],
+  "platzhalter": true
+ },
+ "besucher_5": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   169,
+   252,
+   439
+  ],
+  "platzhalter": true
+ },
+ "besucher_6": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   230,
+   252,
+   439
+  ],
+  "platzhalter": true
+ },
+ "botenbaum": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   129,
+   202,
+   383,
+   599
+  ],
+  "platzhalter": true
+ },
+ "botin": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   233,
+   252,
+   439
+  ],
+  "platzhalter": true
+ },
+ "brunnen": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   147,
+   258,
+   346,
+   450
+  ],
+  "platzhalter": true
+ },
+ "fischer": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   230,
+   252,
+   439
+  ],
+  "platzhalter": true
+ },
+ "goldschmied": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   118,
+   196,
+   418,
+   468
+  ],
+  "platzhalter": true
+ },
+ "hecke": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   403,
+   373,
+   602
+  ],
+  "platzhalter": true
+ },
+ "laterne": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   222,
+   334,
+   295,
+   562
+  ],
+  "platzhalter": true
+ },
+ "marktstand": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   83,
+   162,
+   427,
+   480
+  ],
+  "platzhalter": true
+ },
+ "marlene": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   223,
+   252,
+   439
+  ],
+  "platzhalter": true
+ },
+ "mine": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   101,
+   178,
+   392,
+   473
+  ],
+  "platzhalter": true
+ },
+ "pavillon": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   126,
+   189,
+   386,
+   454
+  ],
+  "platzhalter": true
+ },
+ "pilze": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   173,
+   393,
+   323,
+   569
+  ],
+  "platzhalter": true
+ },
+ "ruderboot": {
+  "anker": [
+   512,
+   700
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   375,
+   590,
+   647,
+   762
+  ],
+  "platzhalter": true
+ },
+ "s_angel": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   22,
+   32,
+   234,
+   224
+  ],
+  "platzhalter": true
+ },
+ "s_armreif": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   30,
+   31,
+   226,
+   224
+  ],
+  "platzhalter": true
+ },
+ "s_brief": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   34,
+   67,
+   222,
+   189
+  ],
+  "platzhalter": true
+ },
+ "s_buch": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   50,
+   17,
+   205,
+   238
+  ],
+  "platzhalter": true
+ },
+ "s_diadem": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   47,
+   45,
+   208,
+   210
+  ],
+  "platzhalter": true
+ },
+ "s_glocke": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   45,
+   31,
+   211,
+   224
+  ],
+  "platzhalter": true
+ },
+ "s_gluecksrad": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   25,
+   20,
+   230,
+   236
+  ],
+  "platzhalter": true
+ },
+ "s_goldbarren": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   19,
+   50,
+   237,
+   205
+  ],
+  "platzhalter": true
+ },
+ "s_golderz": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   51,
+   53,
+   205,
+   202
+  ],
+  "platzhalter": true
+ },
+ "s_kette": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   39,
+   20,
+   217,
+   236
+  ],
+  "platzhalter": true
+ },
+ "s_koeder": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   62,
+   51,
+   194,
+   205
+  ],
+  "platzhalter": true
+ },
+ "s_kohle": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   54,
+   57,
+   202,
+   198
+  ],
+  "platzhalter": true
+ },
+ "s_kronenfisch": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   32,
+   63,
+   223,
+   193
+  ],
+  "platzhalter": true
+ },
+ "s_kupferbarren": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   19,
+   50,
+   237,
+   205
+  ],
+  "platzhalter": true
+ },
+ "s_kupfererz": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   51,
+   53,
+   205,
+   202
+  ],
+  "platzhalter": true
+ },
+ "s_laternenwels": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   28,
+   73,
+   227,
+   182
+  ],
+  "platzhalter": true
+ },
+ "s_mondaal": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   24,
+   88,
+   231,
+   167
+  ],
+  "platzhalter": true
+ },
+ "s_mondstein": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   40,
+   56,
+   216,
+   200
+  ],
+  "platzhalter": true
+ },
+ "s_moorbarsch": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   32,
+   64,
+   223,
+   192
+  ],
+  "platzhalter": true
+ },
+ "s_note": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   31,
+   31,
+   225,
+   225
+  ],
+  "platzhalter": true
+ },
+ "s_pokal": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   50,
+   22,
+   206,
+   234
+  ],
+  "platzhalter": true
+ },
+ "s_ring": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   50,
+   34,
+   206,
+   221
+  ],
+  "platzhalter": true
+ },
+ "s_rolle": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   23,
+   38,
+   233,
+   217
+  ],
+  "platzhalter": true
+ },
+ "s_rosenforelle": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   29,
+   80,
+   227,
+   176
+  ],
+  "platzhalter": true
+ },
+ "s_schiff": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   37,
+   36,
+   218,
+   219
+  ],
+  "platzhalter": true
+ },
+ "s_schnecke": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   45,
+   38,
+   211,
+   218
+  ],
+  "platzhalter": true
+ },
+ "s_silberbarren": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   19,
+   50,
+   237,
+   205
+  ],
+  "platzhalter": true
+ },
+ "s_silbererz": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   51,
+   53,
+   205,
+   202
+  ],
+  "platzhalter": true
+ },
+ "s_silberling": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   32,
+   78,
+   223,
+   178
+  ],
+  "platzhalter": true
+ },
+ "s_sonnenkarpfen": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   32,
+   57,
+   223,
+   198
+  ],
+  "platzhalter": true
+ },
+ "s_spieluhr": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   31,
+   29,
+   225,
+   227
+  ],
+  "platzhalter": true
+ },
+ "s_spitzhacke": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   64,
+   34,
+   192,
+   222
+  ],
+  "platzhalter": true
+ },
+ "s_sternrochen": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   32,
+   49,
+   223,
+   206
+  ],
+  "platzhalter": true
+ },
+ "s_truhe": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   29,
+   40,
+   227,
+   215
+  ],
+  "platzhalter": true
+ },
+ "s_zahnrad": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   40,
+   40,
+   216,
+   215
+  ],
+  "platzhalter": true
+ },
+ "s_zeitung": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   34,
+   55,
+   222,
+   200
+  ],
+  "platzhalter": true
+ },
+ "schiff": {
+  "anker": [
+   512,
+   700
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   301,
+   272,
+   732,
+   792
+  ],
+  "platzhalter": true
+ },
+ "schilf": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   161,
+   368,
+   351,
+   567
+  ],
+  "platzhalter": true
+ },
+ "schmelze": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   108,
+   180,
+   422,
+   471
+  ],
+  "platzhalter": true
+ },
+ "steg": {
+  "anker": [
+   512,
+   700
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   246,
+   485,
+   780,
+   866
+  ],
+  "platzhalter": true
+ },
+ "torbogen": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   141,
+   221,
+   371,
+   602
+  ],
+  "platzhalter": true
+ },
+ "truhe": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   157,
+   408,
+   355,
+   583
+  ],
+  "platzhalter": true
+ },
+ "tuempel": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   124,
+   272,
+   388,
+   464
+  ],
+  "platzhalter": true
+ },
+ "verkauf": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   135,
+   324,
+   376,
+   593
+  ],
+  "platzhalter": true
+ },
+ "vogelhaus": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   181,
+   261,
+   331,
+   551
+  ],
+  "platzhalter": true
+ },
+ "wagen": {
+  "anker": [
+   512,
+   700
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   287,
+   492,
+   698,
+   761
+  ],
+  "platzhalter": true
+ },
+ "weg_blumen": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   80,
+   448,
+   432,
+   633
+  ],
+  "platzhalter": true
+ },
+ "weg_holz": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   73,
+   443,
+   439,
+   639
+  ],
+  "platzhalter": true
+ },
+ "weg_stein": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   80,
+   448,
+   432,
+   633
+  ],
+  "platzhalter": true
+ },
+ "windrad": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   174,
+   262,
+   338,
+   550
+  ],
+  "platzhalter": true
+ },
+ "zaun": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   144,
+   407,
+   356,
+   583
+  ],
+  "platzhalter": true
+ },
+ "zwerg": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   206,
+   364,
+   306,
+   575
+  ],
+  "platzhalter": true
+ },
+ "fluss": {
+  "anker": [
+   497.0,
+   250.5
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   50,
+   29,
+   942,
+   475
+  ],
+  "platzhalter": true
+ },
+ "strasse": {
+  "anker": [
+   420.5,
+   212.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   49,
+   26,
+   799,
+   401
+  ],
+  "platzhalter": true
+ },
+ "see": {
+  "anker": [
+   532.0,
+   268.0
+  ],
+  "groesse": [
+   2048,
+   1024
+  ],
+  "mass": 0.90909,
+  "sichtbar": [
+   180,
+   77,
+   884,
+   437
+  ],
+  "platzhalter": true
+ },
+ "besucher_1_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   112,
+   225,
+   271,
+   437
+  ],
+  "platzhalter": true
+ },
+ "besucher_2_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   137,
+   242,
+   252,
+   437
+  ],
+  "platzhalter": true
+ },
+ "besucher_3_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   227,
+   252,
+   437
+  ],
+  "platzhalter": true
+ },
+ "besucher_4_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   233,
+   252,
+   437
+  ],
+  "platzhalter": true
+ },
+ "besucher_5_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   184,
+   252,
+   437
+  ],
+  "platzhalter": true
+ },
+ "besucher_6_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   230,
+   252,
+   437
+  ],
+  "platzhalter": true
+ },
+ "botin_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   233,
+   252,
+   437
+  ],
+  "platzhalter": true
+ },
+ "fischer_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   230,
+   252,
+   437
+  ],
+  "platzhalter": true
+ },
+ "wagen_h": {
+  "anker": [
+   512,
+   700
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   287,
+   448,
+   703,
+   801
+  ],
+  "platzhalter": true
  }
 }

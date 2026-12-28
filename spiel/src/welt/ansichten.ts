@@ -2,8 +2,8 @@
 import type Phaser from 'phaser';
 import { BAEUME, HAUSTIERE, TIERE, kantenlaengeVon, objekt, type Ware } from '../regeln/daten';
 import { fertige, hat, imLand, reicht, tierArt, wuchs, type Ding, type Stand } from '../regeln/kern';
-import { G, gib, type Bild } from './grafik';
-import { bild, feldAn, mitte } from './karte';
+import { G, gib, trifftBild, type Bild } from './grafik';
+import { bild, feldAn, hindernisBild, mitte } from './karte';
 import type { Farm } from './szene';
 
 export class Ansicht {
@@ -44,15 +44,7 @@ export class Ansicht {
     if (f.x > this.d.x && f.x < this.d.x + b && f.y > this.d.y && f.y < this.d.y + b) return true;
     return this.trifftBild(x, y);
   }
-  /** trifft der Finger wirklich gemalte Stellen? Durchsichtige Ecken lassen ihn durch. */
-  protected trifftBild(x: number, y: number) {
-    return this.koerper.some((im) => {
-      const n = im.getData('name') as string, g = G[n]; if (!g || im.texture.key !== n) return false;
-      const s = Math.abs(im.getData('my') as number), k = this.m ? -1 : 1, qx = (x - im.x) * k / s + g.anker[0], qy = (y - im.y) / s + g.anker[1], [l, o, r, u] = g.sichtbar;
-      if (qx < l || qx > r || qy < o || qy > u) return false;
-      return [[0, 0], [-7, 0], [7, 0], [0, -7], [0, 7]].some(([a, b]) => (this.farm.textures.getPixelAlpha(Math.round(qx + a / s), Math.round(qy + b / s), n) ?? 0) > 60);
-    });
-  }
+  protected trifftBild(x: number, y: number) { return this.koerper.some((im) => trifftBild(im, x, y)); }
 }
 
 class Feld extends Ansicht {
@@ -182,6 +174,10 @@ class Haustier extends Ansicht {
   herz() { return { x: this.tier.x, y: this.tier.y - 45 }; }
 }
 export type HaustierAnsicht = Haustier;
+class Hindernis extends Ansicht {
+  protected bauen() { this.koerper = [this.dazu(hindernisBild(this.d.typ, this.d.x, this.d.y), this.t, 1.1)]; if (this.d.typ !== 'tuempel') this.schatten(.55); }
+  schritt(zeit: number) { if (this.d.typ === 'wildbaum') this.koerper[0].rotation = Math.sin(zeit / 1500 + this.d.x * 1.7 + this.d.y) * .009; }
+}
 
 class Gebaeude extends Ansicht {
   protected bauen() { this.haus(this.d.typ === 'haus' ? 'speicher' : this.d.typ); }
@@ -205,6 +201,7 @@ export function ansicht(farm: Farm, d: Ding, t: number): Ansicht {
     case 'gehege': return new Gehege(farm, d, t);
     case 'baum': return new Baum(farm, d, t);
     case 'bienen': return new Bienenstock(farm, d, t);
+    case 'hindernis': return new Hindernis(farm, d, t);
     case 'haustier': return new Haustier(farm, d, t);
     default: return new Gebaeude(farm, d, t);
   }
@@ -214,5 +211,6 @@ export function bilderFuer(d: Ding): string[] {
   const n = d.typ === 'haus' ? 'speicher' : d.typ === 'gehege_huhn' ? 'gehege' : d.typ, l = [n, ...['_boden', '_gras', '_hinten', '_vorn', '_hinten_boden', '_hinten_gras', '_vorn_gras'].map((e) => n + e)];
   const t = tierArt(d); if (t) l.push(t); if (d.beet) for (const i of [1, 2, 3, 4]) l.push(`${d.beet.pflanze}_${i}`);
   if (d.baum) l.push(d.typ + '_1', d.typ + '_2', 'baum_tot', 'busch_tot'); if (objekt(d.typ)?.haustier) l.push('korb_' + d.typ);
+  if (objekt(d.typ)?.hindernis) l.push(hindernisBild(d.typ, d.x, d.y));
   return l.filter((x) => G[x]);
 }

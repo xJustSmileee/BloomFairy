@@ -1,20 +1,22 @@
 import Phaser from 'phaser';
 import { BAEUME, HAUSTIERE, LAND, TIERE, WAREN, kantenlaengeVon, objekt, type Typ, type Ware } from '../regeln/daten';
 import { dingVon, fertige, frei, hat, tierArt, type Ding } from '../regeln/kern';
-import { hinter, ordnen, type Flaeche } from '../regeln/reihenfolge';
+import { ordnen, type Flaeche } from '../regeln/reihenfolge';
+import { landFrei } from '../regeln/teile/land';
 import { spiel } from '../spiel';
 import { ui } from '../ui/ui';
 import { ansicht, bilderFuer, type Ansicht, type GehegeAnsicht, type HaustierAnsicht } from './ansichten';
 import { Baumodus } from './baumodus';
 import { G, datei, gib, type Bild } from './grafik';
-import { bild, feldAn, flaeche, mitte, rahmen, waldrand, wildnis, type Zier } from './karte';
+import { bild, feldAn, flaeche, grenze, mitte, rahmen, waldrand, wildnis, wuerfel, type Zier } from './karte';
 import { Kamera } from './kamera';
+import { Rand } from './rand';
 
-const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'busch', 'fels', 's_muenze'];
+const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'busch', 'fels', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'strasse', 'steg', 'wagen'];
 export class Farm extends Phaser.Scene {
-  kamera!: Kamera; bau!: Baumodus;
+  kamera!: Kamera; bau!: Baumodus; rand!: Rand;
   ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>();
-  private wald = new Map<string, Bild[]>(); private winde: Bild[] = []; private ordnung: { f: Flaeche; t: number }[] = []; private land = '';
+  private wald = new Map<string, Bild[]>(); private winde: Bild[] = []; private ordnung: { f: Flaeche; t: number }[] = []; private land = ''; private zaun: Bild[] = []; private nebel = new Map<string, Bild[]>();
   private wach = 0; private dpr = 1; private letztesFeld = -1;
   constructor() { super('farm'); }
 
@@ -30,7 +32,7 @@ export class Farm extends Phaser.Scene {
     for (let x = -900; x < 5500; x += k) for (let y = -1700; y < 1750; y += k) this.add.image(x, y, 'wiese').setOrigin(0).setScale(w.mass * 1.0006).setDepth(-10);
     for (const z of waldrand()) { const vorn = z.x > LAND.groesse || z.y < 0, p = bild(z.x, z.y); this.zier(z, (vorn ? 30000 : 10) + (p.y + 2000) * .01); }
     const m = bild(30, 6);
-    this.kamera = new Kamera(this.game.canvas, this.ziel(), m.x, m.y - 35); this.bau = new Baumodus(this);
+    this.kamera = new Kamera(this.game.canvas, this.ziel(), m.x, m.y - 35); this.bau = new Baumodus(this); this.rand = new Rand(this);
     this.scale.on('resize', () => this.messen()); this.messen();
     spiel.beiAenderung((a, e) => { if (a && e?.ok) { this.abgleich(); this.wecken(); } });
     this.abgleich(); ui.bereit(this);
@@ -52,17 +54,21 @@ export class Farm extends Phaser.Scene {
       v?.weg(); this.ansichten.delete(d.nr); this.formen.set(d.nr, f); anders = true;
     }
     for (const [nr, v] of this.ansichten) if (!da.has(nr)) { v.weg(); this.ansichten.delete(nr); this.formen.delete(nr); anders = true; }
-    const land = s.land.join('|'); if (land !== this.land) { this.land = land; this.kamera.rahmen(rahmen(s.land)); anders = true; }
-    if (anders) this.sortieren();
+    const land = s.land.join('|'), neuLand = land !== this.land; if (land !== this.land) { this.land = land; this.kamera.rahmen(rahmen(s.land)); anders = true; }
+    if (anders) this.sortieren(neuLand);
   }
-  private sortieren() {
+  private sortieren(anders = false) {
     const s = spiel.stand, p = LAND.parzelle, n = LAND.groesse / p, l = s.dinge.map(flaeche), fremd: string[] = [];
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!s.land.includes(`${i},${j}`)) { fremd.push(`${i},${j}`); l.push({ id: `${i},${j}`, x0: i * p, x1: i * p + p, y0: j * p, y1: j * p + p }); }
     const o = ordnen(l), t = new Map(o.map((f, i) => [f.id, 100 + i * 10])); this.ordnung = o.map((f, i) => ({ f, t: 100 + i * 10 }));
-    for (const [k, b] of this.wald) if (!fremd.includes(k)) { for (const im of b) im.destroy(); this.winde = this.winde.filter((q) => q.active); this.wald.delete(k); }
+    for (const [k, b] of this.wald) if (!fremd.includes(k)) { for (const im of b) im.destroy(); for (const n of this.nebel.get(k) ?? []) this.tweens.add({ targets: n, alpha: 0, scale: n.scale * 1.7, duration: 1400, onComplete: () => n.destroy() }); this.nebel.delete(k); this.winde = this.winde.filter((q) => q.active); this.wald.delete(k); }
     for (const k of fremd) {
-      const z = wildnis(k), [i, j] = k.split(',').map(Number); if (!this.wald.has(k)) this.wald.set(k, z.flatMap((q) => this.zier(q, 0, 0xc9d6c4)));
+      const z = wildnis(k), [i, j] = k.split(',').map(Number); if (!this.wald.has(k)) { this.wald.set(k, z.flatMap((q) => this.zier(q, 0, 0xc3d3cf))); this.nebel.set(k, this.nebelschwaden(i, j, k)); }
       const b = this.wald.get(k)!; z.forEach((q, a) => b[a * 2].setDepth(t.get(k)! + 5 + ((q.x - i * p) - (q.y - j * p)) * .7));
+    }
+    if (this.zaun.length === 0 || anders) {
+      for (const im of this.zaun) im.destroy(); this.zaun = grenze(s.land).map((q) => { const m = bild(q.x, q.y); return gib(this.add.image(m.x, m.y, 'leer'), 'zaun', 1.02, q.laengs).setData('vorn', q.vorn); });
+      for (const k of fremd) if (landFrei(s, k)) { const [i, j] = k.split(',').map(Number), m = bild((i + .5) * p, (j + .5) * p); this.zaun.push(gib(this.add.image(m.x, m.y, 'leer'), 'verkauf', 1.25).setData('schild', 1)); }
     }
     this.raster.clear();
     for (const d of s.dinge) {
@@ -70,13 +76,20 @@ export class Farm extends Phaser.Scene {
       if (!v) this.ansichten.set(d.nr, ansicht(this, d, tief)); else if (v.t !== tief) v.umhaengen(tief);
       if (d.beet !== undefined) this.raster.set(`${d.x},${d.y}`, d.nr);
     }
+    this.zaunTiefe();
+  }
+  /** Zaun und Schilder richten sich nach dem, was davor und dahinter steht */
+  private zaunTiefe() { for (const im of this.zaun) { const f = feldAn(im.x, im.y); const v = (im.getData('vorn') as number[] | null) ?? [0, 0]; f.x += v[0] * .009; f.y += v[1] * .009; im.setDepth(im.getData('schild') ? this.tiefeBei(f.x, f.y) + .1 : this.tiefeBei(f.x, f.y, .008)); } }
+  private nebelschwaden(i: number, j: number, k: string): Bild[] {
+    const p = LAND.parzelle, r = wuerfel(500 + i * 11 + j * 71); return Array.from({ length: 5 }, (_, n) => { const m = bild((i + .5 + (n % 2 ? .3 : -.3) * (n > 2 ? -1 : 1) * Number(n > 0)) * p, (j + .5 + (n % 3 - 1) * .3) * p); return this.add.image(m.x, m.y - 30, 'wolke').setScale(7 + r() * 2, 4 + r()).setAlpha(.17).setTint(0xeaf4ff).setDepth(29000).setData('x', m.x).setData('w', r() * 6).setName(k); });
   }
   /** Tiefe für eine Figur, die an diesem Punkt steht (in Feldern) */
-  tiefeBei(x: number, y: number) {
-    const q = { id: '', x0: x - .05, x1: x + .05, y0: y - .05, y1: y + .05 }; let t = 60;
-    for (const o of this.ordnung) if (o.t > t && !hinter(q, o.f)) t = o.t;
+  tiefeBei(x: number, y: number, r = .05) {
+    const q = { id: '', x0: x - r, x1: x + r, y0: y - r, y1: y + r }; let t = 60;
+    for (const o of this.ordnung) if (o.t > t && q.x1 > o.f.x0 && q.y0 < o.f.y1) t = o.t; // steht darauf oder davor
     return t + 9.8;
   }
+  neuesLand(k: string) { const p = LAND.parzelle, [i, j] = k.split(',').map(Number), m = bild((i + .5) * p, (j + .5) * p); this.kamera.hin(m.x, m.y); for (let a = 0; a < 6; a++) { const q = bild((i + Math.random()) * p, (j + Math.random()) * p); this.time.delayedCall(150 + a * 130, () => this.funken(q.x, q.y - 20, 12)); } }
   punkt = (nr: number) => { const d = dingVon(spiel.stand, nr); return d ? mitte(d) : { x: this.kamera.x, y: this.kamera.y }; };
 
   // ---------- kleine Effekte ----------
@@ -134,14 +147,16 @@ export class Farm extends Phaser.Scene {
       halten: (x: number, y: number) => {
         if (this.bau.an) return false;
         const nr = this.feldBei(x, y), d = this.dingBei(x, y) ?? (nr >= 0 ? dingVon(spiel.stand, nr) : undefined);
-        if (!d) return false;
+        if (!d || objekt(d.typ)?.hindernis) return false;
         this.bau.start(); this.bau.nimm(d.nr); return this.bau.greifen(x, y);
       },
       tippen: (x: number, y: number) => {
         if (this.bau.an) { this.bau.tippen(x, y); return; }
+        if (this.rand.tippen(x, y)) return;
         const d = this.dingBei(x, y), nr = this.feldBei(x, y);
         if (nr >= 0 && !d) { const p = this.punkt(nr); dingVon(spiel.stand, nr)?.beet ? ui.zeit(nr, p.x, p.y - 34) : ui.saat(nr, p.x, p.y); return; }
-        if (d) { this.federn(d.nr); this.antippen(d); }
+        if (d) { this.federn(d.nr); this.antippen(d); return; }
+        const f = feldAn(x, y), p = LAND.parzelle, l = `${Math.floor(f.x / p)},${Math.floor(f.y / p)}`; if (f.x >= 0 && f.y >= 0 && f.x < LAND.groesse && f.y < LAND.groesse && !spiel.stand.land.includes(l)) landFrei(spiel.stand, l) ? ui.landKaufen(l) : ui.melden('Kaufe zuerst das Land daneben.');
       },
     };
   }
@@ -151,6 +166,7 @@ export class Farm extends Phaser.Scene {
       if (d.bau.fertig > spiel.jetzt()) { ui.baustelle(d.nr, p.x, p.y - 60); return; }
       const e = spiel.tu({ art: 'richtfest', ding: d.nr }); if (e.ok) { this.funken(p.x, p.y - 60, 26); ui.fliegen({}, p.x, p.y - 60, 0, e.ep); ui.melden(`${objekt(d.typ)!.name} ist fertig!`); } return;
     }
+    if (objekt(d.typ)?.hindernis) { ui.hindernis(d.nr, p.x, p.y - (d.typ === 'wildbaum' ? 100 : 50)); return; }
     if (d.baum) { d.baum.rest > 0 ? ui.wartezeit(d.nr, WAREN[BAEUME[objekt(d.typ)!.baum!].frucht as Ware].name, (q) => q.baum && { ab: q.baum.ab, fertig: q.baum.reif }, p.x, p.y - 100) : ui.verdorrt(d.nr, p.x, p.y - 100); return; }
     if (d.honig !== undefined) { this.honig(d); return; }
     if (objekt(d.typ)?.haustier) { this.haustier(d); return; }
@@ -204,6 +220,7 @@ export class Farm extends Phaser.Scene {
     const s = spiel.stand, jetzt = spiel.jetzt();
     for (const v of this.ansichten.values()) if (v.da) v.schritt(zeit, dt, jetzt, s);
     for (const im of this.winde) im.rotation = Math.sin(zeit / 1500 + (im.getData('wind') as number)) * .009;
-    this.bau.schritt(zeit); ui.schritt();
+    for (const l of this.nebel.values()) for (const n of l) n.x = (n.getData('x') as number) + Math.sin(zeit / 5200 + (n.getData('w') as number)) * 26;
+    this.rand.schritt(zeit, dt, jetzt, s); this.bau.schritt(zeit); ui.schritt();
   }
 }

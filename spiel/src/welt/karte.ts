@@ -1,5 +1,5 @@
 // Lage der Welt. x läuft nach rechts unten, y nach rechts oben, Angaben in Feldern. Der Bauernhof beginnt in der unteren Ecke des Landes.
-import { LAND, kantenlaengeVon } from '../regeln/daten';
+import { HINDERNISSE, LAND, kantenlaengeVon, wildwuchs } from '../regeln/daten';
 import type { Flaeche } from '../regeln/reihenfolge';
 import type { Ding } from '../regeln/kern';
 export const FW = 128, FH = 64;
@@ -19,24 +19,35 @@ export function rahmen(land: string[]) {
 export interface Zier { id: string; bild: string; x: number; y: number; gross: number }
 /** fester Zufall: derselbe Ort sieht immer gleich aus */
 export function wuerfel(saat: number) { let z = (saat * 7919 + 20261228) % 2147483647 || 1; return () => (z = (z * 48271) % 2147483647) / 2147483647; }
+/** Rand der Farm: Straße rechts, Fluss links unten, See hinter der Straße. Mitten in Feldern. */
+export const STRASSE = 37.5, FLUSS = -3, SEE = { x: 43.4, y: 6.4 };
+/** hier darf nichts wachsen (0), nur Niedriges (1) oder alles (2) */
+function bewuchs(x: number, y: number) {
+  const see = Math.hypot((x - SEE.x) / 3.9, (y - SEE.y) / 4.2);
+  if ((x > 35.8 && x < 38.7 && y > -1.6) || (y < -.8 && y > -5.1) || see < 1 || (x > 36 && x < 41 && y > 1.5 && y < 11)) return 0;
+  return (x > 36 && x < 41 && y > -1.6) || (y < 0 && y > -7.6) || see < 1.7 ? 1 : 2;
+}
 /** Wald rund um das Land */
 export function waldrand(): Zier[] {
   const r = wuerfel(1), l: Zier[] = [], n = LAND.groesse, w = 7;
   for (let i = 0; i < 9000 && l.length < 420; i++) {
     const x = -w + r() * (n + 2 * w), y = -w + r() * (n + 2 * w), aussen = Math.max(-x, -y, x - n, y - n);
     if (aussen < .8 || l.some((q) => Math.abs(q.x - x) < .95 && Math.abs(q.y - y) < .95)) continue;
-    const a = r(), baum = a < .76;
+    const wo = bewuchs(x, y), a = r(), baum = a < .76 && wo === 2; if (!wo || (wo === 1 && r() < .55)) continue;
     l.push({ id: 'w' + i, bild: baum ? 'baum_' + (1 + Math.floor(r() * 2.35)) : a < .92 ? 'busch' : 'fels', x, y, gross: (baum ? 1.05 : .75) + r() * .35 });
   }
   return l;
 }
-/** Wildwuchs auf einer noch nicht gekauften Parzelle */
-export function wildnis(parzelle: string): Zier[] {
-  const [i, j] = parzelle.split(',').map(Number), r = wuerfel(100 + i * 31 + j * 7), l: Zier[] = [], p = LAND.parzelle;
-  for (let k = 0; k < 60 && l.length < 9; k++) {
-    const x = (i + r()) * p, y = (j + r()) * p; if (l.some((q) => Math.abs(q.x - x) < 1.1 && Math.abs(q.y - y) < 1.1)) continue;
-    const a = r(), baum = a < .62;
-    l.push({ id: `p${parzelle}.${k}`, bild: baum ? 'baum_' + (1 + Math.floor(r() * 2.35)) : a < .85 ? 'busch' : 'fels', x, y, gross: (baum ? 1 : .75) + r() * .3 });
-  }
+/** Bild eines Hindernisses. Bäume wechseln je nach Standort. */
+export const hindernisBild = (typ: string, x: number, y: number) => typ === 'wildbaum' ? 'baum_' + (1 + (x * 7 + y * 13) % 3) : typ === 'gestruepp' ? 'busch' : typ === 'felsbrocken' ? 'fels' : typ;
+/** So sieht eine noch nicht gekaufte Parzelle aus: genau das, was man nach dem Kauf wegräumen kann */
+export const wildnis = (parzelle: string): Zier[] => wildwuchs(parzelle).map((h) => { const b = HINDERNISSE[h.typ].b / 2; return { id: `p${parzelle}.${h.x}.${h.y}`, bild: hindernisBild(h.typ, h.x, h.y), x: h.x + b, y: h.y + b, gross: 1.1 }; });
+/** Zaun an der Grenze zum wilden Land. y = der Zaun läuft in y-Richtung */
+export function grenze(land: string[]): { x: number; y: number; laengs: boolean; /** liegt die Wildnis davor, gehört der Zaun knapp aufs eigene Land */ vorn: number[] }[] {
+  const p = LAND.parzelle, n = LAND.groesse / p, l: { x: number; y: number; laengs: boolean; /** liegt die Wildnis davor, gehört der Zaun knapp aufs eigene Land */ vorn: number[] }[] = [], da = new Set(land);
+  for (const q of land) { const [i, j] = q.split(',').map(Number); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    if (i + a < 0 || j + b < 0 || i + a >= n || j + b >= n || da.has(`${i + a},${j + b}`)) continue;
+    for (let k = 0; k < p; k++) l.push(a ? { x: (i + Number(a > 0)) * p, y: j * p + k + .5, laengs: true, vorn: [a > 0 ? -1 : 0, 0] } : { x: i * p + k + .5, y: (j + Number(b > 0)) * p, laengs: false, vorn: [0, b < 0 ? 1 : 0] });
+  } }
   return l;
 }

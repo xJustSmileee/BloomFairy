@@ -25,6 +25,8 @@ const SCHRITTE: Record<number, (s: Roh, jetzt: number) => Roh> = {
     if (p) s.dinge.push({ nr: s.naechsteNr++, typ: 'kornspeicher', ...p }); else s.kiste.kornspeicher = 1;
     return s;
   },
+  // 3 -> 4: Schneckenkarren und Lieferschiff
+  3: (s: Roh) => ({ ...s, version: 4, wagen: null, schiff: null }),
 };
 const zahl = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
 function gutV1(s: Roh) {

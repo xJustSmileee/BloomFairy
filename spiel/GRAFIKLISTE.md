@@ -955,3 +955,541 @@ STYLE: hand-painted storybook look with smooth soft shading and clean, slightly 
 Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
+
+## 83. Mine und Schmuck 1
+Kennung: `s_spitzhacke, s_kupfererz, s_silbererz, s_golderz, s_kohle, s_mondstein, s_kupferbarren, s_silberbarren, s_goldbarren`, Vorlage: `grafik/platzhalter/s_spitzhacke.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint 9 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a pickaxe, a rock with copper dots, a rock with silver dots, a rock with gold dots, three pieces of coal, a light blue moonstone, three copper ingots, three silver ingots, three gold ingots.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 84. Mine und Schmuck 2
+Kennung: `s_ring, s_armreif, s_kette, s_diadem, s_spieluhr`, Vorlage: `grafik/platzhalter/s_ring.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint 5 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a copper ring with a red gem, a silver bracelet with blue gems, a golden necklace with a green gem, a golden tiara, a violet music box with a silver bird.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 85. Menü und Belohnungen 1
+Kennung: `s_pokal, s_zeitung, s_brief, s_buch, s_rolle, s_zahnrad, s_note, s_glocke, s_gluecksrad`, Vorlage: `grafik/platzhalter/s_pokal.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint 9 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a golden cup, a folded newspaper without readable letters, a letter with a red seal, a violet book with a star, a paper scroll with ticks, a silver cog, a violet music note, a golden bell, a colourful wheel of fortune.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 86. Menü und Belohnungen 2
+Kennung: `s_truhe, s_schnecke, s_schiff, s_angel, s_koeder`, Vorlage: `grafik/platzhalter/s_truhe.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint 5 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a small treasure chest, a snail with a violet shell, a small sailing ship, a fishing rod with a red float, a tin with worms.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 87. Fische
+Kennung: `s_silberling, s_moorbarsch, s_sonnenkarpfen, s_rosenforelle, s_laternenwels, s_mondaal, s_sternrochen, s_kronenfisch`, Vorlage: `grafik/platzhalter/s_silberling.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint 8 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a small silver fish, a green striped perch, a round orange carp with yellow spots, a slim pink trout with spots, a brown catfish with a glowing yellow tail, a long blue eel-like fish, a violet fish with pink dots, a turquoise fish with a tiny golden crown.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 88. Bauer Hanno
+Kennung: `besucher_1, besucher_1_h`, Vorlage: `grafik/platzhalter/besucher_1.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint one charming fairy-tale character in four views, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: standing seen from the front right, walking seen from the front right, standing seen from behind, walking seen from behind.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+A friendly farmer in blue with a big straw hat. Big head, small body, warm smile. Seen slightly from above.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 89. Lisbet
+Kennung: `besucher_2, besucher_2_h`, Vorlage: `grafik/platzhalter/besucher_2.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint one charming fairy-tale character in four views, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: standing seen from the front right, walking seen from the front right, standing seen from behind, walking seen from behind.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+A cheerful young woman in a pink dress with black braids and yellow ribbons. Big head, small body, warm smile. Seen slightly from above.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 90. Oma Wilma
+Kennung: `besucher_3, besucher_3_h`, Vorlage: `grafik/platzhalter/besucher_3.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint one charming fairy-tale character in four views, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: standing seen from the front right, walking seen from the front right, standing seen from behind, walking seen from behind.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+A kind grandmother in violet with a silver bun and small flowers. Big head, small body, warm smile. Seen slightly from above.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 91. Tarek
+Kennung: `besucher_4, besucher_4_h`, Vorlage: `grafik/platzhalter/besucher_4.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint one charming fairy-tale character in four views, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: standing seen from the front right, walking seen from the front right, standing seen from behind, walking seen from behind.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+A boy in green with an orange cap. Big head, small body, warm smile. Seen slightly from above.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 92. Wichtel Pip
+Kennung: `besucher_5, besucher_5_h`, Vorlage: `grafik/platzhalter/besucher_5.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint one charming fairy-tale character in four views, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: standing seen from the front right, walking seen from the front right, standing seen from behind, walking seen from behind.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+A tiny gnome in turquoise with a tall red pointed hat. Big head, small body, warm smile. Seen slightly from above.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 93. Müller Bertram
+Kennung: `besucher_6, besucher_6_h`, Vorlage: `grafik/platzhalter/besucher_6.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint one charming fairy-tale character in four views, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: standing seen from the front right, walking seen from the front right, standing seen from behind, walking seen from behind.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+An old miller in brown with a white beard and a blue hat. Big head, small body, warm smile. Seen slightly from above.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 94. Botin Fenja
+Kennung: `botin, botin_h`, Vorlage: `grafik/platzhalter/botin.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint one charming fairy-tale character in four views, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: standing seen from the front right, walking seen from the front right, standing seen from behind, walking seen from behind.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+A quick messenger girl in orange with a violet cap and a shoulder bag. Big head, small body, warm smile. Seen slightly from above.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 95. Fischer Ole
+Kennung: `fischer, fischer_h`, Vorlage: `grafik/platzhalter/fischer.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint one charming fairy-tale character in four views, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: standing seen from the front right, walking seen from the front right, standing seen from behind, walking seen from behind.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+A calm fisherman in light blue with a silver beard and a yellow rain hat. Big head, small body, warm smile. Seen slightly from above.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 96. Marlene, führt durch das Spiel
+Kennung: `marlene, marlene_h`, Vorlage: `grafik/platzhalter/marlene.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint one charming fairy-tale character in four views, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: standing seen from the front right, walking seen from the front right, standing seen from behind, walking seen from behind.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+A young fairy gardener in green with brown hair and a small golden crown. Big head, small body, warm smile. Seen slightly from above.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 97. Steinweg
+Kennung: `weg_stein`, Vorlage: `grafik/platzhalter/weg_stein.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: nine flat round stones, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 98. Holzweg
+Kennung: `weg_holz`, Vorlage: `grafik/platzhalter/weg_holz.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: six wooden planks, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 99. Blumenweg
+Kennung: `weg_blumen`, Vorlage: `grafik/platzhalter/weg_blumen.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: pale stones with tiny flowers between them, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 100. Holzzaun
+Kennung: `zaun`, Vorlage: `grafik/platzhalter/zaun.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a simple rustic wooden fence with three posts, exactly one tile long, ends fit the next piece, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 101. Hecke
+Kennung: `hecke`, Vorlage: `grafik/platzhalter/hecke.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a clipped hedge with small pink and white flowers, ends fit the next piece, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 102. Rosenbeet
+Kennung: `beet_rosen`, Vorlage: `grafik/platzhalter/beet_rosen.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a round flower bed with red and pink roses, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 103. Tulpenbeet
+Kennung: `beet_tulpen`, Vorlage: `grafik/platzhalter/beet_tulpen.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a round flower bed with yellow, orange and red tulips, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 104. Veilchenbeet
+Kennung: `beet_veilchen`, Vorlage: `grafik/platzhalter/beet_veilchen.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a round flower bed with violet and light blue violets, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 105. Laterne
+Kennung: `laterne`, Vorlage: `grafik/platzhalter/laterne.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a curved dark lantern post with a glowing lamp and a violet cap, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 106. Gartenbank
+Kennung: `bank`, Vorlage: `grafik/platzhalter/bank.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a wooden garden bench with a pink cushion, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 107. Vogelhaus
+Kennung: `vogelhaus`, Vorlage: `grafik/platzhalter/vogelhaus.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a light blue bird house with a red roof on a post and a yellow bird, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 108. Gartenzwerg
+Kennung: `zwerg`, Vorlage: `grafik/platzhalter/zwerg.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a garden gnome with a red hat holding a lantern, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 109. Pilzgruppe
+Kennung: `pilze`, Vorlage: `grafik/platzhalter/pilze.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: three toadstools in red and violet, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 110. Rosenbogen
+Kennung: `torbogen`, Vorlage: `grafik/platzhalter/torbogen.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a white garden arch covered with roses, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 111. Windrad
+Kennung: `windrad`, Vorlage: `grafik/platzhalter/windrad.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a colourful pinwheel on a white stick, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 112. Ballonkorb
+Kennung: `ballon`, Vorlage: `grafik/platzhalter/ballon.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a small pink hot-air balloon standing on the ground, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 113. Springbrunnen
+Kennung: `brunnen`, Vorlage: `grafik/platzhalter/brunnen.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a two-tier fountain with clear water and flowers, 2 x 2 tiles
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 114. Pavillon
+Kennung: `pavillon`, Vorlage: `grafik/platzhalter/pavillon.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a round white garden pavilion with a violet roof and a tea table, 2 x 2 tiles
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 115. Marktstand
+Kennung: `marktstand`, Vorlage: `grafik/platzhalter/marktstand.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a wide market stall with a pink and white striped awning, covering 2 x 2 tiles
+DETAILS TO ADD: crates with fruit and vegetables, a barrel, a sack, a golden coin sign without letters
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 116. Kristallmine
+Kennung: `mine`, Vorlage: `grafik/platzhalter/mine.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a mine entrance in a small mountain of friendly round rocks, covering 2 x 2 tiles
+DETAILS TO ADD: timber frame, short rails, a cart full of ore, glowing violet and blue crystals, a small lamp
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 117. Schmelzofen
+Kennung: `schmelze`, Vorlage: `grafik/platzhalter/schmelze.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a thick stone furnace with a tall chimney and copper bands, covering 2 x 2 tiles
+DETAILS TO ADD: glowing fire in the opening, red bellows, stacked ingots, a barrel
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 118. Diamantkuppel-Goldschmiede
+Kennung: `goldschmied`, Vorlage: `grafik/platzhalter/goldschmied.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a round cream-coloured jewellery house whose roof is a huge light blue gemstone, covering 2 x 2 tiles
+DETAILS TO ADD: golden bands, coloured gems set in the wall, violet door with golden handle, a golden ring leaning at the wall
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 119. Baumhaus der Botin
+Kennung: `botenbaum`, Vorlage: `grafik/platzhalter/botenbaum.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a tiny tree house on a thick trunk with a leaf roof, covering 1 x 1 tile
+DETAILS TO ADD: rope ladder, small round window, a mailbag hanging from the edge
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 120. Schneckenkarren
+Kennung: `wagen, wagen_h`, Vorlage: `grafik/platzhalter/wagen.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint one giant friendly snail pulling a small wooden cart, two views, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: seen from the front right, seen from behind.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Violet shell with a pink spiral, cart with golden wheels full of fruit. Seen slightly from above.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 121. Lieferschiff
+Kennung: `schiff`, Vorlage: `grafik/platzhalter/schiff.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a small round-bellied wooden cargo ship with a leaf-shaped green sail, about 2.5 tiles long, bow to the lower right
+DETAILS TO ADD: golden railing, crates and barrels on deck, two lanterns, a pink pennant. No water around it
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 122. Bootssteg
+Kennung: `steg`, Vorlage: `grafik/platzhalter/steg.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a short wooden pier, 2 tiles long and 1 tile wide
+DETAILS TO ADD: posts with golden caps, rope railing, small barnacles. No water around it
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 123. Ruderboot und Angelhütte
+Kennung: `ruderboot, angelhuette`, Vorlage: `grafik/platzhalter/angelhuette.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a light blue fishing hut on short stilts, 2 x 2 tiles, and separately a small red rowing boat
+DETAILS TO ADD: orange fish sign, fishing rods at the wall, a bucket, a net
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 124. Rand der Farm
+Kennung: `fluss, strasse, see`, Vorlage: `grafik/../spiel/public/grafik/fluss.webp`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint three ground pieces, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a straight clear blue river piece, a straight sandy road piece, a small round lake with water lilies.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Seen slightly from above. River and road repeat seamlessly along their length, soft grassy banks.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 125. Wildes Land
+Kennung: `verkauf, tuempel, schilf`, Vorlage: `grafik/platzhalter/tuempel.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint three small things from wild land, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a wooden sign with a violet star on cream paper, a small pond with stones and reeds, a clump of cattails.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Seen slightly from above, no plinth.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 126. Überraschungstruhe
+Kennung: `truhe`, Vorlage: `grafik/platzhalter/truhe.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a small wooden treasure chest with golden bands, covering less than 1 x 1 tile
+DETAILS TO ADD: star-shaped lock, light shining through the gap
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```

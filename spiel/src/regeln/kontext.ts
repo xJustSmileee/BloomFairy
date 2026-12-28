@@ -1,7 +1,7 @@
 // Werkzeug für alle Aktionen: darf den (schon kopierten) Stand ändern und merkt sich, was dazugekommen ist.
 import { epFuer, FUND, MATERIAL, WAREN, eintraege, type Menge, type Ware } from './daten';
 import { belegt, fehlend, hat, platz, type Stand } from './stand';
-export type Grund = 'ungueltig' | 'nichtFertig' | 'belegt' | 'lagerVoll' | 'fehlt' | 'zuWenigMuenzen' | 'zuWenigSplitter' | 'schlangeVoll' | 'stufeZuNiedrig' | 'keinPlatz' | 'genug' | 'imBau' | 'nochTiere' | 'leer' | 'keineBlumen';
+export type Grund = 'ungueltig' | 'nichtFertig' | 'belegt' | 'lagerVoll' | 'fehlt' | 'zuWenigMuenzen' | 'zuWenigSplitter' | 'schlangeVoll' | 'stufeZuNiedrig' | 'keinPlatz' | 'genug' | 'imBau' | 'nochTiere' | 'leer' | 'keineBlumen' | 'karrenWeg';
 export type Antwort = Grund | { grund: Grund; fehlt?: Menge } | void;
 
 /** Zufall mit festem Ablauf je Spielstand, zwischen 0 und 1 */
@@ -27,6 +27,7 @@ export class Kontext {
       let r = zufall(this.s) * last.reduce((a, b) => a + b, 0); const w = l.find((_, j) => (r -= last[j]) < 0) ?? l[0]; this.rein(w, 1); this.zaehle('funde');
     }
   }
+  gib(m: Menge) { for (const [w, n] of eintraege(m)) this.rein(w, n); }
   /** nimmt Waren weg, oder sagt, was fehlt */
   raus(m: Menge): Antwort {
     const f = fehlend(this.s, m); if (Object.keys(f).length) return { grund: 'fehlt', fehlt: f };
@@ -39,6 +40,8 @@ export class Kontext {
   lerneWare(w: Ware, n = 1) { this.lerne(epFuer(w) * n); }
   zaehle(name: string, n = 1) { this.s.zaehler[name] = (this.s.zaehler[name] ?? 0) + n; }
 }
+/** Was von selbst passiert, sobald die Zeit da ist. naechste = wann das nächste Mal, Infinity = nie. */
+export interface Uhr { naechste(s: Stand, jetzt: number): number; lauf(k: Kontext): void }
 type Art = { art: string };
 /** zu jeder Aktion gehört genau eine Funktion */
 export type Regeln<A extends Art> = { [K in A['art']]: (k: Kontext, a: Extract<A, { art: K }>) => Antwort };

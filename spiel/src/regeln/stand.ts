@@ -4,7 +4,12 @@ import { BAEUME, BIENEN, LAGER, LAND, MATERIAL, MEISTER, PFLANZEN, PRODUKTE, SCH
 export interface Zeit { ab: number; fertig: number }
 export interface Beet { pflanze: Pflanze; ab: number; reif: number }
 export interface Arbeit { ware: Ware; anzahl: number; ab: number; fertig: number }
-export interface Auftrag { nr: number; posten: Menge; lohn: number; ep: number; ab: number }
+/** extra und splitter = seltene Zugabe */
+export interface Auftrag { nr: number; posten: Menge; lohn: number; ep: number; ab: number; extra?: Menge; splitter?: number }
+export interface Fahrt extends Zeit { lohn: number; ep: number; extra?: Menge; splitter?: number }
+export interface Kiste { ware: Ware; menge: number; voll?: true }
+/** ab = legt an, bis = muss weiter */
+export interface Schiff { ab: number; bis: number; kisten: Kiste[] }
 /** Ein Ding auf der Farm. x, y = Ecke mit den kleinsten Werten, d = gespiegelt. Je nach Art sind nur einige Angaben gesetzt. */
 export interface Ding {
   nr: number; typ: Typ; x: number; y: number; d?: 1; bau?: Zeit;
@@ -16,7 +21,7 @@ export interface Stand {
   muenzen: number; splitter: number; ep: number; stufe: number;
   lager: Menge; lagerStufe: number; speicherStufe: number;
   dinge: Ding[]; land: string[]; /** eingelagerte Dinge nach Art */ kiste: Record<string, number>;
-  auftraege: Auftrag[];
+  auftraege: Auftrag[]; /** unterwegs oder mit Lohn zurück */ wagen: Fahrt | null; schiff: Schiff | null;
   /** zählt alles mit: Erfolge, Statistik und Wochenaufgaben lesen hier */
   zaehler: Record<string, number>;
 }

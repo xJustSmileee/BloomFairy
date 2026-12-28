@@ -25,7 +25,7 @@ export const bauen: Regeln<BauAktion> = {
     s.dinge.push(d);
   },
   verschieben(k, a) {
-    const d = dingVon(k.s, a.ding), o = d && objekt(d.typ); if (!d || !o) return 'ungueltig';
+    const d = dingVon(k.s, a.ding), o = d && objekt(d.typ); if (!d || !o || o.hindernis) return 'ungueltig';
     if (!frei(k.s, a.x, a.y, o.b, d.nr)) return 'keinPlatz';
     d.x = a.x; d.y = a.y; if (a.d) d.d = 1; else delete d.d;
   },

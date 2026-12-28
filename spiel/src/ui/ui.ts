@@ -1,6 +1,6 @@
 // Menüs als HTML über dem Spielfeld: Kopfleiste, Knöpfe, Meldungen, Säen und der Rahmen für alle Fenster.
-import { eintraege, epBis, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Speicher, type Ware } from '../regeln/daten';
-import { anteil, belegt, dingVon, hat, platz, type Aktion, type Ding, type Ergebnis } from '../regeln/kern';
+import { eintraege, epBis, FUND, HINDERNISSE, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Speicher, type Ware } from '../regeln/daten';
+import { anteil, belegt, dingVon, hat, platz, uhrFaellig, type Aktion, type Ding, type Ergebnis } from '../regeln/kern';
 import { belebenPreis } from '../regeln/teile/baeume';
 import { einlagerbar, splitterFuer } from '../regeln/teile/bauen';
 import { ort, spiel } from '../spiel';
@@ -10,7 +10,9 @@ import { $, aufzaehlen, dauer, haus, icon, zahl } from './bausteine';
 import type { Fenster, Punkt } from './fenster';
 import { gehegeFenster } from './fenster/gehege';
 import { ladenFenster } from './fenster/laden';
+import { landFenster } from './fenster/land';
 import { lagerFenster } from './fenster/lager';
+import { schiffFenster } from './fenster/schiff';
 import { aufstiegFenster, stufeFenster } from './fenster/stufe';
 import { tafelFenster } from './fenster/tafel';
 import { werkFenster } from './fenster/werk';
@@ -68,6 +70,7 @@ class Ui {
       case 'genug': this.melden('Mehr davon geht mit einem höheren Level.'); break;
       case 'fehlt': this.melden(a.art === 'fuettern' ? `Deine Tiere haben Hunger. Es fehlt: ${eintraege(e.fehlt ?? {}).map(([w]) => WAREN[w].name).join(', ')}` : 'Es fehlt noch: ' + aufzaehlen(e.fehlt ?? {})); break;
       case 'keineBlumen': this.melden('Hier blüht nichts. Pflanze Blumen oder Bäume neben den Bienenstock.'); break;
+      case 'karrenWeg': this.melden('Warte, bis der Schneckenkarren zurück ist.'); break;
       case 'belegt': if (a.art === 'einlagern') this.melden('Das kannst du gerade nicht einlagern.'); break;
     }
   }
@@ -106,10 +109,16 @@ class Ui {
     const d = dingVon(spiel.stand, nr); if (!d) return;
     this.zeigeChip({ text: `${objekt(d.typ)!.name} ist verdorrt`, ab: 0, ende: () => (dingVon(spiel.stand, nr)?.baum?.rest === 0 ? Infinity : 0), x, y, ding: nr, mehr: `<div class="wahl"><button class="eil gut" data-c="beleben">Beleben ${zahl(belebenPreis(d))}${icon('muenze')}</button><button class="eil" data-c="roden">Entfernen</button></div>` });
   }
+  hindernis(nr: number, x: number, y: number) {
+    const d = dingVon(spiel.stand, nr), h = d && objekt(d.typ)?.hindernis; if (!h) return; const i = HINDERNISSE[h], n = hat(spiel.stand, i.werkzeug);
+    this.zeigeChip({ text: i.name, ab: 0, ende: () => (dingVon(spiel.stand, nr) ? Infinity : 0), x, y, ding: nr, mehr: `<div class="wahl">${n ? `<button class="eil gut" data-c="raeumen">${icon(i.werkzeug)}${i.tun} (${n} da)</button>` : `<button class="eil" data-c="werkzeug" data-w="${i.werkzeug}">${icon(i.werkzeug)}holen für ${FUND.splitter}${icon('splitter')}</button>`}</div>` });
+  }
+  landKaufen(p: string) { this.oeffnen(landFenster(p)); }
   private zeigeChip(c: Omit<NonNullable<Ui['chip']>, 'bis'>) { this.chip = { ...c, bis: performance.now() + (c.ding ? 5000 : 2600) }; $('#chip').innerHTML = `<b></b><span class="balken"><i></i></span>${c.mehr ?? (c.ding ? '<button class="eil"></button>' : '')}`; $('#chip').classList.toggle('ohne', !!c.mehr); }
   private chipKlick(e: Event) {
-    const c = this.chip, w = (e.target as HTMLElement).closest<HTMLElement>('[data-c]')?.dataset.c as 'beleben' | 'roden' | undefined;
-    if (c?.ding && w) { const e = spiel.tu({ art: w, ding: c.ding }); if (e.ok) { this.farm.funken(c.x, c.y + 50, 14); this.zu(); } return; }
+    const c = this.chip, w = (e.target as HTMLElement).closest<HTMLElement>('[data-c]')?.dataset.c as 'beleben' | 'roden' | 'raeumen' | 'werkzeug' | undefined;
+    if (c?.ding && w === 'werkzeug') { const n = (e.target as HTMLElement).closest<HTMLElement>('[data-w]')!.dataset.w as Ware; if (spiel.tu({ art: 'materialHolen', menge: { [n]: 1 } }).ok) this.hindernis(c.ding, c.x, c.y); return; }
+    if (c?.ding && w && w !== 'werkzeug') { const e = spiel.tu({ art: w, ding: c.ding }); if (e.ok) { if (e.ep) this.fliegen({}, c.x, c.y + 40, 0, e.ep); this.farm.funken(c.x, c.y + 50, 14); this.zu(); } return; }
     if (c?.ding && (e.target as HTMLElement).closest('.eil')) { if (spiel.tu({ art: 'bauBeschleunigen', ding: c.ding }).ok) this.zu(); }
   }
 
@@ -171,7 +180,7 @@ class Ui {
   }
 
   // ---------- Fenster ----------
-  lager(wo?: Speicher) { this.oeffnen(lagerFenster(wo)); } tafel() { this.oeffnen(tafelFenster()); } werk(nr: number) { this.oeffnen(werkFenster(nr)); } gehege(nr: number) { this.oeffnen(gehegeFenster(nr)); }
+  lager(wo?: Speicher) { this.oeffnen(lagerFenster(wo)); } tafel() { this.oeffnen(tafelFenster()); } schiff() { this.oeffnen(schiffFenster()); } werk(nr: number) { this.oeffnen(werkFenster(nr)); } gehege(nr: number) { this.oeffnen(gehegeFenster(nr)); }
   oeffnen(f: Fenster) { if (this.farm.bau.an) this.farm.bau.ende(); this.zu(); this.fenster?.zu?.(); this.fenster = f; this.bild = ''; this.zeichnen(true); $('#schleier').classList.add('da'); this.zeigeHilfe(); }
   schliessen() { this.fenster?.zu?.(); this.fenster = null; $('#schleier').classList.remove('da'); this.zeigeHilfe(); }
   neu() { this.zeichnen(true); }
@@ -213,7 +222,7 @@ class Ui {
     }
     if (this.meldeZeit && t > this.meldeZeit) { this.meldeZeit = 0; $('#meldung').classList.remove('da'); $('#hilfe').classList.remove('leise'); }
     if (this.aufstiege.length && !this.fenster && !this.ziehen && !this.farm.bau.an) { const l = this.aufstiege; this.aufstiege = []; this.oeffnen(aufstiegFenster(l)); }
-    if (t - this.takt > 250) { this.takt = t; this.zeichnen(); this.balken(); }
+    if (t - this.takt > 250) { this.takt = t; if (uhrFaellig(spiel.stand, spiel.jetzt())) spiel.tu({ art: 'uhr' }); this.zeichnen(); this.balken(); }
   }
 }
 export const ui = new Ui();

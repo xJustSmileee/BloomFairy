@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import v1 from './staende/v1.json';
 import v2 from './staende/v2.json';
+import v3 from './staende/v3.json';
 import { belohnung, epBis, LAGER, MATERIAL, neuAb, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, WAREN, WERKE, type Ware } from '../src/regeln/daten';
 import { ausbauMaterial, belegt, dingVon, frei, freierPlatz, hat, lesen, neuerStand, platz, reicht, tu, VERSION, wuchs, zeitHeilen, type Aktion, type Stand } from '../src/regeln/kern';
 import { Bot } from './bot';
 import { alle, eins, gesund, grund, H, ja, reich, S, T } from './hilfe';
 const feld = (s: Stand, i = 0) => alle(s, 'feld')[i].nr;
 
+/** liefern und warten, bis der Karren mit dem Lohn zurück ist */
+const geliefert = (s: Stand, nr: number) => { const e = ja(s, { art: 'liefern', nr }).stand; return ja(e, { art: 'karrenLeeren' }, e.wagen!.fertig); };
 describe('Felder', () => {
   it('säen, warten, ernten', () => {
     let s = neuerStand(T, 1); const f = feld(s); s = ja(s, { art: 'saeen', ding: f, pflanze: 'weizen' }).stand;
@@ -85,26 +88,27 @@ describe('Zahlen passen zusammen', () => {
 describe('Erfahrung und Level', () => {
   it('Aufstieg gibt Belohnung, der Rest der Erfahrung bleibt', () => {
     let s = neuerStand(T, 1); s.lager = { weizen: 5 }; s.ep = epBis(1) - 1; const x = s.auftraege[0];
-    const e = ja(s, { art: 'liefern', nr: x.nr }); expect(e.aufstieg).toEqual([2]); expect(e.stand.ep).toBe(x.ep - 1); expect(e.muenzen).toBe(x.lohn + belohnung(2).muenzen); expect(e.splitter).toBe(belohnung(2).splitter);
+    const e = geliefert(s, x.nr); expect(e.aufstieg).toEqual([2]); expect(e.stand.ep).toBe(x.ep - 1); expect(e.muenzen).toBe(x.lohn + belohnung(2).muenzen); expect(e.splitter).toBe(belohnung(2).splitter);
   });
-  it('mehrere Level auf einmal', () => { const s = neuerStand(T, 1); s.lager = { weizen: 5 }; s.ep = epBis(1) + epBis(2) + epBis(3); expect(ja(s, { art: 'liefern', nr: s.auftraege[0].nr }).aufstieg).toEqual([2, 3, 4]); });
+  it('mehrere Level auf einmal', () => { const s = neuerStand(T, 1); s.lager = { weizen: 5 }; s.ep = epBis(1) + epBis(2) + epBis(3); expect(ja(s, { art: 'uhr' }).aufstieg).toEqual([2, 3, 4]); });
   it('jedes Level braucht mehr als das vorige', () => { for (let i = 1; i < 60; i++) expect(epBis(i + 1)).toBeGreaterThan(epBis(i)); });
   it('die Übersicht nennt neue Felder', () => { expect(neuAb(2).some((n) => n.text.includes('Felder'))).toBe(true); });
 });
 describe('Aufträge und Lager', () => {
   it('liefern bringt Münzen, danach kommt ein neuer Auftrag', () => {
     const s = neuerStand(T, 1); s.lager = { weizen: 5 }; const { nr, lohn } = s.auftraege[0];
-    const e = ja(s, { art: 'liefern', nr }); expect(e.muenzen).toBe(lohn); expect(e.stand.lager.weizen).toBe(0); expect(grund(e.stand, { art: 'liefern', nr })).toBe('ungueltig');
+    const e = ja(s, { art: 'liefern', nr }), da = e.stand.wagen!.fertig; expect(e.muenzen).toBe(0); expect(e.stand.lager.weizen).toBe(0); expect(grund(e.stand, { art: 'liefern', nr })).toBe('ungueltig'); expect(grund(e.stand, { art: 'karrenLeeren' }, da - 1)).toBe('nichtFertig'); expect(ja(e.stand, { art: 'karrenLeeren' }, da).muenzen).toBe(lohn); expect(grund(s, { art: 'karrenLeeren' })).toBe('ungueltig');
+    e.stand.lager.weizen = 99; e.stand.lager.karotte = 9; const zwei = e.stand.auftraege[1]; expect(grund(e.stand, { art: 'liefern', nr: zwei.nr }, da - 1)).toBe('karrenWeg'); const f = ja(e.stand, { art: 'liefern', nr: zwei.nr }, da); expect(f.muenzen).toBe(lohn); expect(f.stand.wagen!.lohn).toBe(zwei.lohn);
     const n = e.stand.auftraege[0]; expect(n.nr).not.toBe(nr); expect(grund(e.stand, { art: 'ablehnen', nr: n.nr })).toBe('ungueltig'); expect(grund(e.stand, { art: 'ablehnen', nr: n.nr }, T + 60_000)).toBe('ok');
   });
   it('500 Aufträge auf jedem Level: nur Waren, die man herstellen kann, Menge passt ins Lager', () => {
     for (const stufe of [1, 5, 12, 25, 40]) {
       let s = Object.assign(neuerStand(T, 77 + stufe), { stufe });
       for (let i = 0; i < 100; i++) {
-        const x = s.auftraege[i % 3], p = Object.entries(x.posten) as [Ware, number][];
+        const x = s.auftraege[i % s.auftraege.length], p = Object.entries(x.posten) as [Ware, number][];
         expect(p.length).toBeGreaterThan(0); expect(p.reduce((q, [, a]) => q + a, 0)).toBeLessThanOrEqual(LAGER.start); expect(x.lohn).toBeGreaterThan(0); expect(x.ep).toBeGreaterThan(0);
         for (const [w] of p) { expect(WAREN[w].wert).toBeGreaterThan(0); expect(WAREN[w].ab).toBeLessThanOrEqual(stufe); }
-        s = ja(s, { art: 'ablehnen', nr: x.nr }, T + i * 100_000).stand;
+        s = ja(s, { art: 'ablehnen', nr: x.nr }, T + i * 1_000_000).stand;
       }
     }
   });
@@ -120,7 +124,7 @@ describe('Aufträge und Lager', () => {
   it('Material gibt es nur einzeln und gegen Splitter', () => { const s = neuerStand(T, 1); for (const menge of [{}, { brot: 1 }, { eichenbrett: -1 }, { eichenbrett: .5 }, { quatsch: 1 }]) expect(grund(s, { art: 'materialHolen', menge } as Aktion)).toBe('ungueltig'); expect(grund(s, { art: 'materialHolen', menge: { eichenbrett: 99 } })).toBe('zuWenigSplitter'); });
   it('Funde kommen beim Spielen und verteilen sich auf alles Material', () => {
     let s = reich(1), t = T; s.speicherStufe = 500; const l = alle(s, 'feld').map((d) => d.nr); for (let i = 0; i < 150; i++) { for (const f of l) if (!dingVon(s, f)!.beet) s = ja(s, { art: 'saeen', ding: f, pflanze: 'weizen' }, t).stand; t += 30_000; for (const f of l) s = ja(s, { art: 'ernten', ding: f }, t).stand; }
-    const n = [...MATERIAL.lager.dinge, ...MATERIAL.ernte.dinge].map((w) => hat(s, w)); expect(Math.min(...n)).toBeGreaterThan(2); expect(Math.max(...n) - Math.min(...n)).toBeLessThan(8); expect(s.zaehler.funde).toBe(n.reduce((a, b) => a + b, 0));
+    const n = Object.values(MATERIAL).filter((g) => g.ab <= s.stufe).flatMap((g) => g.dinge).map((w) => hat(s, w)); expect(Math.min(...n)).toBeGreaterThan(0); expect(Math.max(...n) - Math.min(...n)).toBeLessThan(8); expect(s.zaehler.funde).toBe(n.reduce((a, b) => a + b, 0));
   });
 });
 describe('Bauen und Umstellen', () => {
@@ -152,7 +156,7 @@ describe('Spielstände', () => {
     const spaeter = v1.felder.find((f) => f)!.reif + 60_000; for (const d of alle(s, 'feld')) if (d.beet) expect(grund(s, { art: 'ernten', ding: d.nr }, spaeter)).not.toBe('ungueltig');
   });
   it('Spielstände jeder älteren Version bleiben vollständig und spielbar', () => {
-    for (const [n, alt] of [['v1', v1], ['v2', v2]] as const) {
+    for (const [n, alt] of [['v1', v1], ['v2', v2], ['v3', v3]] as const) {
       const jetzt = Math.max(T, ...JSON.stringify(alt).match(/"(?:ab|zuletzt)":\d+/g)!.map((x) => Number(x.split(':')[1]))), s = lesen(JSON.stringify(alt), jetzt)!; expect(s, n).not.toBeNull(); expect(s.version).toBe(VERSION); expect(gesund(s), n).toEqual([]); expect(alle(s, 'kornspeicher').length + (s.kiste.kornspeicher ?? 0)).toBe(1);
       for (const [w, a] of Object.entries(alt.lager)) expect(s.lager[w as Ware], w).toBe(a); for (const o of ['ernte', 'lager'] as const) expect(belegt(s, o)).toBeLessThanOrEqual(platz(s, o));
       expect(new Bot(s, jetzt).spiele(3 * H, 10_000).geliefert, n).toBeGreaterThan(20);

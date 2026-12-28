@@ -24,7 +24,7 @@ export class Baumodus {
     this.geist = { d, alt: null, v: this.zeige(d), passt: true }; this.pruefen(); const m = mitte(d); if (!nah) this.farm.kamera.hin(m.x, m.y); ui.bauleiste();
   }
   nimm(nr: number) {
-    const alt = dingVon(spiel.stand, nr); if (!alt) return;
+    const alt = dingVon(spiel.stand, nr); if (!alt) return; if (objekt(alt.typ)?.hindernis) { ui.melden('Das musst du erst wegräumen. Tippe es außerhalb vom Umbauen an.'); return; }
     this.lass(); this.kauf = false; const d = { ...alt }; this.sichtbar(nr, false);
     this.geist = { d, alt, v: this.zeige(d), passt: true }; this.pruefen(); ui.bauleiste();
   }
