@@ -11,17 +11,17 @@ import type { Farm } from './szene';
 interface Geist { d: Ding; alt: Ding | null; v: Ansicht; passt: boolean }
 
 export class Baumodus {
-  an = false; geist: Geist | null = null; /** nur zum Einkaufen offen, danach geht es zurück ins Spiel */ private kauf = false;
+  an = false; geist: Geist | null = null; /** nur zum Einkaufen offen, danach geht es zurück ins Spiel */ private kauf = false; /** zuletzt gesetztes Stück, damit Wege und Zäune in einer Linie weiterlaufen */ private vorher: { x: number; y: number } | null = null;
   private gitter: Phaser.GameObjects.Graphics; private felder: Phaser.GameObjects.Graphics; private griff: { x: number; y: number } | null = null;
   constructor(private farm: Farm) { this.gitter = farm.add.graphics().setDepth(4).setVisible(false); this.felder = farm.add.graphics().setDepth(40000); }
 
   start() { if (this.an) return; this.an = true; this.kauf = false; this.zeichneGitter(); this.gitter.setVisible(true); ui.zu(); ui.bauleiste(); }
   ende() { this.lass(); this.an = false; this.gitter.setVisible(false); ui.bauleiste(); }
   /** neues Ding aus dem Laden in die Hand nehmen */
-  kaufe(typ: Typ, nah?: { x: number; y: number }) {
-    const p = this.farm.platzNahe(typ, nah?.x, nah?.y); if (!p) { ui.melden('Auf deinem Land ist kein Platz mehr frei.'); return; }
-    this.start(); this.kauf = true; this.lass(); const d = neuesDing(-1, typ, p.x, p.y);
-    this.geist = { d, alt: null, v: this.zeige(d), passt: true }; this.pruefen(); const m = mitte(d); if (!nah) this.farm.kamera.hin(m.x, m.y); ui.bauleiste();
+  kaufe(typ: Typ, nah?: { x: number; y: number }, wunsch?: { x: number; y: number }, d?: 1) {
+    const p = wunsch && frei(spiel.stand, wunsch.x, wunsch.y, kantenlaengeVon(typ)) ? wunsch : this.farm.platzNahe(typ, nah?.x, nah?.y); if (!p) { ui.melden('Auf deinem Land ist kein Platz mehr frei.'); return; }
+    this.start(); this.kauf = true; this.lass(); const neu = neuesDing(-1, typ, p.x, p.y); if (d) neu.d = 1; if (!nah) this.vorher = null;
+    this.geist = { d: neu, alt: null, v: this.zeige(neu), passt: true }; this.pruefen(); const m = mitte(neu); if (!nah) this.farm.kamera.hin(m.x, m.y); ui.bauleiste();
   }
   nimm(nr: number) {
     const alt = dingVon(spiel.stand, nr); if (!alt) return; if (objekt(alt.typ)?.hindernis) { ui.melden('Das musst du erst wegräumen. Tippe es außerhalb vom Umbauen an.'); return; }
@@ -54,7 +54,7 @@ export class Baumodus {
     if (g.alt) { this.lass(); spiel.tu({ art: 'verschieben', ding: g.alt.nr, x, y, d }); ui.bauleiste(); return; }
     const kosten = preis(spiel.stand, typ), e = spiel.tu({ art: 'kaufen', typ, x, y, d }); if (!e.ok) return;
     this.lass(); this.farm.funken(m.x, m.y - 10, 12); if (kosten) ui.bezahlt(kosten, m.x, m.y - 30);
-    const o = objekt(typ)!; if (['feld', 'deko'].includes(o.gruppe) && (spiel.stand.kiste[typ] || anzahl(spiel.stand, typ) < o.max(spiel.stand.stufe))) { this.kaufe(typ, m); return; } // gleich noch eins
+    const o = objekt(typ)!; if (['feld', 'deko'].includes(o.gruppe) && (spiel.stand.kiste[typ] || anzahl(spiel.stand, typ) < o.max(spiel.stand.stufe))) { const v = this.vorher, b = kantenlaengeVon(typ), dx = v ? x - v.x : 0, dy = v ? y - v.y : 0, linie = Math.abs(dx) + Math.abs(dy) === b; this.vorher = { x, y }; this.kaufe(typ, m, linie ? { x: x + dx, y: y + dy } : undefined, d); return; } // gleich noch eins
     this.ende();
   }
   einlagern() { const g = this.geist; if (!g?.alt) return; const nr = g.alt.nr; this.lass(); spiel.tu({ art: 'einlagern', ding: nr }); ui.bauleiste(); }

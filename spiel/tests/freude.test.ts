@@ -1,6 +1,6 @@
 // Geschenke, Glücksrad, Truhen, Erfolge, Mine, Botin
 import { describe, expect, it } from 'vitest';
-import { BESUCH, BOTIN, ERFOLG_LOHN, ERFOLGE, MARKT, MINE, RAD, SCHIFF, TAG, WAREN, ZEITUNG, geschenke, type ErfolgArt } from '../src/regeln/daten';
+import { BESUCH, BOTIN, ERFOLG_LOHN, ERFOLGE, MARKT, MINE, RAD, SCHIFF, SCHOEN, TAG, WAREN, ZEITUNG, geschenke, type ErfolgArt } from '../src/regeln/daten';
 import { hat, type Stand } from '../src/regeln/kern';
 import { bestellbar } from '../src/regeln/teile/auftraege';
 import { erfolgeOffen } from '../src/regeln/teile/belohnungen';
@@ -36,5 +36,5 @@ describe('Botin', () => {
     const e = ja(s, { art: 'botinSchicken', ware: 'brot', groesse: 2 }); expect(-e.muenzen).toBe(botinPreis('brot', 2)); s = e.stand; expect(grund(s, { art: 'botinSchicken', ware: 'brot', groesse: 0 })).toBe('belegt'); expect(grund(s, { art: 'botinHolen' })).toBe('nichtFertig');
     const t = T + BOTIN.weg[2] * S; s = ja(s, { art: 'botinHolen' }, t).stand; expect(hat(s, 'brot')).toBe(botinMenge('brot', 2)); expect(grund(s, { art: 'botinSchicken', ware: 'brot', groesse: 0 }, t)).toBe('nichtFertig'); expect(grund(s, { art: 'botinHolen' }, t)).toBe('ungueltig'); expect(grund(s, { art: 'botinSchicken', ware: 'brot', groesse: 0 }, t + BOTIN.ruhe * S)).toBe('ok');
   });
-  it('ist nie eine Geldmaschine', () => { const verkauf = Math.max(MARKT.faktor[1], BESUCH.faktor[1], 1.4, SCHIFF.kiste + SCHIFF.bonus); expect(BOTIN.faktor).toBeGreaterThan(verkauf); expect(ZEITUNG.faktor[0]).toBeGreaterThan(verkauf); for (const w of besorgbar(reich(60))) for (const g of [0, 1, 2]) expect(botinPreis(w, g), w).toBeGreaterThan(WAREN[w].wert * botinMenge(w, g) * verkauf); });
+  it('ist nie eine Geldmaschine', () => { const verkauf = Math.max(MARKT.faktor[1], BESUCH.faktor[1] * (1 + SCHOEN.bonus), 1.4, SCHIFF.kiste + SCHIFF.bonus); expect(BOTIN.faktor).toBeGreaterThan(verkauf); expect(ZEITUNG.faktor[0]).toBeGreaterThan(verkauf); for (const w of besorgbar(reich(60))) for (const g of [0, 1, 2]) expect(botinPreis(w, g), w).toBeGreaterThan(WAREN[w].wert * botinMenge(w, g) * verkauf); });
 });

@@ -35,8 +35,8 @@ Nach jedem Paket: Tests, Typprüfung, Build, im Browser in Handygröße ansehen,
 - [x] 12. **Mine und Schmelze:** Werkzeug, Erze, Barren, Schmuck.
 - [x] 13. **Belohnungen:** tägliche Geschenke, Glücksrad, Überraschungskisten auf der Farm, Erfolge mit Stufen.
 - [x] 14. **Helfer:** ein Botenjunge oder eine Botin, die Waren besorgt, gegen Münzen und mit Ruhezeit.
-- [ ] 15. **Deko und Wege:** Wege, Zäune, Hecken, Blumen, Laternen, Brunnen. Farmname und Farm-Übersicht mit Statistik.
-- [ ] 16. **Leben:** Tag und Nacht, Wetter, Tieranimationen, selbst erzeugte Geräusche und leise Musik (per Programm, keine fremden Dateien), Einstellungen für Ton.
+- [x] 15. **Deko und Wege:** Wege, Zäune, Hecken, Blumen, Laternen, Brunnen. Farmname und Farm-Übersicht mit Statistik.
+- [x] 16. **Leben:** Tag und Nacht, Wetter, Tieranimationen, selbst erzeugte Geräusche und leise Musik (per Programm, keine fremden Dateien), Einstellungen für Ton.
 - [ ] 17. **Einführung und Aufgaben:** sanfter Einstieg für neue Spieler, Hilfeseiten, Wochenaufgaben, Jahreszeiten-Ereignisse ohne Zeitdruck.
 - [ ] 18. **Angelsee** als eigener kleiner Bereich am Rand der Farm.
 
@@ -65,3 +65,5 @@ Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spiel
 - 2026-12-28, Paket 12: Kristallmine ab Level 14 (mit den Händen gratis mit Pause, mit Spitzhacke jederzeit), Schmelzofen ab 15, Goldschmiede ab 19 mit fünf Schmuckstücken. Erze werden nie bestellt, weil ihr Fund Glückssache ist.
 - 2026-12-28, Paket 13: Tagesgeschenk in sieben Schritten (Auslassen schadet nicht), Glücksrad mit acht Feldern, Überraschungstruhen am Rand der Farm, 18 Erfolge mit je drei Sternen. Alles hinter dem neuen Knopf „Geschenke“ unten rechts, mit roter Zahl.
 - 2026-12-28, Paket 14: Baumhaus der Botin ab Level 10. Sie besorgt Waren gegen Münzen und ruht danach 40 Minuten. Sie kostet immer mehr, als man beim Verkaufen bekommt. Spielstand Version 6.
+- 2026-12-28, Paket 15: 18 Dekosachen (Wege, Zaun, Hecke, Beete, Laterne, Brunnen, Pavillon und mehr), einlagerbar, Wege laufen beim Setzen in einer Linie weiter. Schönheitspunkte bringen bei Besuchern bis zu 10 Prozent mehr. Neuer Knopf „Farm“ mit Farmname und Statistik. Spielstand Version 7.
+- 2026-12-28, Paket 16: Ein Farmtag dauert 24 Minuten mit Abendrot, Nacht, leuchtenden Laternen und Glühwürmchen. Sonne, Wolken, Regen oder Schnee, Blätter je nach Jahreszeit, Schmetterlinge, schlafende Tiere. Alle Geräusche und die leise Musik entstehen im Programm. Einstellungen für Ton, Musik, Tag und Nacht, Wetter. Offen: Klang nur technisch geprüft (kein Übersteuern), nicht mit Ohren und nicht auf dem iPhone.

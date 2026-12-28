@@ -1,6 +1,6 @@
 // Besucher, Marktstand, Zeitung und die Frage: kann man durch Kaufen und Verkaufen endlos reich werden?
 import { describe, expect, it } from 'vitest';
-import { BESUCH, eintraege, MARKT, SCHIFF, WAREN, ZEITUNG, type Ware } from '../src/regeln/daten';
+import { BESUCH, eintraege, MARKT, SCHIFF, SCHOEN, WAREN, ZEITUNG, type Ware } from '../src/regeln/daten';
 import { hat, type Stand } from '../src/regeln/kern';
 import { preisSpanne } from '../src/regeln/teile/markt';
 import { gesund, grund, H, ja, reich, T } from './hilfe';
@@ -34,7 +34,7 @@ describe('Marktstand', () => {
 });
 describe('Keine Endlosgewinne', () => {
   it('Einkaufen ist immer teurer als jeder Verkaufsweg', () => {
-    const verkauf = Math.max(MARKT.faktor[1], BESUCH.faktor[1], 1.4, SCHIFF.kiste + SCHIFF.bonus); expect(ZEITUNG.faktor[0]).toBeGreaterThan(verkauf);
+    const verkauf = Math.max(MARKT.faktor[1], BESUCH.faktor[1] * (1 + SCHOEN.bonus), 1.4, SCHIFF.kiste + SCHIFF.bonus); expect(ZEITUNG.faktor[0]).toBeGreaterThan(verkauf);
     for (let i = 0; i < 40; i++) for (const a of mitMarkt(5 + i, i).zeitung!.angebote) if (WAREN[a.ware].wert) expect(a.preis, a.ware).toBeGreaterThan(preisSpanne(a.ware, a.menge).bis);
   });
   it('Bestellungen zahlen nie mehr als das 1,4-fache', () => { const s = uhr(reich(40)); for (const a of s.auftraege) expect(a.lohn).toBeLessThanOrEqual(Math.ceil(eintraege(a.posten).reduce((n, [w, k]) => n + WAREN[w].wert * k, 0) * 1.4)); });

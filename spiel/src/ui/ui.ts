@@ -3,6 +3,7 @@ import { eintraege, epBis, FUND, HINDERNISSE, objekt, PFLANZEN, WAREN, type Meng
 import { anteil, belegt, dingVon, hat, platz, uhrFaellig, type Aktion, type Ding, type Ergebnis } from '../regeln/kern';
 import { belebenPreis } from '../regeln/teile/baeume';
 import { einlagerbar, splitterFuer } from '../regeln/teile/bauen';
+import { klang } from '../klang';
 import { ort, spiel } from '../spiel';
 import { datei } from '../welt/grafik';
 import type { Farm } from '../welt/szene';
@@ -10,6 +11,7 @@ import { $, aufzaehlen, dauer, haus, icon, zahl } from './bausteine';
 import type { Fenster, Punkt } from './fenster';
 import { besuchFenster } from './fenster/besuch';
 import { botinFenster } from './fenster/botin';
+import { farmFenster } from './fenster/farm';
 import { freudeFenster, freudeZahl } from './fenster/freude';
 import { gehegeFenster } from './fenster/gehege';
 import { ladenFenster } from './fenster/laden';
@@ -34,13 +36,14 @@ class Ui {
   start() {
     $('#ui').innerHTML = `<div class="leiste"><button class="pille stufe" id="stufe"><span class="stern">${icon('stern')}<b></b></span><span class="balken"><i></i></span></button><div class="pille" id="muenzen">${icon('muenze')}<b></b></div><div class="pille" id="splitter">${icon('splitter')}<b></b></div></div>
       <div class="leiste rechts"><button class="pille" id="speicher">${icon('silo', 'breit')}<b></b><span class="balken"><i></i></span></button><button class="pille" id="lager">${icon('lager', 'breit')}<b></b><span class="balken"><i></i></span></button></div>
-      <div class="knoepfe" id="links"><button class="rund" id="laden">${icon('laden')}<small>Laden</small></button><button class="rund" id="umbauen">${icon('hammer')}<small>Umbauen</small></button></div><div class="knoepfe" id="rechts"><button class="rund" id="freude">${icon('geschenk')}<small>Geschenke</small></button></div>
+      <div class="knoepfe" id="links"><button class="rund" id="laden">${icon('laden')}<small>Laden</small></button><button class="rund" id="umbauen">${icon('hammer')}<small>Umbauen</small></button></div><div class="knoepfe" id="rechts"><button class="rund" id="meinefarm">${icon('zahnrad')}<small>Farm</small></button><button class="rund" id="freude">${icon('geschenk')}<small>Geschenke</small></button></div>
       <div id="bauleiste"></div><div id="hilfe"></div><div id="meldung"></div><div id="chip"></div><div id="saat"></div><div id="schleier"><div id="fenster"></div></div><div id="start"><div>${haus('muehle', 150, 170)}<p>Die Farm erwacht …</p><span class="balken"><i></i></span></div></div>`;
     $('#lager').onclick = () => this.lager('lager'); $('#speicher').onclick = () => this.lager('ernte'); $('#stufe').onclick = () => this.oeffnen(stufeFenster());
-    $('#laden').onclick = () => this.oeffnen(ladenFenster()); $('#freude').onclick = () => this.oeffnen(freudeFenster()); $('#umbauen').onclick = () => this.farm.bau.start();
+    $('#laden').onclick = () => this.oeffnen(ladenFenster()); $('#meinefarm').onclick = () => this.oeffnen(farmFenster()); $('#freude').onclick = () => this.oeffnen(freudeFenster()); $('#umbauen').onclick = () => this.farm.bau.start();
     $('#schleier').addEventListener('click', (e) => { if (e.target === e.currentTarget && this.fenster?.id !== 'aufstieg') this.schliessen(); });
     $('#fenster').addEventListener('click', (e) => this.klick(e)); $('#fenster').addEventListener('scroll', (e) => this.geblaettert(e.target as HTMLElement), true);
     $('#bauleiste').addEventListener('click', (e) => this.bauKlick(e)); $('#chip').addEventListener('click', (e) => this.chipKlick(e));
+    $('#ui').addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button')) klang.spiele('tipp'); }, true); klang.start();
     this.saatZiehen();
     spiel.beiAenderung((a, e) => { if (a && e) this.geaendert(a, e); });
     this.kopf();
@@ -58,6 +61,7 @@ class Ui {
   /** rote Zahl am Knopf: so viel gibt es abzuholen */
   private anzahl(q: string, n: number) { let e = $(q).querySelector('em'); if (!n) { e?.remove(); return; } if (!e) $(q).append(e = document.createElement('em')); if (e.textContent !== String(n)) e.textContent = String(n); }
   private geaendert(a: Aktion, e: Ergebnis) {
+    klang.zu(a, e);
     if (!e.ok) { this.nein(a, e); return; }
     this.kopf(); if (e.muenzen) this.huepfen('#muenzen'); if (e.splitter) this.huepfen('#splitter'); if (e.ep) this.huepfen('#stufe');
     if (HILFE_ZIEL[this.hilfe] === a.art) { this.hilfe++; try { localStorage.setItem(ort + '.hilfe', String(this.hilfe)); } catch { /* egal */ } this.zeigeHilfe(); }

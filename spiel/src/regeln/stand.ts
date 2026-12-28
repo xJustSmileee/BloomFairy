@@ -1,5 +1,5 @@
 // Aufbau des Spielstands und kleine Helfer zum Nachschlagen. Hier wird nichts verändert.
-import { BAEUME, BIENEN, LAGER, LAND, MATERIAL, MEISTER, PFLANZEN, PRODUKTE, SCHLANGE, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type Menge, type Pflanze, type Produkt, type Speicher, type Tier, type Typ, type Ware, type Werk } from './daten';
+import { BAEUME, BIENEN, LAGER, LAND, MATERIAL, MEISTER, PFLANZEN, PRODUKTE, SCHLANGE, SCHOEN, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type Menge, type Pflanze, type Produkt, type Speicher, type Tier, type Typ, type Ware, type Werk } from './daten';
 
 export interface Zeit { ab: number; fertig: number }
 export interface Beet { pflanze: Pflanze; ab: number; reif: number }
@@ -30,6 +30,7 @@ export interface Stand {
   /** ab = dann kommt der nächste Besucher */ besuch: { ab: number; gaeste: Gast[] }; markt: { plaetze: number; angebote: Angebot[] }; zeitung: { ab: number; bis: number; angebote: Anzeige[] } | null;
   geschenk: { ab: number; tag: number }; /** feld = letzter Gewinn */ rad: { ab: number; feld: number }; /** ort = hier liegt gerade eine Truhe */ truhe: { ab: number; ort: number | null }; /** so viele Sterne sind schon abgeholt */ erfolge: Record<string, number>;
   botin: { weg: (Zeit & { ware: Ware; menge: number }) | null; ruhe: Zeit | null };
+  /** Name der Farm */ name: string;
   /** zählt alles mit: Erfolge, Statistik und Wochenaufgaben lesen hier */
   zaehler: Record<string, number>;
 }
@@ -56,11 +57,14 @@ export const plaetze = (d: Ding) => d.plaetze ?? SCHLANGE.start;
 export const sterne = (d: Ding) => MEISTER.ab.filter((n) => (d.benutzt ?? 0) >= n).length;
 /** so viel blüht rund um den Bienenstock */
 export function blumen(s: Stand, d: Ding): number {
-  return s.dinge.filter((x) => Math.hypot(x.x - d.x, x.y - d.y) <= BIENEN.umkreis && ((x.beet && PFLANZEN[x.beet.pflanze].bluete) || (x.baum && x.baum.rest > 0))).length;
+  return s.dinge.filter((x) => Math.hypot(x.x - d.x, x.y - d.y) <= BIENEN.umkreis && ((x.beet && PFLANZEN[x.beet.pflanze].bluete) || (x.baum && x.baum.rest > 0) || objekt(x.typ)?.bluete)).length;
 }
 export const honigDauer = (n: number) => Math.round(BIENEN.dauer / (1 + BIENEN.jeBlume * Math.min(BIENEN.hoechstens, n)));
 /** steht so ein Gebäude fertig auf der Farm? */
 export const gebaut = (s: Stand, typ: Typ) => s.dinge.some((d) => d.typ === typ && !d.bau);
+/** Schönheitspunkte aller aufgestellten Deko und der Aufschlag, den Besucher dafür zahlen */
+export const schoenheit = (s: Stand) => s.dinge.reduce((n, d) => n + (objekt(d.typ)?.schoen ?? 0), 0);
+export const schoenBonus = (s: Stand) => SCHOEN.bonus * Math.min(1, schoenheit(s) / SCHOEN.voll);
 export const imBau = (d: Ding) => !!d.bau;
 /** so viele Tiere passen in ein Gehege: am Anfang 3, mit dem Level bis zu 6 */
 export const gehegePlatz = (s: { stufe: number }, t: Tier) => Math.min(6, 3 + Math.floor(Math.max(0, s.stufe - TIERE[t].ab) / 6));

@@ -3,6 +3,7 @@ import { BAEUME, HAUSTIERE, LAND, TIERE, WAREN, kantenlaengeVon, objekt, type Ty
 import { dingVon, fertige, frei, hat, tierArt, type Ding } from '../regeln/kern';
 import { ordnen, type Flaeche } from '../regeln/reihenfolge';
 import { landFrei } from '../regeln/teile/land';
+import { klang } from '../klang';
 import { spiel } from '../spiel';
 import { ui } from '../ui/ui';
 import { ansicht, bilderFuer, type Ansicht, type GehegeAnsicht, type HaustierAnsicht } from './ansichten';
@@ -10,11 +11,12 @@ import { Baumodus } from './baumodus';
 import { G, datei, gib, type Bild } from './grafik';
 import { bild, feldAn, flaeche, grenze, mitte, rahmen, waldrand, wildnis, wuerfel, type Zier } from './karte';
 import { Kamera } from './kamera';
+import { Leben } from './leben';
 import { Rand } from './rand';
 
 const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'busch', 'fels', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'strasse', 'steg', 'wagen'];
 export class Farm extends Phaser.Scene {
-  kamera!: Kamera; bau!: Baumodus; rand!: Rand;
+  kamera!: Kamera; bau!: Baumodus; rand!: Rand; leben!: Leben;
   ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>();
   private wald = new Map<string, Bild[]>(); private winde: Bild[] = []; private ordnung: { f: Flaeche; t: number }[] = []; private land = ''; private zaun: Bild[] = []; private nebel = new Map<string, Bild[]>();
   private wach = 0; private dpr = 1; private letztesFeld = -1;
@@ -32,7 +34,7 @@ export class Farm extends Phaser.Scene {
     for (let x = -900; x < 5500; x += k) for (let y = -1700; y < 1750; y += k) this.add.image(x, y, 'wiese').setOrigin(0).setScale(w.mass * 1.0006).setDepth(-10);
     for (const z of waldrand()) { const vorn = z.x > LAND.groesse || z.y < 0, p = bild(z.x, z.y); this.zier(z, (vorn ? 30000 : 10) + (p.y + 2000) * .01); }
     const m = bild(30, 6);
-    this.kamera = new Kamera(this.game.canvas, this.ziel(), m.x, m.y - 35); this.bau = new Baumodus(this); this.rand = new Rand(this);
+    this.kamera = new Kamera(this.game.canvas, this.ziel(), m.x, m.y - 35); this.bau = new Baumodus(this); this.rand = new Rand(this); this.leben = new Leben(this);
     this.scale.on('resize', () => this.messen()); this.messen();
     spiel.beiAenderung((a, e) => { if (a && e?.ok) { this.abgleich(); this.wecken(); } });
     this.abgleich(); ui.bereit(this);
@@ -76,7 +78,7 @@ export class Farm extends Phaser.Scene {
       if (!v) this.ansichten.set(d.nr, ansicht(this, d, tief)); else if (v.t !== tief) v.umhaengen(tief);
       if (d.beet !== undefined) this.raster.set(`${d.x},${d.y}`, d.nr);
     }
-    this.zaunTiefe();
+    this.zaunTiefe(); this.leben.leuchten();
   }
   /** Zaun und Schilder richten sich nach dem, was davor und dahinter steht */
   private zaunTiefe() { for (const im of this.zaun) { const f = feldAn(im.x, im.y); const v = (im.getData('vorn') as number[] | null) ?? [0, 0]; f.x += v[0] * .009; f.y += v[1] * .009; im.setDepth(im.getData('schild') ? this.tiefeBei(f.x, f.y) + .1 : this.tiefeBei(f.x, f.y, .008)); } }
@@ -169,6 +171,7 @@ export class Farm extends Phaser.Scene {
     if (objekt(d.typ)?.hindernis) { ui.hindernis(d.nr, p.x, p.y - (d.typ === 'wildbaum' ? 100 : 50)); return; }
     if (d.baum) { d.baum.rest > 0 ? ui.wartezeit(d.nr, WAREN[BAEUME[objekt(d.typ)!.baum!].frucht as Ware].name, (q) => q.baum && { ab: q.baum.ab, fertig: q.baum.reif }, p.x, p.y - 100) : ui.verdorrt(d.nr, p.x, p.y - 100); return; }
     if (d.honig !== undefined) { this.honig(d); return; }
+    if (objekt(d.typ)?.gruppe === 'deko') { if (!objekt(d.typ)!.weg) { this.funken(p.x, p.y - 34, 6); klang.spiele(d.typ === 'brunnen' ? 'wasser' : 'herz'); } return; }
     if (objekt(d.typ)?.haustier) { this.haustier(d); return; }
     if (tierArt(d)) this.gehege(d); else if (d.arbeit) this.werk(d);
     else if (d.typ === 'haus') ui.lager('lager'); else if (d.typ === 'kornspeicher') ui.lager('ernte'); else if (d.typ === 'tafel') ui.tafel(); else if (d.typ === 'marktstand') ui.markt(); else if (d.typ === 'mine') ui.mine(d.nr); else if (d.typ === 'botenbaum') this.botin(d);
@@ -228,6 +231,6 @@ export class Farm extends Phaser.Scene {
     for (const v of this.ansichten.values()) if (v.da) v.schritt(zeit, dt, jetzt, s);
     for (const im of this.winde) im.rotation = Math.sin(zeit / 1500 + (im.getData('wind') as number)) * .009;
     for (const l of this.nebel.values()) for (const n of l) n.x = (n.getData('x') as number) + Math.sin(zeit / 5200 + (n.getData('w') as number)) * 26;
-    this.rand.schritt(zeit, dt, jetzt, s); this.bau.schritt(zeit); ui.schritt();
+    this.rand.schritt(zeit, dt, jetzt, s); this.leben.schritt(zeit, dt); this.bau.schritt(zeit); ui.schritt();
   }
 }

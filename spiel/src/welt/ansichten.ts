@@ -34,7 +34,7 @@ export class Ansicht {
   }
   /** Blase über dem Ding, ware leer = keine */
   protected blase(ware: string, zeit: number, hoch: number, dx = 0) {
-    if (!this.sprech) { if (!ware) return; this.sprech = { b: this.dazu('blase', 4000, 1, this.p.x + dx, this.p.y - hoch, false), s: this.dazu(ware, 4001, .58, this.p.x + dx, this.p.y - hoch, false), ware }; }
+    if (!this.sprech) { if (!ware) return; this.sprech = { b: this.dazu('blase', 44000, 1, this.p.x + dx, this.p.y - hoch, false), s: this.dazu(ware, 44001, .58, this.p.x + dx, this.p.y - hoch, false), ware }; }
     const b = this.sprech;
     if (b.ware !== ware) { b.ware = ware; b.b.setVisible(!!ware); b.s.setVisible(!!ware); if (ware) gib(b.s, ware, .58); }
     const y = this.p.y - hoch + Math.sin(zeit / 420) * 3; b.b.y = y; b.s.y = y - 35;
@@ -86,7 +86,7 @@ class Werkstatt extends Ansicht {
   }
 }
 
-interface Lauf { im: Bild; schatten: Bild; gabe: Bild; x: number; y: number; zx: number; zy: number; ruhe: number; t: number; links: boolean }
+interface Lauf { im: Bild; schatten: Bild; gabe: Bild; x: number; y: number; zx: number; zy: number; ruhe: number; t: number; links: boolean; froh: number }
 /** hier liegt, was die Tiere geben */
 const GABEN = [[-.35, -.95], [.35, -.75], [.95, -.45], [.75, -1.0], [-.8, -.7], [.1, -.3]];
 class Gehege extends Ansicht {
@@ -102,26 +102,28 @@ class Gehege extends Ansicht {
   private neu(i: number): Lauf {
     const x = -.6 + (i % 3) * .7, y = -.35 - (i % 3) * .25, g = this.ort(GABEN[i][0], GABEN[i][1]);
     const gabe = this.dazu('s_' + TIERE[this.art].gibt, 0, .36, g.x, g.y - 7, false).setVisible(false), s = this.farm.add.image(0, 0, 'schatten').setScale(.3).setAlpha(.8);
-    this.alles.push(s); return { im: this.dazu(this.art, 0, .8, 0, 0, false), schatten: s, gabe, x, y, zx: x, zy: y, ruhe: 500 + i * 900, t: i, links: i % 2 === 1 };
+    this.alles.push(s); return { im: this.dazu(this.art, 0, .8, 0, 0, false), schatten: s, gabe, x, y, zx: x, zy: y, ruhe: 500 + i * 900, t: i, links: i % 2 === 1, froh: 0 };
   }
   schritt(zeit: number, dt: number, jetzt: number, s: Stand) {
     const t = this.d.tiere ?? [], art = TIERE[this.art]; while (this.laeufer.length < t.length) this.laeufer.push(this.neu(this.laeufer.length));
     const da = t.some((h) => h && h.fertig <= jetzt), leer = t.some((h) => !h);
     this.blase(da ? 's_' + art.gibt : leer && hat(s, art.futter as Ware) ? 's_' + art.futter : '', zeit, 186);
     this.laeufer.forEach((h, i) => {
-      const dx = h.zx - h.x, dy = h.zy - h.y, weg = Math.hypot(dx, dy); let huepf = 0, neig = 0;
+      const dx = h.zx - h.x, dy = h.zy - h.y, weg = Math.hypot(dx, dy); let huepf = 0, neig = 0, flach = 1;
       if (weg > .03) { const v = Math.min(weg, dt * .00055); h.x += dx / weg * v; h.y += dy / weg * v; h.t += dt * .013; huepf = Math.abs(Math.sin(h.t)) * 5; neig = Math.sin(h.t) * .05; if (Math.abs(dx + dy) > .02) h.links = this.m ? dx + dy > 0 : dx + dy < 0; }
+      else if (this.farm.leben.dunkel > .8) { flach = .84 + Math.sin(zeit / 800 + i) * .018; } // nachts schlafen sie
       else if ((h.ruhe -= dt) < 0) { h.ruhe = 900 + Math.random() * 3200; h.zx = -.95 + Math.random() * 1.9; h.zy = -1.05 + Math.random() * .85; }
       else if ((zeit / 1000 + i * 1.7) % 4 < .9) neig = Math.sin(zeit / 90) * .10 + .16 * (h.links ? -1 : 1); // picken
+      if (h.froh > 0) { h.froh -= dt; huepf = Math.abs(Math.sin(h.froh / 110)) * 13; }
       const p = this.ort(h.x, h.y), m = Math.abs(h.im.getData('my') as number), tief = this.t + 4 + (h.x - h.y) * .5;
-      h.im.setPosition(p.x, p.y - huepf).setRotation(neig).setScale(h.links ? -m : m, m).setDepth(tief); h.schatten.setPosition(p.x, p.y).setDepth(this.t + 1);
+      h.im.setPosition(p.x, p.y - huepf).setRotation(neig).setScale(h.links ? -m : m, m * flach).setDepth(tief); h.schatten.setPosition(p.x, p.y).setDepth(this.t + 1);
       const b = t[i], reif = !!b && b.fertig <= jetzt;
       if (reif !== h.gabe.visible) { h.gabe.setVisible(reif).setDepth(this.t + 4 + (GABEN[i][0] - GABEN[i][1]) * .5).setScale(0); if (reif) this.farm.tweens.add({ targets: h.gabe, scale: .09, duration: 350, ease: 'Back.Out' }); }
     });
   }
   tierPunkt(i: number) { const h = this.laeufer[i]; return h ? { x: h.im.x, y: h.im.y - 20 } : this.p; }
   gabePunkt(i: number) { const h = this.laeufer[i]; return h ? { x: h.gabe.x, y: h.gabe.y } : this.p; }
-  freude(i: number) { const h = this.laeufer[i]; if (h) this.farm.tweens.add({ targets: h, t: h.t + 14, duration: 900 }); }
+  freude(i: number) { const h = this.laeufer[i]; if (h) h.froh = 1000; }
 }
 export type GehegeAnsicht = Gehege;
 
@@ -167,7 +169,7 @@ class Haustier extends Ansicht {
   private offen(s: Stand, zx: number, zy: number) {
     const w = this.w!; for (let i = 1; i <= 8; i++) {
       const x = w.x + (zx - w.x) * i / 8, y = w.y + (zy - w.y) * i / 8; if (!imLand(s.land, Math.floor(x), Math.floor(y), 1)) return false;
-      for (const d of s.dinge) { if (d === this.d || d.beet !== undefined) continue; const b = kantenlaengeVon(d.typ); if (x > d.x - .15 && x < d.x + b + .15 && y > d.y - .15 && y < d.y + b + .15) return false; }
+      for (const d of s.dinge) { if (d === this.d || d.beet !== undefined || objekt(d.typ)?.weg) continue; const b = kantenlaengeVon(d.typ); if (x > d.x - .15 && x < d.x + b + .15 && y > d.y - .15 && y < d.y + b + .15) return false; }
     } return true;
   }
   trifft(x: number, y: number) { return (Math.abs(x - this.tier.x) < 34 && y > this.tier.y - 72 && y < this.tier.y + 8) || super.trifft(x, y); }
@@ -179,6 +181,12 @@ class Hindernis extends Ansicht {
   schritt(zeit: number) { if (this.d.typ === 'wildbaum') this.koerper[0].rotation = Math.sin(zeit / 1500 + this.d.x * 1.7 + this.d.y) * .009; }
 }
 
+/** Deko: Wege liegen flach im Gras, der Rest steht */
+class Deko extends Ansicht {
+  private get weg_() { return !!objekt(this.d.typ)?.weg; }
+  protected bauen() { this.koerper = [this.dazu(this.d.typ, this.weg_ ? 2 + this.d.nr * .0001 : this.t)]; if (!this.weg_) this.schatten(this.d.typ === 'zaun' ? .5 : kantenlaengeVon(this.d.typ) * .8); }
+  schritt(zeit: number) { if (this.d.typ === 'ballon') this.koerper[0].rotation = Math.sin(zeit / 1100 + this.d.nr) * .03; }
+}
 class Gebaeude extends Ansicht {
   protected bauen() { this.haus(this.d.typ === 'haus' ? 'speicher' : this.d.typ); }
   schritt(zeit: number, _dt: number, jetzt: number, s: Stand) {
@@ -224,6 +232,7 @@ export function ansicht(farm: Farm, d: Ding, t: number): Ansicht {
     case 'baum': return new Baum(farm, d, t);
     case 'bienen': return new Bienenstock(farm, d, t);
     case 'hindernis': return new Hindernis(farm, d, t);
+    case 'deko': return new Deko(farm, d, t);
     case 'haustier': return new Haustier(farm, d, t);
     default: return d.typ === 'mine' ? new Mine(farm, d, t) : d.typ === 'botenbaum' ? new Botenbaum(farm, d, t) : d.typ === 'marktstand' ? new Marktstand(farm, d, t) : new Gebaeude(farm, d, t);
   }

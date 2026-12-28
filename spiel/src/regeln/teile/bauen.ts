@@ -4,15 +4,18 @@ import type { Regeln } from '../kontext';
 import { dingVon, frei, neuesDing, type Stand } from '../stand';
 export type BauAktion =
   | { art: 'kaufen'; typ: Typ; x: number; y: number; d?: 1 } | { art: 'verschieben'; ding: number; x: number; y: number; d?: 1 }
-  | { art: 'einlagern'; ding: number } | { art: 'richtfest'; ding: number } | { art: 'bauBeschleunigen'; ding: number };
+  | { art: 'einlagern'; ding: number } | { art: 'richtfest'; ding: number } | { art: 'bauBeschleunigen'; ding: number } | { art: 'umbenennen'; name: string };
+/** höchstens 20 Zeichen, keine Steuerzeichen */
+export const saubererName = (n: string) => [...String(n).replace(/[\p{C}<>&"]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 20).join('').trim();
 /** wie viele es davon schon gibt, eingelagerte zählen mit */
 export const anzahl = (s: Stand, typ: string) => s.dinge.filter((d) => d.typ === typ).length + (s.kiste[typ] ?? 0);
 export const kaufbar = (s: Stand, typ: Typ) => { const o = objekt(typ)!; return o.ab <= s.stufe && anzahl(s, typ) < o.max(s.stufe); };
 /** Preis fürs Aufstellen: eingelagerte Dinge sind schon bezahlt */
 export const preis = (s: Stand, typ: Typ) => s.kiste[typ] ? 0 : objekt(typ)!.preis(anzahl(s, typ));
-export const einlagerbar = (s: Stand, nr: number) => { const d = dingVon(s, nr), o = d && objekt(d.typ); return !!o && !!d && (o.gruppe === 'feld' && !d.beet); };
+export const einlagerbar = (s: Stand, nr: number) => { const d = dingVon(s, nr), o = d && objekt(d.typ); return !!o && !!d && (o.gruppe === 'deko' || (o.gruppe === 'feld' && !d.beet)); };
 export const splitterFuer = (rest: number) => Math.max(1, Math.ceil(rest / 1000 / SPLITTER.sekunden));
 export const bauen: Regeln<BauAktion> = {
+  umbenennen(k, a) { const n = saubererName(a.name); if (!n) return 'ungueltig'; k.s.name = n; },
   kaufen(k, a) {
     const o = objekt(a.typ), s = k.s; if (!o) return 'ungueltig';
     const da = s.kiste[a.typ] ?? 0;

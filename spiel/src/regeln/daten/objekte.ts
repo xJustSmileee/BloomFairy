@@ -2,12 +2,13 @@
 import { BAEUME, type BaumArt } from './baeume';
 import { BOTIN, MINE } from './helfer';
 import { HINDERNISSE, type Hindernis } from './land';
+import { dekoObjekte } from './deko';
 import { HAUSTIERE, TIERE, type Haustier, type Tier } from './tiere';
 import { WERKE, type Werk } from './werke';
 export type Gruppe = 'feld' | 'gehege' | 'werk' | 'haus' | 'baum' | 'bienen' | 'haustier' | 'deko' | 'hindernis';
 export interface ObjektInfo {
   name: string; gruppe: Gruppe; b: number; ab: number; preis: (n: number) => number; max: (stufe: number) => number;
-  /** Bauzeit in Sekunden, 0 = steht sofort */ bau: number; tier?: Tier; werk?: Werk; baum?: BaumArt; haustier?: Haustier; hindernis?: Hindernis; text?: string;
+  /** Bauzeit in Sekunden, 0 = steht sofort */ bau: number; tier?: Tier; werk?: Werk; baum?: BaumArt; haustier?: Haustier; hindernis?: Hindernis; text?: string; schoen?: number; bluete?: true; /** flach, man kann darüber laufen */ weg?: true;
 }
 const fest = () => 1, MIN = 60, H = 3600;
 const werk = (w: Werk, ab: number, preis: number, bau: number): ObjektInfo => ({ name: WERKE[w].name, gruppe: 'werk', b: 2, ab, preis: () => preis, max: fest, bau, werk: w });
@@ -36,6 +37,7 @@ const DATEN = {
   bienenstock: { name: 'Bienenstock', gruppe: 'bienen', b: 1, ab: 17, preis: (n: number) => 1500 * (1 + n), max: (s: number) => 1 + Math.floor((s - 17) / 6), bau: 0, text: 'mag Blumen in der Nähe' },
   katze: haustier('katze'), hund: haustier('hund'), mondhase: haustier('mondhase'), fuchs: haustier('fuchs'), einhorn: haustier('einhorn'),
   wildbaum: hindernis('wildbaum'), gestruepp: hindernis('gestruepp'), felsbrocken: hindernis('felsbrocken'), tuempel: hindernis('tuempel'),
+  ...dekoObjekte,
 } satisfies Record<string, ObjektInfo>;
 export const OBJEKTE: Record<keyof typeof DATEN, ObjektInfo> = DATEN;
 export type Typ = keyof typeof OBJEKTE;
