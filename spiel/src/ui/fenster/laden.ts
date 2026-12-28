@@ -14,7 +14,7 @@ export function ladenFenster(): Fenster {
     id: 'laden', titel: 'Laden',
     html() {
       const s = spiel.stand, g = GRUPPEN.find((q) => q[0] === aktiv)![2];
-      const l = (Object.keys(OBJEKTE) as Typ[]).filter((t) => g.includes(OBJEKTE[t].gruppe) && (OBJEKTE[t].preis(0) > 0)).sort((a, b) => rang(s, a) - rang(s, b) || OBJEKTE[a].ab - OBJEKTE[b].ab);
+      const l = (Object.keys(OBJEKTE) as Typ[]).filter((t) => g.includes(OBJEKTE[t].gruppe) && (OBJEKTE[t].preis(0) > 0 || s.kiste[t])).sort((a, b) => rang(s, a) - rang(s, b) || OBJEKTE[a].ab - OBJEKTE[b].ab);
       const karten = l.map((t) => {
         const o = OBJEKTE[t], n = anzahl(s, t), max = o.max(s.stufe), da = s.kiste[t] ?? 0, zu = o.ab > s.stufe, voll = !da && n >= max, p = preis(s, t), naechstes = voll ? [...Array(60).keys()].find((i) => i > s.stufe && o.max(i) > max) : 0;
         return `<button class="angebot ${zu || voll ? 'zu' : s.muenzen < p ? 'teuer' : ''}" data-tu="${zu || voll ? '' : 'kaufen'}" data-typ="${t}">${objektBild(t, 104, 86)}<b>${o.name}</b>

@@ -18,6 +18,6 @@ export const felder: Regeln<FeldAktion> = {
     if (b.reif > k.jetzt) return 'nichtFertig';
     const n = PFLANZEN[b.pflanze].ernte;
     if (!k.passt(b.pflanze, n)) return 'lagerVoll';
-    k.rein(b.pflanze, n); k.lerneWare(b.pflanze); k.zaehle('ernte'); k.zaehle('ernte.' + b.pflanze); d.beet = null;
+    k.rein(b.pflanze, n); k.lerneWare(b.pflanze); k.zaehle('ernte'); k.zaehle('ernte.' + b.pflanze); d.beet = null; k.finde('ernten');
   },
 };

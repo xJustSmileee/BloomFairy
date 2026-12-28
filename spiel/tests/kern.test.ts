@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import v1 from './staende/v1.json';
-import { belohnung, epBis, LAGER, neuAb, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, WAREN, WERKE, type Ware } from '../src/regeln/daten';
-import { belegt, dingVon, frei, freierPlatz, lesen, neuerStand, platz, tu, VERSION, wuchs, zeitHeilen, type Aktion, type Stand } from '../src/regeln/kern';
+import v2 from './staende/v2.json';
+import { belohnung, epBis, LAGER, MATERIAL, neuAb, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, WAREN, WERKE, type Ware } from '../src/regeln/daten';
+import { ausbauMaterial, belegt, dingVon, frei, freierPlatz, hat, lesen, neuerStand, platz, reicht, tu, VERSION, wuchs, zeitHeilen, type Aktion, type Stand } from '../src/regeln/kern';
+import { Bot } from './bot';
 import { alle, eins, gesund, grund, H, ja, reich, S, T } from './hilfe';
 const feld = (s: Stand, i = 0) => alle(s, 'feld')[i].nr;
 
@@ -28,8 +30,8 @@ describe('Felder', () => {
     for (const ding of [-1, 9999, 1.5, eins(s, 'muehle').nr]) expect(grund(s, { art: 'saeen', ding, pflanze: 'weizen' })).toBe('ungueltig');
     for (const art of ['quatsch', 'toString', '__proto__', 'constructor']) expect(grund(s, { art } as unknown as Aktion)).toBe('ungueltig');
   });
-  it('volles Lager: Ernte bleibt stehen', () => {
-    let s = neuerStand(T, 1); const f = feld(s); s = ja(s, { art: 'saeen', ding: f, pflanze: 'weizen' }).stand; s.lager = { weizen: 100, mehl: platz(s) - 2 };
+  it('voller Kornspeicher: Ernte bleibt stehen', () => {
+    let s = neuerStand(T, 1); const f = feld(s); s = ja(s, { art: 'saeen', ding: f, pflanze: 'weizen' }).stand; s.lager = { mehl: 5, weizen: platz(s, 'ernte') - 1 };
     expect(grund(s, { art: 'ernten', ding: f }, T + 60_000)).toBe('lagerVoll'); expect(dingVon(s, f)!.beet).not.toBeNull();
   });
 });
@@ -53,7 +55,7 @@ describe('Werkstätten', () => {
     expect(s.lager.weizen).toBe(8); expect(eins(s, 'muehle').arbeit!.map((x) => (x.fertig - T) / S)).toEqual([15, 30, 45, 60]);
     expect(grund(s, { art: 'herstellen', ding: m, ware: 'mehl' })).toBe('schlangeVoll');
     expect(eins(ja(s, { art: 'abholen', ding: m }, T + 31_000).stand, 'muehle').arbeit!.length).toBe(2);
-    expect(ja(s, { art: 'abholen', ding: m }, T + 99_000).plus).toEqual({ mehl: 4 });
+    expect(ja(s, { art: 'abholen', ding: m }, T + 99_000).plus.mehl).toBe(4);
   });
   it('fehlende Zutaten werden genannt und nichts geht verloren', () => {
     const s = neuerStand(T, 1); s.lager = { mehl: 1 };
@@ -63,8 +65,8 @@ describe('Werkstätten', () => {
   it('bei fast vollem Lager nur so viel wie passt', () => {
     let s = neuerStand(T, 1); s.lager = { weizen: 6 }; const m = eins(s, 'muehle').nr;
     for (let i = 0; i < 2; i++) s = ja(s, { art: 'herstellen', ding: m, ware: 'mehl' }).stand;
-    s.lager = { ei: platz(s) - 1 }; s = ja(s, { art: 'abholen', ding: m }, T + 60_000).stand;
-    expect(belegt(s)).toBe(platz(s)); expect(eins(s, 'muehle').arbeit!.length).toBe(1);
+    s.lager = { ei: platz(s, 'lager') - 1, weizen: 50 }; s = ja(s, { art: 'abholen', ding: m }, T + 60_000).stand;
+    expect(belegt(s, 'lager')).toBe(platz(s, 'lager')); expect(eins(s, 'muehle').arbeit!.length).toBe(1);
   });
 });
 describe('Zahlen passen zusammen', () => {
@@ -107,9 +109,18 @@ describe('Aufträge und Lager', () => {
     }
   });
   it('gleiche Aktion ergibt gleiches Ergebnis (Serverprüfung)', () => { const s = neuerStand(T, 5), a: Aktion = { art: 'ablehnen', nr: s.auftraege[1].nr }; expect(tu(s, a, T)).toEqual(tu(s, a, T)); });
-  it('Ausbau kostet und gibt Platz', () => {
-    const s = neuerStand(T, 1); expect(grund(s, { art: 'lagerAusbauen' })).toBe('zuWenigMuenzen'); s.muenzen = 140;
-    const n = ja(s, { art: 'lagerAusbauen' }).stand; expect(n.muenzen).toBe(20); expect(platz(n)).toBe(75);
+  it('beide Speicher wachsen getrennt mit Baumaterial', () => {
+    let s = neuerStand(T, 1); s.splitter = 100;
+    for (const wo of ['ernte', 'lager'] as const) {
+      const m = ausbauMaterial(s, wo), anders = wo === 'ernte' ? 'lager' : 'ernte', vorher = platz(s, anders); expect(tu(s, { art: 'ausbauen', wo }, T)).toEqual({ ok: false, grund: 'fehlt', fehlt: m });
+      s = ja(s, { art: 'materialHolen', menge: m }).stand; const alt = platz(s, wo); s = ja(s, { art: 'ausbauen', wo }).stand; expect(platz(s, wo)).toBe(alt + LAGER.jeStufe); expect(platz(s, anders)).toBe(vorher); expect(reicht(s, m)).toBe(false);
+    }
+    expect(belegt(s, 'ernte') + belegt(s, 'lager')).toBe(9);
+  });
+  it('Material gibt es nur einzeln und gegen Splitter', () => { const s = neuerStand(T, 1); for (const menge of [{}, { brot: 1 }, { eichenbrett: -1 }, { eichenbrett: .5 }, { quatsch: 1 }]) expect(grund(s, { art: 'materialHolen', menge } as Aktion)).toBe('ungueltig'); expect(grund(s, { art: 'materialHolen', menge: { eichenbrett: 99 } })).toBe('zuWenigSplitter'); });
+  it('Funde kommen beim Spielen und verteilen sich auf alles Material', () => {
+    let s = reich(1), t = T; s.speicherStufe = 500; const l = alle(s, 'feld').map((d) => d.nr); for (let i = 0; i < 150; i++) { for (const f of l) if (!dingVon(s, f)!.beet) s = ja(s, { art: 'saeen', ding: f, pflanze: 'weizen' }, t).stand; t += 30_000; for (const f of l) s = ja(s, { art: 'ernten', ding: f }, t).stand; }
+    const n = [...MATERIAL.lager.dinge, ...MATERIAL.ernte.dinge].map((w) => hat(s, w)); expect(Math.min(...n)).toBeGreaterThan(2); expect(Math.max(...n) - Math.min(...n)).toBeLessThan(8); expect(s.zaehler.funde).toBe(n.reduce((a, b) => a + b, 0));
   });
 });
 describe('Bauen und Umstellen', () => {
@@ -140,6 +151,15 @@ describe('Spielstände', () => {
     expect(s.auftraege.map((a) => [a.posten, a.lohn])).toEqual(v1.auftraege.map((a) => [a.posten, a.lohn])); expect(gesund(s)).toEqual([]);
     const spaeter = v1.felder.find((f) => f)!.reif + 60_000; for (const d of alle(s, 'feld')) if (d.beet) expect(grund(s, { art: 'ernten', ding: d.nr }, spaeter)).not.toBe('ungueltig');
   });
+  it('Spielstände jeder älteren Version bleiben vollständig und spielbar', () => {
+    for (const [n, alt] of [['v1', v1], ['v2', v2]] as const) {
+      const jetzt = Math.max(T, ...JSON.stringify(alt).match(/"(?:ab|zuletzt)":\d+/g)!.map((x) => Number(x.split(':')[1]))), s = lesen(JSON.stringify(alt), jetzt)!; expect(s, n).not.toBeNull(); expect(s.version).toBe(VERSION); expect(gesund(s), n).toEqual([]); expect(alle(s, 'kornspeicher').length + (s.kiste.kornspeicher ?? 0)).toBe(1);
+      for (const [w, a] of Object.entries(alt.lager)) expect(s.lager[w as Ware], w).toBe(a); for (const o of ['ernte', 'lager'] as const) expect(belegt(s, o)).toBeLessThanOrEqual(platz(s, o));
+      expect(new Bot(s, jetzt).spiele(3 * H, 10_000).geliefert, n).toBeGreaterThan(20);
+    }
+    const s = lesen(JSON.stringify(v2), T)!; expect(s.stufe).toBe(v2.stufe); expect(s.dinge.length).toBe(v2.dinge.length + 1); expect(s.dinge.slice(0, v2.dinge.length)).toEqual(v2.dinge); expect(s.auftraege).toEqual(v2.auftraege);
+  });
+  it('kein Platz für den neuen Kornspeicher: er wartet im Schuppen', () => { const a = structuredClone(v2) as { dinge: { nr: number; typ: string; x: number; y: number }[]; kiste: object }; for (let x = 24; x < 36; x++) for (let y = 0; y < 12; y++) a.dinge.push({ nr: 90_000 + x * 40 + y, typ: 'feld', x, y }); expect(lesen(JSON.stringify(a), T)!.kiste).toMatchObject({ kornspeicher: 1 }); });
   it('kaputte Spielstände werden erkannt', () => { for (const t of [null, '', '{', '{}', '[]', 'null', '7', '{"version":99}', '{"version":1}', '{"version":0}', `{"version":${VERSION}}`]) expect(lesen(t)).toBeNull(); });
   it('hin und zurück bleibt alles gleich', () => { const s = neuerStand(T, 3); expect(lesen(JSON.stringify(s))).toEqual(s); });
   it('Uhr zurückgestellt: Wartezeiten bleiben gleich lang', () => {

@@ -1,7 +1,8 @@
 // Ein fleißiger Spieler, der auf jedem Level zurechtkommt: er schaut, was fehlt, baut es an, stellt es her und kauft Neues.
-import { eintraege, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware } from '../src/regeln/daten';
-import { belegt, fertige, freierPlatz, gehegePlatz, hat, objektVon, plaetze, platz, tu, type Aktion, type Stand } from '../src/regeln/kern';
+import { eintraege, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, WAREN, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware } from '../src/regeln/daten';
+import { ausbauMaterial, belegt, fehlend, fertige, freierPlatz, gehegePlatz, hat, objektVon, plaetze, platz, reicht, tu, type Aktion, type Stand } from '../src/regeln/kern';
 import { anzahl, preis } from '../src/regeln/teile/bauen';
+import { materialPreis } from '../src/regeln/teile/lager';
 import { bestellbar } from '../src/regeln/teile/auftraege';
 
 export class Bot {
@@ -10,7 +11,7 @@ export class Bot {
   v(a: Aktion) { const e = tu(this.s, a, this.t); if (e.ok) this.s = e.stand; else this.gruende[`${a.art}:${e.grund}`] = (this.gruende[`${a.art}:${e.grund}`] ?? 0) + 1; return e.ok; }
   /** was gerade gebraucht wird, samt allen Zutaten */
   bedarf(): Map<Ware, number> {
-    const s = this.s, m = new Map<Ware, number>(), voll = belegt(s) / platz(s) > .8;
+    const s = this.s, m = new Map<Ware, number>(), voll = { ernte: belegt(s, 'ernte') / platz(s, 'ernte') > .8, lager: belegt(s, 'lager') / platz(s, 'lager') > .8, kiste: true };
     const inArbeit = (w: Ware) => s.dinge.reduce((n, d) => n + (d.arbeit ?? []).reduce((q, x) => q + (x.ware === w ? x.anzahl : 0), 0), 0);
     const will = (w: Ware, n: number, tief = 0) => {
       if (tief > 6) return; const alt = m.get(w) ?? 0; m.set(w, alt + n); const luecke = alt + n - hat(s, w) - inArbeit(w), p = PRODUKTE[w as Produkt];
@@ -18,7 +19,7 @@ export class Bot {
     };
     for (const a of s.auftraege) for (const [w, n] of eintraege(a.posten)) will(w, n);
     for (const d of s.dinge) { const o = objektVon(d); if (o?.tier && d.tiere?.length && !d.bau) will(TIERE[o.tier].futter as Ware, d.tiere.length * 2); }
-    if (!voll) for (const w of bestellbar(s)) will(w, PRODUKTE[w as Produkt] ? 1 : 3);
+    for (const w of bestellbar(s)) if (!voll[WAREN[w].ort]) will(w, PRODUKTE[w as Produkt] ? 1 : 3);
     return m;
   }
   schritt() {
@@ -32,24 +33,24 @@ export class Bot {
     this.liefern();
     let w = this.bedarf();
     const futterFuer = new Set(Object.values(TIERE).map((x) => x.futter));
-    for (const d of this.s.dinge) { const o = objektVon(d); if (o?.tier && !d.bau) d.tiere!.forEach((z, i) => { if (!z && hat(this.s, TIERE[o.tier as Tier].futter as Ware)) this.v({ art: 'fuettern', ding: d.nr, tier: i }); }); }
+    for (const d of this.s.dinge) { const o = objektVon(d); if (o?.tier && !d.bau) d.tiere!.forEach((z, i) => { if (!z && hat(this.s, TIERE[o.tier as Tier].gibt as Ware) < 25 && hat(this.s, TIERE[o.tier as Tier].futter as Ware)) this.v({ art: 'fuettern', ding: d.nr, tier: i }); }); }
     // herstellen: zuerst Futter, dann was für Aufträge fehlt
     const l = ([...w].filter(([k]) => PRODUKTE[k as Produkt]) as [Produkt, number][]).sort((a, b) => Number(futterFuer.has(b[0])) - Number(futterFuer.has(a[0])));
     for (const [k, n] of l) { const d = this.s.dinge.find((q) => !q.bau && objektVon(q)?.werk === PRODUKTE[k].werk); if (!d) continue; const da = hat(this.s, k) + d.arbeit!.reduce((q, x) => q + (x.ware === k ? x.anzahl : 0), 0); if (da < n && d.arbeit!.length < plaetze(d)) this.v({ art: 'herstellen', ding: d.nr, ware: k }); }
     // säen: was am meisten fehlt
     const leer = this.s.dinge.filter((d) => d.beet === null); w = this.bedarf(); const waechst = new Map<string, number>(); for (const d of this.s.dinge) if (d.beet) waechst.set(d.beet.pflanze, (waechst.get(d.beet.pflanze) ?? 0) + PFLANZEN[d.beet.pflanze].ernte);
-    const voll = belegt(this.s) + [...waechst.values()].reduce((a, b) => a + b, 0) > platz(this.s) * .95;
+    const voll = belegt(this.s, 'ernte') + [...waechst.values()].reduce((a, b) => a + b, 0) > platz(this.s, 'ernte') * .95;
     for (const d of leer) {
       const f = ([...w].filter(([k]) => k in PFLANZEN) as [Pflanze, number][]).map(([k, n]) => [k, (n - hat(this.s, k) - (waechst.get(k) ?? 0)) / Math.max(1, n)] as const).filter(([k, n]) => n > 0 && PFLANZEN[k].saat <= this.s.muenzen && PFLANZEN[k].ab <= this.s.stufe).sort((a, b) => b[1] - a[1])[0];
       if (!f && voll) break; const p = f?.[0] ?? 'weizen'; if (this.v({ art: 'saeen', ding: d.nr, pflanze: p })) waechst.set(p, (waechst.get(p) ?? 0) + PFLANZEN[p].ernte);
     }
     this.kaufen();
     // volles Lager und nichts passt: andere Bestellung holen, wie es ein Mensch tun würde
-    if (belegt(this.s) > platz(this.s) - 4 && t - this.letzte > 30_000 * this.faul) { const a = this.s.auftraege.filter((x) => x.ab <= t); if (a.length) this.v({ art: 'ablehnen', nr: a[Math.floor(t / 1000) % a.length].nr }); }
+    if ((['ernte', 'lager'] as const).some((o) => belegt(this.s, o) > platz(this.s, o) - 4) && t - this.letzte > 30_000 * this.faul) { const a = this.s.auftraege.filter((x) => x.ab <= t); if (a.length) this.v({ art: 'ablehnen', nr: a[Math.floor(t / 1000) % a.length].nr }); }
   }
   liefern() { for (const x of [...this.s.auftraege]) if (x.ab <= this.t && this.v({ art: 'liefern', nr: x.nr })) { this.geliefert++; this.pause = Math.max(this.pause, this.t - this.letzte); this.letzte = this.t; } }
   kaufen() {
-    if (belegt(this.s) > platz(this.s) * .8) this.v({ art: 'lagerAusbauen' });
+    for (const wo of ['ernte', 'lager'] as const) { const m = ausbauMaterial(this.s, wo); if (belegt(this.s, wo) > platz(this.s, wo) * .8) { const f = fehlend(this.s, m); if (Object.keys(f).length && this.s.splitter > materialPreis(f)) this.v({ art: 'materialHolen', menge: f }); } if (reicht(this.s, m)) this.v({ art: 'ausbauen', wo }); }
     for (const [typ, o] of Object.entries(OBJEKTE) as [Typ, (typeof OBJEKTE)[Typ]][]) {
       if (!['feld', 'werk', 'gehege'].includes(o.gruppe) || o.ab > this.s.stufe || anzahl(this.s, typ) >= o.max(this.s.stufe) || preis(this.s, typ) > this.s.muenzen) continue;
       const p = freierPlatz(this.s, o.b); if (p) this.v({ art: 'kaufen', typ, ...p });

@@ -33,7 +33,7 @@ export const auftraege: Regeln<AuftragAktion> = {
   liefern(k, a) {
     const i = suche(k, a.nr), x = k.s.auftraege[i]; if (!x) return 'ungueltig';
     const nein = k.raus(x.posten); if (nein) return nein;
-    k.verdiene(x.lohn); k.lerne(x.ep); k.zaehle('auftraege');
+    k.verdiene(x.lohn); k.lerne(x.ep); k.zaehle('auftraege'); k.finde('liefern');
     k.s.auftraege[i] = neuerAuftrag(k.s, k.jetzt + TAFEL.neuNachLiefern * 1000);
   },
   ablehnen(k, a) {

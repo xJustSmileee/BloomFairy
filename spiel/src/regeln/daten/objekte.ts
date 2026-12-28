@@ -16,6 +16,7 @@ const haustier = (h: Haustier): ObjektInfo => ({ name: HAUSTIERE[h].name, gruppe
 const DATEN = {
   feld: { name: 'Feld', gruppe: 'feld', b: 1, ab: 1, preis: (n: number) => Math.max(10, Math.min(400, (n - 4) * 8)), max: (s: number) => Math.min(90, 6 + 3 * (s - 1)), bau: 0 },
   haus: { name: 'Eichel-Lagerhaus', gruppe: 'haus', b: 2, ab: 1, preis: () => 0, max: fest, bau: 0 },
+  kornspeicher: { name: 'Ährenturm-Speicher', gruppe: 'haus', b: 2, ab: 1, preis: () => 0, max: fest, bau: 0 },
   tafel: { name: 'Auftragstafel', gruppe: 'haus', b: 1, ab: 1, preis: () => 0, max: fest, bau: 0 },
   muehle: werk('muehle', 1, 0, 0),
   baeckerei: werk('baeckerei', 1, 0, 0),
@@ -38,6 +39,6 @@ export const kantenlaengeVon = (typ: string) => objekt(typ)?.b ?? 1;
 export const LAND = { groesse: 36, parzelle: 6, start: ['4,0', '5,0', '4,1', '5,1'] };
 /** So steht die Farm am Anfang (Ecke mit dem kleinsten x und y) */
 export const ANFANG: { typ: Typ; x: number; y: number }[] = [
-  { typ: 'haus', x: 24, y: 2 }, { typ: 'muehle', x: 25, y: 5 }, { typ: 'baeckerei', x: 27, y: 8 }, { typ: 'gehege_huhn', x: 31, y: 9 }, { typ: 'tafel', x: 30, y: 1 },
+  { typ: 'haus', x: 24, y: 2 }, { typ: 'kornspeicher', x: 27, y: 2 }, { typ: 'muehle', x: 25, y: 5 }, { typ: 'baeckerei', x: 27, y: 8 }, { typ: 'gehege_huhn', x: 31, y: 9 }, { typ: 'tafel', x: 30, y: 1 },
   ...Array.from({ length: 6 }, (_, i) => ({ typ: 'feld' as const, x: 30 + Math.floor(i / 3), y: 4 + i % 3 })),
 ];

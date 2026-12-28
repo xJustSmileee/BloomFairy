@@ -1,4 +1,5 @@
 // Alle Waren. Pflanzen, Früchte, Tierprodukte und Material stehen hier, hergestellte Waren stehen mit ihrem Rezept in werke.ts.
+import { MATERIAL_NAMEN, type Material } from './material';
 import { PFLANZEN } from './pflanzen';
 import { PRODUKTE } from './werke';
 /** ernte = Kornspeicher, lager = Lagerhaus, kiste = Werkzeugkiste (braucht keinen Platz) */
@@ -22,11 +23,12 @@ const ROH = {
 } satisfies Record<string, WareInfo>;
 export type Pflanze = keyof typeof PFLANZEN;
 export type Produkt = keyof typeof PRODUKTE;
-export type Ware = Pflanze | Produkt | keyof typeof ROH;
+export type Ware = Pflanze | Produkt | keyof typeof ROH | Material;
 export type Menge = Partial<Record<Ware, number>>;
 export const eintraege = (m: Menge) => Object.entries(m) as [Ware, number][];
 
 const roh: Record<string, WareInfo> = { ...ROH };
+for (const [k, name] of Object.entries(MATERIAL_NAMEN)) roh[k] = { name, ort: 'kiste', wert: 0, ab: 1 };
 for (const [k, p] of Object.entries(PFLANZEN)) roh[k] = { name: p.name, einzahl: p.einzahl, ort: 'ernte', wert: p.wert, ab: p.ab };
 /** Wert einer hergestellten Ware: Zutaten plus Lohn für die Zeit. Eine feste Zahl im Rezept geht vor. */
 function wert(k: string): number {

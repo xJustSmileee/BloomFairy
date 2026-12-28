@@ -1,5 +1,5 @@
 // Menüs als HTML über dem Spielfeld: Kopfleiste, Knöpfe, Meldungen, Säen und der Rahmen für alle Fenster.
-import { eintraege, epBis, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Ware } from '../regeln/daten';
+import { eintraege, epBis, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Speicher, type Ware } from '../regeln/daten';
 import { anteil, belegt, dingVon, hat, platz, type Aktion, type Ding, type Ergebnis } from '../regeln/kern';
 import { belebenPreis } from '../regeln/teile/baeume';
 import { einlagerbar, splitterFuer } from '../regeln/teile/bauen';
@@ -26,10 +26,10 @@ class Ui {
 
   start() {
     $('#ui').innerHTML = `<div class="leiste"><button class="pille stufe" id="stufe"><span class="stern">${icon('stern')}<b></b></span><span class="balken"><i></i></span></button><div class="pille" id="muenzen">${icon('muenze')}<b></b></div><div class="pille" id="splitter">${icon('splitter')}<b></b></div></div>
-      <div class="leiste rechts"><button class="pille" id="lager">${icon('lager', 'breit')}<b></b><span class="balken"><i></i></span></button></div>
+      <div class="leiste rechts"><button class="pille" id="speicher">${icon('silo', 'breit')}<b></b><span class="balken"><i></i></span></button><button class="pille" id="lager">${icon('lager', 'breit')}<b></b><span class="balken"><i></i></span></button></div>
       <div class="knoepfe" id="links"><button class="rund" id="laden">${icon('laden')}<small>Laden</small></button><button class="rund" id="umbauen">${icon('hammer')}<small>Umbauen</small></button></div>
       <div id="bauleiste"></div><div id="hilfe"></div><div id="meldung"></div><div id="chip"></div><div id="saat"></div><div id="schleier"><div id="fenster"></div></div><div id="start"><div>${haus('muehle', 150, 170)}<p>Die Farm erwacht …</p><span class="balken"><i></i></span></div></div>`;
-    $('#lager').onclick = () => this.lager(); $('#stufe').onclick = () => this.oeffnen(stufeFenster());
+    $('#lager').onclick = () => this.lager('lager'); $('#speicher').onclick = () => this.lager('ernte'); $('#stufe').onclick = () => this.oeffnen(stufeFenster());
     $('#laden').onclick = () => this.oeffnen(ladenFenster()); $('#umbauen').onclick = () => this.farm.bau.start();
     $('#schleier').addEventListener('click', (e) => { if (e.target === e.currentTarget && this.fenster?.id !== 'aufstieg') this.schliessen(); });
     $('#fenster').addEventListener('click', (e) => this.klick(e)); $('#fenster').addEventListener('scroll', (e) => this.geblaettert(e.target as HTMLElement), true);
@@ -43,21 +43,22 @@ class Ui {
 
   // ---------- Kopfleiste, Meldungen, fliegende Waren ----------
   private kopf() {
-    const s = spiel.stand, n = belegt(s), p = platz(s);
-    $('#muenzen b').textContent = zahl(s.muenzen); $('#splitter b').textContent = zahl(s.splitter); $('#lager b').textContent = `${n}/${p}`;
+    const s = spiel.stand;
+    $('#muenzen b').textContent = zahl(s.muenzen); $('#splitter b').textContent = zahl(s.splitter); 
     $('#stufe b').textContent = String(s.stufe); $('#stufe .balken i').style.width = `${Math.min(100, s.ep / epBis(s.stufe) * 100)}%`;
-    $('#lager .balken i').style.width = `${Math.min(100, n / p * 100)}%`; $('#lager').classList.toggle('voll', n > p - 3);
+    for (const [q, wo] of [['#speicher', 'ernte'], ['#lager', 'lager']] as const) { const n = belegt(s, wo), p = platz(s, wo); $(q + ' b').textContent = `${n}/${p}`; $(q + ' .balken i').style.width = `${Math.min(100, n / p * 100)}%`; $(q).classList.toggle('voll', n > p - 3); }
   }
   private geaendert(a: Aktion, e: Ergebnis) {
     if (!e.ok) { this.nein(a, e); return; }
     this.kopf(); if (e.muenzen) this.huepfen('#muenzen'); if (e.splitter) this.huepfen('#splitter'); if (e.ep) this.huepfen('#stufe');
     if (HILFE_ZIEL[this.hilfe] === a.art) { this.hilfe++; try { localStorage.setItem(ort + '.hilfe', String(this.hilfe)); } catch { /* egal */ } this.zeigeHilfe(); }
+    if (a.art !== 'materialHolen') { const f = eintraege(e.plus).filter(([w]) => WAREN[w].ort === 'kiste'); if (f.length) this.melden(`Gefunden: ${f.map(([w]) => WAREN[w].name).join(', ')}`); }
     if (e.aufstieg.length) this.aufstiege.push(...e.aufstieg);
     this.zeichnen(true);
   }
   private nein(a: Aktion, e: Extract<Ergebnis, { ok: false }>) {
     switch (e.grund) {
-      case 'lagerVoll': this.melden('Dein Lager ist voll. Liefere Bestellungen oder bau es aus.'); this.huepfen('#lager'); break;
+      case 'lagerVoll': { const korn = a.art === 'ernten' || a.art === 'pfluecken'; this.melden(`${korn ? 'Der Kornspeicher' : 'Das Lagerhaus'} ist voll. Verbrauche etwas oder bau aus.`); this.huepfen(korn ? '#speicher' : '#lager'); break; }
       case 'zuWenigMuenzen': this.melden('Dafür fehlen dir noch Münzen.'); this.huepfen('#muenzen'); break;
       case 'zuWenigSplitter': this.melden('Dafür fehlen dir noch Sternensplitter.'); this.huepfen('#splitter'); break;
       case 'schlangeVoll': this.melden('Alle Plätze sind belegt. Warte, bis etwas fertig ist.'); break;
@@ -83,7 +84,7 @@ class Ui {
     const d = document.createElement('div'); d.className = 'plus ' + k; d.innerHTML = text; $('#ui').append(d);
     d.animate([{ transform: `translate(${x}px,${y}px) translate(-50%,0) scale(.6)`, opacity: 0 }, { transform: `translate(${x}px,${y - 26}px) translate(-50%,0) scale(1.1)`, opacity: 1, offset: .25 }, { transform: `translate(${x}px,${y - 60}px) translate(-50%,0)`, opacity: 0 }], { duration: 1150, fill: 'both' }).onfinish = () => d.remove();
   }
-  private ziel(_w: Ware) { return '#lager'; }
+  private ziel(w: Ware) { return WAREN[w].ort === 'ernte' ? '#speicher' : '#lager'; }
   private streuen(m: Menge, p: Punkt, warte = 0, ep = 0) {
     let i = 0;
     for (const [w, n] of eintraege(m)) { this.plus(`+${n}${icon(w)}`, p.x + i * 14, p.y - i * 26); for (let k = 0; k < Math.min(4, n); k++) this.flug(w, p, this.ziel(w), warte + i++ * 70); }
@@ -170,7 +171,7 @@ class Ui {
   }
 
   // ---------- Fenster ----------
-  lager() { this.oeffnen(lagerFenster()); } tafel() { this.oeffnen(tafelFenster()); } werk(nr: number) { this.oeffnen(werkFenster(nr)); } gehege(nr: number) { this.oeffnen(gehegeFenster(nr)); }
+  lager(wo?: Speicher) { this.oeffnen(lagerFenster(wo)); } tafel() { this.oeffnen(tafelFenster()); } werk(nr: number) { this.oeffnen(werkFenster(nr)); } gehege(nr: number) { this.oeffnen(gehegeFenster(nr)); }
   oeffnen(f: Fenster) { if (this.farm.bau.an) this.farm.bau.ende(); this.zu(); this.fenster?.zu?.(); this.fenster = f; this.bild = ''; this.zeichnen(true); $('#schleier').classList.add('da'); this.zeigeHilfe(); }
   schliessen() { this.fenster?.zu?.(); this.fenster = null; $('#schleier').classList.remove('da'); this.zeigeHilfe(); }
   neu() { this.zeichnen(true); }

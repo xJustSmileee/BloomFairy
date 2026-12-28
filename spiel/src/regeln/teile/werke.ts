@@ -22,7 +22,7 @@ export const werke: Regeln<WerkAktion> = {
     if (!l.length || l[0].fertig > k.jetzt) return 'nichtFertig';
     if (!k.passt(l[0].ware, l[0].anzahl)) return 'lagerVoll';
     while (l.length && l[0].fertig <= k.jetzt && k.passt(l[0].ware, l[0].anzahl)) {
-      const x = l.shift()!; k.rein(x.ware, x.anzahl); k.lerne(Math.round(epFuer(x.ware) * (1 + MEISTER.ep[sterne(d)]))); d.benutzt = (d.benutzt ?? 0) + 1; k.zaehle('waren', x.anzahl); k.zaehle('waren.' + x.ware, x.anzahl);
+      const x = l.shift()!; k.rein(x.ware, x.anzahl); k.lerne(Math.round(epFuer(x.ware) * (1 + MEISTER.ep[sterne(d)]))); d.benutzt = (d.benutzt ?? 0) + 1; k.zaehle('waren', x.anzahl); k.zaehle('waren.' + x.ware, x.anzahl); k.finde('abholen');
     }
   },
   platzKaufen(k, a) {

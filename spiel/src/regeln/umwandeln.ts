@@ -1,7 +1,7 @@
 // Spielstände lesen. Ältere Fassungen werden Schritt für Schritt auf den neuesten Aufbau gebracht, nie weggeworfen.
-import { VERSION, neuerStand } from './anfang';
+import { VERSION } from './anfang';
 import type { Menge } from './daten';
-import type { Arbeit, Auftrag, Beet, Stand, Zeit } from './stand';
+import { freierPlatz, type Arbeit, type Auftrag, type Beet, type Stand, type Zeit } from './stand';
 import { lohnEp } from './teile/auftraege';
 
 interface StandV1 {
@@ -13,11 +13,16 @@ type Roh = any;
 const SCHRITTE: Record<number, (s: Roh, jetzt: number) => Roh> = {
   // 1 -> 2: Felder, Hühner und Werkstätten werden frei verschiebbare Dinge, dazu Level und Sternensplitter
   1: (a: StandV1, jetzt) => {
-    const s = neuerStand(jetzt, a.saat);
-    s.version = 2; s.muenzen = a.muenzen; s.lager = a.lager; s.lagerStufe = a.lagerStufe;
-    s.dinge.filter((d) => d.typ === 'feld').forEach((d, i) => { d.beet = a.felder[i] ?? null; });
-    for (const d of s.dinge) { if (d.typ === 'gehege_huhn') d.tiere = a.huehner; if (d.typ === 'muehle') d.arbeit = a.werke.muehle; if (d.typ === 'baeckerei') d.arbeit = a.werke.baeckerei; }
+    let nr = 1; const ding = (typ: string, x: number, y: number, mehr = {}) => ({ nr: nr++, typ, x, y, ...mehr });
+    const dinge = [ding('haus', 24, 2), ding('muehle', 25, 5, { arbeit: a.werke.muehle }), ding('baeckerei', 27, 8, { arbeit: a.werke.baeckerei }), ding('gehege_huhn', 31, 9, { tiere: a.huehner }), ding('tafel', 30, 1), ...a.felder.map((b, i) => ding('feld', 30 + Math.floor(i / 3), 4 + i % 3, { beet: b }))];
+    const s: Roh = { version: 2, saat: a.saat, naechsteNr: nr, zuletzt: jetzt, muenzen: a.muenzen, splitter: 5, ep: 0, stufe: 1, lager: a.lager, lagerStufe: a.lagerStufe, dinge, land: ['4,0', '5,0', '4,1', '5,1'], kiste: {}, zaehler: {} };
     s.auftraege = a.auftraege.map((x) => ({ ...x, nr: s.naechsteNr++, ep: lohnEp(x.posten) }));
+    return s;
+  },
+  // 2 -> 3: eigener Kornspeicher für die Ernte. Beide Lager bekommen die alte Größe, damit alles hineinpasst.
+  2: (s: Roh) => {
+    s.version = 3; s.speicherStufe = s.lagerStufe; const p = freierPlatz(s, 2, 28, 3);
+    if (p) s.dinge.push({ nr: s.naechsteNr++, typ: 'kornspeicher', ...p }); else s.kiste.kornspeicher = 1;
     return s;
   },
 };
@@ -26,7 +31,7 @@ function gutV1(s: Roh) {
   return zahl(s.muenzen) && s.felder?.length === 6 && s.huehner?.length === 3 && Array.isArray(s.werke?.muehle) && Array.isArray(s.werke?.baeckerei) && Array.isArray(s.auftraege) && !!s.lager;
 }
 function gut(s: Roh): s is Stand {
-  return s.version === VERSION && ['saat', 'naechsteNr', 'muenzen', 'splitter', 'ep', 'stufe', 'lagerStufe'].every((k) => zahl(s[k])) && !!s.lager && typeof s.lager === 'object'
+  return s.version === VERSION && ['saat', 'naechsteNr', 'muenzen', 'splitter', 'ep', 'stufe', 'lagerStufe', 'speicherStufe'].every((k) => zahl(s[k])) && !!s.lager && typeof s.lager === 'object'
     && Array.isArray(s.dinge) && s.dinge.every((d: Roh) => zahl(d?.nr) && zahl(d.x) && zahl(d.y) && typeof d.typ === 'string') && Array.isArray(s.land) && Array.isArray(s.auftraege);
 }
 /** null = nicht lesbar. Dann legt spiel.ts den Text beiseite, statt ihn zu überschreiben. */

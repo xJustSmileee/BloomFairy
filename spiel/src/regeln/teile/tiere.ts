@@ -20,7 +20,7 @@ export const tiere: Regeln<TierAktion> = {
     if (z.fertig > k.jetzt) return 'nichtFertig';
     const w = TIERE[t].gibt as Ware;
     if (!k.passt(w, 1)) return 'lagerVoll';
-    k.rein(w, 1); k.lerneWare(w); k.zaehle('tiere'); k.zaehle('tiere.' + t); d.tiere![a.tier] = null;
+    k.rein(w, 1); k.lerneWare(w); k.zaehle('tiere'); k.zaehle('tiere.' + t); d.tiere![a.tier] = null; k.finde('einsammeln');
   },
   tierKaufen(k, a) {
     const d = dingVon(k.s, a.ding), t = d && tierArt(d); if (!d?.tiere || !t) return 'ungueltig';

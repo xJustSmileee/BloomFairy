@@ -1,5 +1,5 @@
 // Werkzeug für alle Aktionen: darf den (schon kopierten) Stand ändern und merkt sich, was dazugekommen ist.
-import { epFuer, WAREN, eintraege, type Menge, type Ware } from './daten';
+import { epFuer, FUND, MATERIAL, WAREN, eintraege, type Menge, type Ware } from './daten';
 import { belegt, fehlend, hat, platz, type Stand } from './stand';
 export type Grund = 'ungueltig' | 'nichtFertig' | 'belegt' | 'lagerVoll' | 'fehlt' | 'zuWenigMuenzen' | 'zuWenigSplitter' | 'schlangeVoll' | 'stufeZuNiedrig' | 'keinPlatz' | 'genug' | 'imBau' | 'nochTiere' | 'leer' | 'keineBlumen';
 export type Antwort = Grund | { grund: Grund; fehlt?: Menge } | void;
@@ -18,8 +18,15 @@ export class Kontext {
   plus: Menge = {}; ep = 0;
   constructor(public s: Stand, public jetzt: number) {}
   /** passt so viel von dieser Ware noch hinein? */
-  passt(w: Ware, n: number) { return WAREN[w].ort === 'kiste' || belegt(this.s) + n <= platz(this.s); }
+  passt(w: Ware, n: number) { const o = WAREN[w].ort; return o === 'kiste' || belegt(this.s, o) + n <= platz(this.s, o); }
   rein(w: Ware, n: number) { this.s.lager[w] = hat(this.s, w) + n; this.plus[w] = (this.plus[w] ?? 0) + n; }
+  /** ab und zu liegt Material dabei, am ehesten das, wovon man am wenigsten hat */
+  finde(wobei: Exclude<keyof typeof FUND, 'splitter'>, n = 1) {
+    for (let i = 0; i < n; i++) {
+      if (zufall(this.s) >= FUND[wobei]) continue; const l = Object.values(MATERIAL).filter((g) => g.ab <= this.s.stufe).flatMap((g) => g.dinge), last = l.map((w) => 1 / (1 + hat(this.s, w)));
+      let r = zufall(this.s) * last.reduce((a, b) => a + b, 0); const w = l.find((_, j) => (r -= last[j]) < 0) ?? l[0]; this.rein(w, 1); this.zaehle('funde');
+    }
+  }
   /** nimmt Waren weg, oder sagt, was fehlt */
   raus(m: Menge): Antwort {
     const f = fehlend(this.s, m); if (Object.keys(f).length) return { grund: 'fehlt', fehlt: f };

@@ -1,5 +1,5 @@
 // Aufbau des Spielstands und kleine Helfer zum Nachschlagen. Hier wird nichts verändert.
-import { BAEUME, BIENEN, LAGER, LAND, MEISTER, PFLANZEN, PRODUKTE, SCHLANGE, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware, type Werk } from './daten';
+import { BAEUME, BIENEN, LAGER, LAND, MATERIAL, MEISTER, PFLANZEN, PRODUKTE, SCHLANGE, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type Menge, type Pflanze, type Produkt, type Speicher, type Tier, type Typ, type Ware, type Werk } from './daten';
 
 export interface Zeit { ab: number; fertig: number }
 export interface Beet { pflanze: Pflanze; ab: number; reif: number }
@@ -14,15 +14,18 @@ export interface Ding {
 export interface Stand {
   version: number; saat: number; naechsteNr: number; zuletzt: number;
   muenzen: number; splitter: number; ep: number; stufe: number;
-  lager: Menge; lagerStufe: number;
+  lager: Menge; lagerStufe: number; speicherStufe: number;
   dinge: Ding[]; land: string[]; /** eingelagerte Dinge nach Art */ kiste: Record<string, number>;
   auftraege: Auftrag[];
   /** zählt alles mit: Erfolge, Statistik und Wochenaufgaben lesen hier */
   zaehler: Record<string, number>;
 }
 
-export const platz = (s: Stand) => LAGER.start + (s.lagerStufe - 1) * LAGER.jeStufe;
-export const belegt = (s: Stand) => eintraege(s.lager).reduce((n, [w, a]) => n + (WAREN[w].ort === 'kiste' ? 0 : a), 0);
+export const speicherStufe = (s: Stand, wo: Speicher) => wo === 'ernte' ? s.speicherStufe : s.lagerStufe;
+export const platz = (s: Stand, wo: Speicher) => LAGER.start + (speicherStufe(s, wo) - 1) * LAGER.jeStufe;
+export const belegt = (s: Stand, wo: Speicher) => eintraege(s.lager).reduce((n, [w, a]) => n + (WAREN[w].ort === wo ? a : 0), 0);
+/** das braucht der nächste Ausbau */
+export const ausbauMaterial = (s: Stand, wo: Speicher): Menge => Object.fromEntries(MATERIAL[wo].dinge.map((w) => [w, LAGER.stueck(speicherStufe(s, wo))]));
 export const hat = (s: Stand, w: Ware) => s.lager[w] ?? 0;
 export function fehlend(s: Stand, m: Menge): Menge {
   const f: Menge = {};

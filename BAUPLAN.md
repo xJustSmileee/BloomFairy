@@ -27,7 +27,7 @@ Nach jedem Paket: Tests, Typprüfung, Build, im Browser in Handygröße ansehen,
 - [x] 4. **Bäume und Büsche:** mehrmals ernten, danach verdorrt, Wiederbeleben oder Entfernen.
 - [x] 5. **Mehr Tiere:** eigene Märchentiere mit Gehegen und eigenem Futter (zum Beispiel Mondkuh, Wolkenschaf, Trüffelschwein, Kräuterziege), Gehege-Platz wächst mit dem Level. Bienenstock mit Blumen in der Nähe. Haustiere, die Erfahrung bringen.
 - [x] 6. **Mehr Werkstätten:** mindestens 12 mit Rezeptketten (Molkerei, Zuckermühle, Näherei, Grill, Saftpresse, Marmelade und so weiter). Warteschlange erweitern, Fertigstellen beschleunigen, Meistersterne durch Benutzung.
-- [ ] 7. **Lager getrennt:** Speicher für Ernte und Lagerhaus für Waren. Ausbau mit Baumaterial, das man beim Spielen findet.
+- [x] 7. **Lager getrennt:** Speicher für Ernte und Lagerhaus für Waren. Ausbau mit Baumaterial, das man beim Spielen findet.
 - [ ] 8. **Grundstück erweitern:** Land in Parzellen kaufen (Münzen, Level und Landmaterial). Hindernisse wie Bäume, Felsen und Tümpel mit Werkzeug wegräumen. Neues Land sichtbar mit Nebel oder Zaun abgegrenzt.
 - [ ] 9. **Aufträge ausbauen:** mehr Plätze, Lieferwagen mit Hin- und Rückfahrt, Erfahrung als Lohn, seltene Extras. Dazu ein Lieferschiff mit mehreren Kisten und Frist.
 - [ ] 10. **Besucher:** Dorfbewohner kommen auf die Farm und möchten etwas kaufen, annehmen oder freundlich ablehnen.
@@ -57,3 +57,4 @@ Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spiel
 - 2026-12-28, Paket 4: 4 Bäume und 3 Büsche, fünfmal pflücken (auch durch Darüberwischen), dann verdorrt, Beleben (noch 2 Ernten) oder Entfernen.
 - 2026-12-28, Paket 5: 5 neue Tierarten mit eigenem Gehege und Futter, Bienenstock (schneller mit mehr Blüten im Umkreis), 5 Haustiere mit Körbchen, die umherlaufen und Erfahrung schenken.
 - 2026-12-28, Paket 6: 16 Werkstätten mit über 60 Rezepten, Plätze dazukaufen (4 bis 9), laufendes Stück sofort fertigstellen, Meistersterne (schneller und mehr Erfahrung). Antippen trifft jetzt nur noch gemalte Stellen, dadurch sind Dinge hinter hohen Dächern erreichbar. Offen: alle neuen Bilder sind einfache Platzhalter.
+- 2026-12-28, Paket 7: Kornspeicher (Ernte und Früchte) und Lagerhaus (alles andere) getrennt, Ausbau mit je drei Baumaterialien, die man beim Spielen findet. Fehlendes gibt es gegen Sternensplitter. Werkzeugkiste als dritter Reiter. Spielstand Version 3, geprüft mit echten Ständen der Versionen 1 und 2.

@@ -59,3 +59,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overflow: clip; backgrou
 #chip.ohne > .balken { display: none; } #chip .wahl { display: flex; gap: 8px; } #ui .eil.gut { background: linear-gradient(#94d143, #56a01f); }
 /* bei offenem Fenster steht die Meldung oben, damit sie keine Knöpfe verdeckt */
 #ui:has(#schleier.da) #meldung { bottom: auto; top: 6px; }
+/* zwei Lager in der Kopfleiste und das Ausbaumaterial im Fenster */
+.leiste.rechts { gap: 9px; } .leiste.rechts .pille { font-size: 16px; padding-right: 12px; gap: 5px; } .leiste.rechts .balken { width: 34px; } .ausbau .posten { flex: none; } .ausbau .posten .icon { width: 36px; height: 36px; } .ausbau .posten b { font-size: 14px; } #fenster.f-lager { width: min(760px, 100% - 60px); }
+.f-lager .fach .icon { width: 42px; height: 42px; } .f-lager .fach { padding: 6px 2px; gap: 1px; } .f-lager .fach b { font-size: 17px; } .f-lager .fuss { margin-top: 9px; }
+@media (max-width: 860px) { .leiste.rechts .balken, .leiste .stufe .balken { display: none; } .leiste { gap: 8px; } }
