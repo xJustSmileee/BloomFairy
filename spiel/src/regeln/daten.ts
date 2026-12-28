@@ -2,8 +2,9 @@
 import type { Menge } from './daten/waren';
 export * from './daten/waren';
 export { PFLANZEN, type PflanzeInfo } from './daten/pflanzen';
-export { PRODUKTE, WERKE, SCHLANGE, rezepte, type Werk, type ProduktInfo } from './daten/werke';
+export { PRODUKTE, WERKE, SCHLANGE, MEISTER, rezepte, type Werk, type ProduktInfo } from './daten/werke';
 export * from './daten/tiere';
+export * from './daten/baeume';
 export * from './daten/stufen';
 export * from './daten/objekte';
 

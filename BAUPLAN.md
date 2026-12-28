@@ -23,10 +23,10 @@ Nach jedem Paket: Tests, Typprüfung, Build, im Browser in Handygröße ansehen,
 
 - [x] 1. **Erfahrung und Level:** Punkte für Ernte, Tiere, Waren, Aufträge. Stufenaufstieg mit Belohnung und Übersicht, was neu ist. Freischaltungen für alles Weitere.
 - [x] 2. **Shop und Bauen:** Gebäude, Felder, Gehege, Bäume, Deko kaufen und platzieren. Bearbeiten-Modus: verschieben, drehen, einlagern. Raster, Kollision, Vorschau in grün/rot. Bauzeit für Gebäude mit Richtfest zum Antippen.
-- [ ] 3. **Mehr Felder und Pflanzen:** mindestens 15 Sorten mit eigenen Zeiten, von Minuten bis Stunden. Saatgut-Rad zum Wischen.
-- [ ] 4. **Bäume und Büsche:** mehrmals ernten, danach verdorrt, Wiederbeleben oder Entfernen.
-- [ ] 5. **Mehr Tiere:** eigene Märchentiere mit Gehegen und eigenem Futter (zum Beispiel Mondkuh, Wolkenschaf, Trüffelschwein, Kräuterziege), Gehege-Platz wächst mit dem Level. Bienenstock mit Blumen in der Nähe. Haustiere, die Erfahrung bringen.
-- [ ] 6. **Mehr Werkstätten:** mindestens 12 mit Rezeptketten (Molkerei, Zuckermühle, Näherei, Grill, Saftpresse, Marmelade und so weiter). Warteschlange erweitern, Fertigstellen beschleunigen, Meistersterne durch Benutzung.
+- [x] 3. **Mehr Felder und Pflanzen:** mindestens 15 Sorten mit eigenen Zeiten, von Minuten bis Stunden. Saatgut-Rad zum Wischen.
+- [x] 4. **Bäume und Büsche:** mehrmals ernten, danach verdorrt, Wiederbeleben oder Entfernen.
+- [x] 5. **Mehr Tiere:** eigene Märchentiere mit Gehegen und eigenem Futter (zum Beispiel Mondkuh, Wolkenschaf, Trüffelschwein, Kräuterziege), Gehege-Platz wächst mit dem Level. Bienenstock mit Blumen in der Nähe. Haustiere, die Erfahrung bringen.
+- [x] 6. **Mehr Werkstätten:** mindestens 12 mit Rezeptketten (Molkerei, Zuckermühle, Näherei, Grill, Saftpresse, Marmelade und so weiter). Warteschlange erweitern, Fertigstellen beschleunigen, Meistersterne durch Benutzung.
 - [ ] 7. **Lager getrennt:** Speicher für Ernte und Lagerhaus für Waren. Ausbau mit Baumaterial, das man beim Spielen findet.
 - [ ] 8. **Grundstück erweitern:** Land in Parzellen kaufen (Münzen, Level und Landmaterial). Hindernisse wie Bäume, Felsen und Tümpel mit Werkzeug wegräumen. Neues Land sichtbar mit Nebel oder Zaun abgegrenzt.
 - [ ] 9. **Aufträge ausbauen:** mehr Plätze, Lieferwagen mit Hin- und Rückfahrt, Erfahrung als Lohn, seltene Extras. Dazu ein Lieferschiff mit mehreren Kisten und Frist.
@@ -53,3 +53,7 @@ Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spiel
 (pro Paket eine Zeile: Datum, was drin ist, was offen ist)
 - 2026-12-28, Paket 1: Erfahrung, 60 Level, Belohnung (Münzen und Sternensplitter), Aufstiegsfenster und Übersicht mit den nächsten 12 Leveln. Der Spielstand hat jetzt Version 2: alles auf der Farm ist ein frei verschiebbares „Ding“. Ein echter Stand der Version 1 wird umgewandelt, das alte Original bleibt als Sicherheitskopie liegen. Offen: die Zahlen werden zum Schluss mit allen Inhalten noch einmal abgestimmt.
 - 2026-12-28, Paket 2: Laden mit drei Reitern, Bauen mit grün/roter Vorschau, Bauzeit, Richtfest, Beschleunigen, Umbauen (verschieben, spiegeln, einlagern), langes Drücken nimmt ein Ding direkt in die Hand. Einlagern geht bisher nur bei leeren Feldern, Deko folgt in Paket 15. Getestet mit Maus im Browser, nicht mit echten Fingern.
+- 2026-12-28, Paket 3: 19 Pflanzen von 25 Sekunden bis mehrere Stunden. Saatgut-Band zum Wischen: waagerecht blättern, aus dem Band ziehen sät.
+- 2026-12-28, Paket 4: 4 Bäume und 3 Büsche, fünfmal pflücken (auch durch Darüberwischen), dann verdorrt, Beleben (noch 2 Ernten) oder Entfernen.
+- 2026-12-28, Paket 5: 5 neue Tierarten mit eigenem Gehege und Futter, Bienenstock (schneller mit mehr Blüten im Umkreis), 5 Haustiere mit Körbchen, die umherlaufen und Erfahrung schenken.
+- 2026-12-28, Paket 6: 16 Werkstätten mit über 60 Rezepten, Plätze dazukaufen (4 bis 9), laufendes Stück sofort fertigstellen, Meistersterne (schneller und mehr Erfahrung). Antippen trifft jetzt nur noch gemalte Stellen, dadurch sind Dinge hinter hohen Dächern erreichbar. Offen: alle neuen Bilder sind einfache Platzhalter.

@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { LAND, TIERE, kantenlaengeVon, objekt, type Typ, type Ware } from '../regeln/daten';
+import { BAEUME, HAUSTIERE, LAND, TIERE, WAREN, kantenlaengeVon, objekt, type Typ, type Ware } from '../regeln/daten';
 import { dingVon, fertige, frei, hat, tierArt, type Ding } from '../regeln/kern';
 import { hinter, ordnen, type Flaeche } from '../regeln/reihenfolge';
 import { spiel } from '../spiel';
 import { ui } from '../ui/ui';
-import { ansicht, bilderFuer, type Ansicht, type GehegeAnsicht } from './ansichten';
+import { ansicht, bilderFuer, type Ansicht, type GehegeAnsicht, type HaustierAnsicht } from './ansichten';
 import { Baumodus } from './baumodus';
 import { G, datei, gib, type Bild } from './grafik';
 import { bild, feldAn, flaeche, mitte, rahmen, waldrand, wildnis, type Zier } from './karte';
@@ -114,16 +114,22 @@ export class Farm extends Phaser.Scene {
     const e = spiel.tu({ art: 'ernten', ding: nr }), p = this.punkt(nr);
     if (e.ok) { this.funken(p.x, p.y - 20); ui.fliegen(e.plus, p.x, p.y - 20, 0, e.ep); }
   }
+  private voll = (d: Ding) => !!d.baum && d.baum.rest > 0 && d.baum.reif <= spiel.jetzt();
+  private pfluecken(d: Ding) {
+    if (d.nr === this.letztesFeld) return; this.letztesFeld = d.nr; const p = mitte(d), e = spiel.tu({ art: 'pfluecken', ding: d.nr });
+    if (e.ok) { this.federn(d.nr); this.funken(p.x, p.y - 70, 9); ui.fliegen(e.plus, p.x, p.y - 70, 0, e.ep); }
+  }
   private ziel() {
     return {
       beruehrt: () => this.wecken(),
       greifen: (x: number, y: number) => {
         ui.zu(); this.letztesFeld = -1; if (this.bau.an) return this.bau.greifen(x, y);
         const g = this.dingBei(x, y), nr = this.feldBei(x, y);
+        if (g && this.voll(g)) { this.pfluecken(g); return true; }
         if (nr < 0 || g || !this.reif(nr)) return false;
         this.ernten(nr); return true;
       },
-      wischen: (x: number, y: number) => { if (this.bau.an) this.bau.ziehen(x, y); else this.ernten(this.feldBei(x, y)); },
+      wischen: (x: number, y: number) => { if (this.bau.an) this.bau.ziehen(x, y); else { this.ernten(this.feldBei(x, y)); const g = this.dingBei(x, y); if (g && this.voll(g)) this.pfluecken(g); } },
       loslassen: () => { this.letztesFeld = -1; this.bau.loslassen(); },
       halten: (x: number, y: number) => {
         if (this.bau.an) return false;
@@ -145,8 +151,19 @@ export class Farm extends Phaser.Scene {
       if (d.bau.fertig > spiel.jetzt()) { ui.baustelle(d.nr, p.x, p.y - 60); return; }
       const e = spiel.tu({ art: 'richtfest', ding: d.nr }); if (e.ok) { this.funken(p.x, p.y - 60, 26); ui.fliegen({}, p.x, p.y - 60, 0, e.ep); ui.melden(`${objekt(d.typ)!.name} ist fertig!`); } return;
     }
+    if (d.baum) { d.baum.rest > 0 ? ui.wartezeit(d.nr, WAREN[BAEUME[objekt(d.typ)!.baum!].frucht as Ware].name, (q) => q.baum && { ab: q.baum.ab, fertig: q.baum.reif }, p.x, p.y - 100) : ui.verdorrt(d.nr, p.x, p.y - 100); return; }
+    if (d.honig !== undefined) { this.honig(d); return; }
+    if (objekt(d.typ)?.haustier) { this.haustier(d); return; }
     if (tierArt(d)) this.gehege(d); else if (d.arbeit) this.werk(d);
     else if (d.typ === 'haus') ui.lager(); else if (d.typ === 'tafel') ui.tafel();
+  }
+  private honig(d: Ding) {
+    const p = mitte(d); if (d.honig && d.honig.fertig > spiel.jetzt()) { ui.wartezeit(d.nr, 'Honig', (q) => q.honig, p.x, p.y - 90); return; }
+    const e = spiel.tu({ art: 'honig', ding: d.nr }); if (e.ok) { this.funken(p.x, p.y - 50, 8); if (e.ep) ui.fliegen(e.plus, p.x, p.y - 50, 0, e.ep); }
+  }
+  private haustier(d: Ding) {
+    const i = HAUSTIERE[objekt(d.typ)!.haustier!], v = this.ansichten.get(d.nr) as HaustierAnsicht, h = v.herz(); if (d.ruhe && d.ruhe.fertig > spiel.jetzt()) { ui.wartezeit(d.nr, `${i.name} ist satt`, (q) => q.ruhe, h.x, h.y - 40); return; }
+    const e = spiel.tu({ art: 'verwoehnen', ding: d.nr }); if (e.ok) { ui.fliegen({}, h.x, h.y, 0, e.ep); this.funken(h.x, h.y, 14); ui.minus(i.futter as Ware, i.menge, h.x, h.y - 20); ui.melden(`${i.name} freut sich!`); }
   }
   private werk(d: Ding) {
     if (!fertige(d.arbeit, spiel.jetzt()).length) { ui.werk(d.nr); return; }

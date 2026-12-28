@@ -1,6 +1,7 @@
 // Menüs als HTML über dem Spielfeld: Kopfleiste, Knöpfe, Meldungen, Säen und der Rahmen für alle Fenster.
 import { eintraege, epBis, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Ware } from '../regeln/daten';
-import { anteil, belegt, dingVon, platz, type Aktion, type Ergebnis } from '../regeln/kern';
+import { anteil, belegt, dingVon, hat, platz, type Aktion, type Ding, type Ergebnis } from '../regeln/kern';
+import { belebenPreis } from '../regeln/teile/baeume';
 import { einlagerbar, splitterFuer } from '../regeln/teile/bauen';
 import { ort, spiel } from '../spiel';
 import { datei } from '../welt/grafik';
@@ -20,8 +21,8 @@ type Gut = Extract<Ergebnis, { ok: true }>;
 
 class Ui {
   farm!: Farm; private fenster: Fenster | null = null; private bild = ''; private takt = 0; private meldeZeit = 0; private aufstiege: number[] = []; private seite = new Map<string, number>();
-  private chip: { ende: () => number; ab: number; text: string; x: number; y: number; bis: number; ding?: number } | null = null;
-  private hilfe = Number(localStorage.getItem(ort + '.hilfe') ?? 0); private ziehen: { p: Pflanze; id: number; x: number; y: number; weit: boolean; feld: number; gesaet: number } | null = null;
+  private chip: { ende: () => number; ab: number; text: string; x: number; y: number; bis: number; ding?: number; mehr?: string } | null = null;
+  private hilfe = Number(localStorage.getItem(ort + '.hilfe') ?? 0); private ziehen: { p: Pflanze; id: number; x: number; y: number; weit: boolean; feld: number; gesaet: number; rolle: number } | null = null;
 
   start() {
     $('#ui').innerHTML = `<div class="leiste"><button class="pille stufe" id="stufe"><span class="stern">${icon('stern')}<b></b></span><span class="balken"><i></i></span></button><div class="pille" id="muenzen">${icon('muenze')}<b></b></div><div class="pille" id="splitter">${icon('splitter')}<b></b></div></div>
@@ -65,6 +66,7 @@ class Ui {
       case 'imBau': this.melden('Hier wird noch gebaut.'); break;
       case 'genug': this.melden('Mehr davon geht mit einem höheren Level.'); break;
       case 'fehlt': this.melden(a.art === 'fuettern' ? `Deine Tiere haben Hunger. Es fehlt: ${eintraege(e.fehlt ?? {}).map(([w]) => WAREN[w].name).join(', ')}` : 'Es fehlt noch: ' + aufzaehlen(e.fehlt ?? {})); break;
+      case 'keineBlumen': this.melden('Hier blüht nichts. Pflanze Blumen oder Bäume neben den Bienenstock.'); break;
       case 'belegt': if (a.art === 'einlagern') this.melden('Das kannst du gerade nicht einlagern.'); break;
     }
   }
@@ -97,25 +99,44 @@ class Ui {
   // ---------- Zeitanzeige am Feld ----------
   zeit(nr: number, x: number, y: number) { const b = dingVon(spiel.stand, nr)?.beet; if (b) this.zeigeChip({ text: WAREN[b.pflanze].name, ende: () => dingVon(spiel.stand, nr)?.beet?.reif ?? 0, ab: b.ab, x, y }); }
   baustelle(nr: number, x: number, y: number) { const d = dingVon(spiel.stand, nr); if (d?.bau) this.zeigeChip({ text: objekt(d.typ)!.name, ende: () => dingVon(spiel.stand, nr)?.bau?.fertig ?? 0, ab: d.bau.ab, x, y, ding: nr }); }
-  private zeigeChip(c: Omit<NonNullable<Ui['chip']>, 'bis'>) { this.chip = { ...c, bis: performance.now() + (c.ding ? 5000 : 2600) }; $('#chip').innerHTML = `<b></b><span class="balken"><i></i></span>${c.ding ? '<button class="eil"></button>' : ''}`; }
-  private chipKlick(e: Event) { const c = this.chip; if (c?.ding && (e.target as HTMLElement).closest('.eil')) { if (spiel.tu({ art: 'bauBeschleunigen', ding: c.ding }).ok) this.zu(); } }
+  /** Restzeit an einem Ding. was() sucht die Zeit im Stand, damit die Anzeige immer stimmt. */
+  wartezeit(nr: number, text: string, was: (d: Ding) => { ab: number; fertig: number } | null | undefined, x: number, y: number) { const d = dingVon(spiel.stand, nr), z = d && was(d); if (z) this.zeigeChip({ text, ab: z.ab, ende: () => { const q = dingVon(spiel.stand, nr); return (q && was(q)?.fertig) || 0; }, x, y }); }
+  verdorrt(nr: number, x: number, y: number) {
+    const d = dingVon(spiel.stand, nr); if (!d) return;
+    this.zeigeChip({ text: `${objekt(d.typ)!.name} ist verdorrt`, ab: 0, ende: () => (dingVon(spiel.stand, nr)?.baum?.rest === 0 ? Infinity : 0), x, y, ding: nr, mehr: `<div class="wahl"><button class="eil gut" data-c="beleben">Beleben ${zahl(belebenPreis(d))}${icon('muenze')}</button><button class="eil" data-c="roden">Entfernen</button></div>` });
+  }
+  private zeigeChip(c: Omit<NonNullable<Ui['chip']>, 'bis'>) { this.chip = { ...c, bis: performance.now() + (c.ding ? 5000 : 2600) }; $('#chip').innerHTML = `<b></b><span class="balken"><i></i></span>${c.mehr ?? (c.ding ? '<button class="eil"></button>' : '')}`; $('#chip').classList.toggle('ohne', !!c.mehr); }
+  private chipKlick(e: Event) {
+    const c = this.chip, w = (e.target as HTMLElement).closest<HTMLElement>('[data-c]')?.dataset.c as 'beleben' | 'roden' | undefined;
+    if (c?.ding && w) { const e = spiel.tu({ art: w, ding: c.ding }); if (e.ok) { this.farm.funken(c.x, c.y + 50, 14); this.zu(); } return; }
+    if (c?.ding && (e.target as HTMLElement).closest('.eil')) { if (spiel.tu({ art: 'bauBeschleunigen', ding: c.ding }).ok) this.zu(); }
+  }
 
   // ---------- Säen: Saatgut über die Felder ziehen ----------
   saat(nr: number, wx: number, wy: number) {
-    const p = this.farm.kamera.schirm(wx, wy), s = $('#saat'), l = (Object.keys(PFLANZEN) as Pflanze[]).filter((k) => PFLANZEN[k].ab <= spiel.stand.stufe); s.dataset.feld = String(nr);
-    s.innerHTML = l.map((k) => { const q = PFLANZEN[k]; return `<button data-p="${k}" class="${spiel.stand.muenzen < q.saat ? 'knapp' : ''}">${icon(k)}<b>${WAREN[k].name}</b><small>${dauer(q.dauer * 1000)}</small><em>${q.saat ? q.saat + icon('muenze') : 'gratis'}</em></button>`; }).join('');
-    s.style.left = `${Math.min(innerWidth - 130, Math.max(130, p.x))}px`; s.style.top = `${Math.max(150, p.y - 26 * this.farm.kamera.zoom)}px`; s.classList.add('da');
+    const p = this.farm.kamera.schirm(wx, wy), s = $('#saat'), l = (Object.keys(PFLANZEN) as Pflanze[]).filter((k) => PFLANZEN[k].ab <= spiel.stand.stufe), b = Math.min(5, l.length) * 100 + 8; s.dataset.feld = String(nr);
+    s.innerHTML = `<div class="saatband">${l.map((k) => { const q = PFLANZEN[k]; return `<button data-p="${k}" class="${spiel.stand.muenzen < q.saat ? 'knapp' : ''}">${icon(k)}<b>${WAREN[k].name}</b><small>${dauer(q.dauer * 1000)}</small><em>${q.saat ? q.saat + icon('muenze') : 'gratis'}</em><i>${zahl(hat(spiel.stand, k))}</i></button>`; }).join('')}</div>${l.length > 5 ? '<span class="mehr links"></span><span class="mehr rechts"></span>' : ''}`;
+    s.style.width = `${b}px`; s.style.left = `${Math.min(innerWidth - b / 2 - 40, Math.max(b / 2 + 40, p.x))}px`; s.style.top = `${Math.max(196, p.y - 26 * this.farm.kamera.zoom)}px`; s.classList.add('da');
+    this.band.scrollLeft = this.saatRolle; this.saatPfeile();
   }
+  private get band() { return $('#saat .saatband'); }
+  private saatRolle = 0;
+  private saatPfeile() { const b = this.band; $('#saat').classList.toggle('mehrlinks', b.scrollLeft > 5); $('#saat').classList.toggle('mehrrechts', b.scrollLeft < b.scrollWidth - b.clientWidth - 5); }
+  /** Im Band waagerecht wischen blättert. Sobald der Finger das Band verlässt, hängt das Saatgut an ihm und wird gesät. */
   private saatZiehen() {
     const s = $('#saat'), geist = document.createElement('img'); geist.className = 'geist';
     s.addEventListener('pointerdown', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b || this.ziehen) return;
-      e.preventDefault(); this.ziehen = { p: b.dataset.p as Pflanze, id: e.pointerId, x: e.clientX, y: e.clientY, weit: false, feld: Number(s.dataset.feld), gesaet: 0 };
+      const l = [...s.querySelectorAll<HTMLElement>('button')], weit = (q: HTMLElement) => { const r = q.getBoundingClientRect(); return Math.max(r.left - e.clientX, e.clientX - r.right, 0); };
+      const b = l.sort((q, r) => weit(q) - weit(r))[0]; if (!b || this.ziehen || !s.classList.contains('da')) return; // auch die Lücken gehören zum Band
+      e.preventDefault(); this.ziehen = { p: b.dataset.p as Pflanze, id: e.pointerId, x: e.clientX, y: e.clientY, weit: false, feld: Number(s.dataset.feld), gesaet: 0, rolle: 0 };
       geist.src = datei('s_' + this.ziehen.p);
     });
     addEventListener('pointermove', (e) => {
       const z = this.ziehen; if (!z || e.pointerId !== z.id) return;
-      if (!z.weit) { if (Math.hypot(e.clientX - z.x, e.clientY - z.y) < 8) return; z.weit = true; s.classList.add('zieht'); $('#ui').append(geist); }
+      if (!z.weit) {
+        const r = s.getBoundingClientRect(); if (e.clientX > r.left - 6 && e.clientX < r.right + 6 && e.clientY > r.top - 10 && e.clientY < r.bottom + 4) { const dx = e.clientX - z.x; z.rolle += Math.abs(dx); if (z.rolle > 8) this.band.scrollLeft -= dx; z.x = e.clientX; z.y = e.clientY; this.saatPfeile(); return; }
+        z.weit = true; s.classList.add('zieht'); $('#ui').append(geist);
+      }
       const f = this.farm, n = Math.max(1, Math.ceil(Math.hypot(e.clientX - z.x, e.clientY - z.y) / 12)); f.wecken();
       for (let i = 1; i <= n; i++) {
         const p = f.kamera.welt(z.x + (e.clientX - z.x) * i / n, z.y + (e.clientY - z.y) * i / n), nr = f.feldBei(p.x, p.y);
@@ -126,6 +147,7 @@ class Ui {
     for (const n of ['pointerup', 'pointercancel'] as const) addEventListener(n, (e) => {
       const z = this.ziehen; if (!z || e.pointerId !== z.id) return;
       this.ziehen = null; geist.remove(); s.classList.remove('zieht');
+      if (!z.weit && z.rolle > 8) { this.saatRolle = Math.round(this.band.scrollLeft / 100) * 100; this.band.scrollTo({ left: this.saatRolle, behavior: 'smooth' }); setTimeout(() => { if (document.querySelector('#saat .saatband')) this.saatPfeile(); }, 350); return; }
       if (!z.weit && n === 'pointerup' && this.saeen(z.feld, z.p)) z.gesaet++;
       if (z.gesaet) this.zu();
     });
@@ -184,7 +206,7 @@ class Ui {
       const e = $('#chip'), j = spiel.jetzt(), ende = c.ende();
       if (t > c.bis || ende <= j) { this.chip = null; e.classList.remove('da'); }
       else {
-        const p = this.farm.kamera.schirm(c.x, c.y), eil = e.querySelector<HTMLElement>('.eil'), preis = `Sofort fertig ${splitterFuer(ende - j)}`; e.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-100%)`; e.firstElementChild!.textContent = `${c.text}: ${dauer(ende - j)}`; (e.querySelector('i') as HTMLElement).style.width = `${anteil(c, ende, j) * 100}%`; e.classList.add('da');
+        const p = this.farm.kamera.schirm(c.x, c.y), eil = c.mehr ? null : e.querySelector<HTMLElement>('.eil'), preis = `Sofort fertig ${splitterFuer(ende - j)}`; e.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-100%)`; e.firstElementChild!.textContent = c.mehr ? c.text : `${c.text}: ${dauer(ende - j)}`; (e.querySelector('i') as HTMLElement).style.width = `${anteil(c, ende, j) * 100}%`; e.classList.add('da');
         if (eil && eil.dataset.p !== preis) { eil.dataset.p = preis; eil.innerHTML = preis + icon('splitter'); }
       }
     }

@@ -1,7 +1,7 @@
 // Werkzeug für alle Aktionen: darf den (schon kopierten) Stand ändern und merkt sich, was dazugekommen ist.
 import { epFuer, WAREN, eintraege, type Menge, type Ware } from './daten';
 import { belegt, fehlend, hat, platz, type Stand } from './stand';
-export type Grund = 'ungueltig' | 'nichtFertig' | 'belegt' | 'lagerVoll' | 'fehlt' | 'zuWenigMuenzen' | 'zuWenigSplitter' | 'schlangeVoll' | 'stufeZuNiedrig' | 'keinPlatz' | 'genug' | 'imBau' | 'nochTiere' | 'leer';
+export type Grund = 'ungueltig' | 'nichtFertig' | 'belegt' | 'lagerVoll' | 'fehlt' | 'zuWenigMuenzen' | 'zuWenigSplitter' | 'schlangeVoll' | 'stufeZuNiedrig' | 'keinPlatz' | 'genug' | 'imBau' | 'nochTiere' | 'leer' | 'keineBlumen';
 export type Antwort = Grund | { grund: Grund; fehlt?: Menge } | void;
 
 /** Zufall mit festem Ablauf je Spielstand, zwischen 0 und 1 */

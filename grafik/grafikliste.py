@@ -30,6 +30,7 @@ L = [
  ('Baustelle klein', 'baustelle_2', 'platzhalter/baustelle_2.png', modell('a small fairy-tale building site covering 2 x 2 tiles, a building is just being started', 'low wall of cream stone blocks, wooden scaffold tied with rope, a ladder, a stack of planks, a bucket with a trowel, a tiny violet flag, scattered stones with grass between them')),
  ('Baustelle groß', 'baustelle_3', 'platzhalter/baustelle_3.png', modell('a larger fairy-tale building site covering 3 x 3 tiles', 'low wall of cream stone blocks, wooden scaffold tied with rope, a ladder, a wheelbarrow, a stack of planks, a tiny violet flag, scattered stones with grass between them')),
 ]
+from grafikliste_cloud import eintraege; L += eintraege(modell, bogen)
 t = ['# Grafikliste', '', 'Fertig gemalt: Zauberbaum-Mühle, Brioche-Bäckerei, Eichel-Lagerhaus, Pilzhut-Auftragstafel und Eierhaus-Hühnergehege. Alles andere ist ein eigener Platzhalter und wird nach und nach ersetzt, von oben nach unten.', 'Bei jedem Bild `files/stilvorlage.png` nur als Stilvorbild und `grafik/muehle2/muehle2_gemalt_v2.png` als fertiges Gebäude mit hochladen. Die Kennung im Spiel bleibt gleich, nur die Datei wird getauscht.', '']
 for i, (n, k, b, p) in enumerate(L, 1): t += [f'## {i}. {n}', f'Kennung: `{k}`' + (f', Vorlage: `grafik/{b}`' if b else ''), '', '```', p, '```', '']
 Path('spiel/GRAFIKLISTE.md').write_text('\n'.join(t), encoding='utf8', newline='\n'); print(len(L), 'Einträge')

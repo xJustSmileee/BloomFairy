@@ -26,7 +26,7 @@ def boden(b):
     m = Image.new('L', (W, H)); ImageDraw.Draw(m).polygon([px(-r, r), px(r, r), px(r, -r), px(-r, -r)], fill=255); M = np.asarray(m) / 255
     n = .55 * rauschen(W, H, 24) + .45 * rauschen(W, H, 8); erde = glatt(weich(M, 13) + (n - .5) * .5, .36, .74) * .75; satt = glatt(weich(M, 22) + (n - .5) * .3, .12, .55) * .5
     def lage(rgb, a): o = np.zeros((H, W, 4), 'uint8'); o[..., :3] = rgb; o[..., 3] = (np.clip(a, 0, 1) * 255).astype('uint8'); return Image.fromarray(o)
-    korn = rauschen(W, H, 5)[..., None]; bild = lage((74, 134, 36), satt); bild.alpha_composite(lage((np.array((150, 112, 66)) + (korn - .5) * 34).clip(0, 255), erde)); bild.alpha_composite(lage((38, 44, 40), weich(np.roll(M, 6, 1), 9) * .42))
+    korn = rauschen(W, H, 5)[..., None]; bild = lage((74, 134, 36), satt); bild.alpha_composite(lage((np.array((150, 112, 66) if b == 2 else (178, 150, 92)) + (korn - .5) * 34).clip(0, 255), erde)); bild.alpha_composite(lage((38, 44, 40), weich(np.roll(M, 6, 1), 9) * (.42 if b == 2 else .06)))
     ablegen(f'boden_{b}', bild, (mx, my), WELT / FELD * 2)
     ov = Image.new('RGBA', (W * SS, H * SS)); d = ImageDraw.Draw(ov); l = []
     for i in range(int(b * 11)):

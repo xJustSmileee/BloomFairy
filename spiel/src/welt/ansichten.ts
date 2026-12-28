@@ -1,7 +1,7 @@
 // So sieht jedes Ding auf der Farm aus. Eine Ansicht gehört zu genau einem Ding im Spielstand.
 import type Phaser from 'phaser';
-import { TIERE, kantenlaengeVon, objekt, type Ware } from '../regeln/daten';
-import { fertige, hat, reicht, tierArt, wuchs, type Ding, type Stand } from '../regeln/kern';
+import { BAEUME, HAUSTIERE, TIERE, kantenlaengeVon, objekt, type Ware } from '../regeln/daten';
+import { fertige, hat, imLand, reicht, tierArt, wuchs, type Ding, type Stand } from '../regeln/kern';
 import { G, gib, type Bild } from './grafik';
 import { bild, feldAn, mitte } from './karte';
 import type { Farm } from './szene';
@@ -44,11 +44,14 @@ export class Ansicht {
     if (f.x > this.d.x && f.x < this.d.x + b && f.y > this.d.y && f.y < this.d.y + b) return true;
     return this.trifftBild(x, y);
   }
+  /** trifft der Finger wirklich gemalte Stellen? Durchsichtige Ecken lassen ihn durch. */
   protected trifftBild(x: number, y: number) {
-    const im = this.koerper[0]; if (!im) return false;
-    const g = G[im.getData('name') as string]; if (!g) return false;
-    const [l, o, r, u] = g.sichtbar, s = Math.abs(im.getData('my') as number), b = (r - l) * s * .1, k = this.m ? -1 : 1, qx = (x - this.p.x) * k;
-    return qx > (l - g.anker[0]) * s + b && qx < (r - g.anker[0]) * s - b && y > this.p.y + (o - g.anker[1]) * s + 6 && y < this.p.y + (u - g.anker[1]) * s;
+    return this.koerper.some((im) => {
+      const n = im.getData('name') as string, g = G[n]; if (!g || im.texture.key !== n) return false;
+      const s = Math.abs(im.getData('my') as number), k = this.m ? -1 : 1, qx = (x - im.x) * k / s + g.anker[0], qy = (y - im.y) / s + g.anker[1], [l, o, r, u] = g.sichtbar;
+      if (qx < l || qx > r || qy < o || qy > u) return false;
+      return [[0, 0], [-7, 0], [7, 0], [0, -7], [0, 7]].some(([a, b]) => (this.farm.textures.getPixelAlpha(Math.round(qx + a / s), Math.round(qy + b / s), n) ?? 0) > 60);
+    });
   }
 }
 
@@ -67,7 +70,7 @@ class Feld extends Ansicht {
 }
 
 /** wo Rauch oder Staub aufsteigt, in Spielpixeln neben der Mitte */
-const RAUCH: Record<string, [number, number]> = { muehle: [10, -40], baeckerei: [77, -168] };
+const RAUCH: Record<string, [number, number]> = { muehle: [10, -40], baeckerei: [77, -168], futterkueche: [70, -120], molkerei: [0, -190], zuckermuehle: [0, -190], grill: [70, -170], saftpresse: [0, -170], webstube: [0, -165], marmelade: [10, -170], naeherei: [0, -140], kerzen: [0, -200], suppe: [0, -130], konditorei: [0, -180], teestube: [100, -110], eis: [0, -195], schoko: [0, -165] };
 class Werkstatt extends Ansicht {
   declare private ware: Bild[]; declare private rauch: number;
   protected bauen() { this.ware = []; this.rauch = 0; this.haus(this.d.typ); }
@@ -127,9 +130,58 @@ class Gehege extends Ansicht {
   tierPunkt(i: number) { const h = this.laeufer[i]; return h ? { x: h.im.x, y: h.im.y - 20 } : this.p; }
   gabePunkt(i: number) { const h = this.laeufer[i]; return h ? { x: h.gabe.x, y: h.gabe.y } : this.p; }
   freude(i: number) { const h = this.laeufer[i]; if (h) this.farm.tweens.add({ targets: h, t: h.t + 14, duration: 900 }); }
-  protected trifftBild(x: number, y: number) { return Math.abs(x - this.p.x) < 74 && y > this.p.y - 240 && y < this.p.y; } // Häuschen samt Blase
 }
 export type GehegeAnsicht = Gehege;
+
+/** Baum oder Busch: belaubt, voller Früchte oder verdorrt */
+const baumBild = (d: Ding, jetzt: number) => { const z = d.baum!; return z.rest < 1 ? (BAEUME[objekt(d.typ)!.baum!].busch ? 'busch_tot' : 'baum_tot') : d.typ + (z.reif <= jetzt ? '_2' : '_1'); };
+class Baum extends Ansicht {
+  declare private zeigt: string; declare private stamm: Bild;
+  protected bauen() { this.zeigt = ''; this.stamm = this.dazu(this.d.typ + '_1', this.t); this.koerper = [this.stamm]; this.schatten(BAEUME[objekt(this.d.typ)!.baum!].busch ? .75 : .9); }
+  schritt(zeit: number, _dt: number, jetzt: number) {
+    const n = baumBild(this.d, jetzt), im = this.stamm;
+    if (n !== this.zeigt) { const erst = !this.zeigt; this.zeigt = n; gib(im, n, 1, this.m); if (!erst) { const m = im.getData('my') as number; im.scaleY = m * .9; this.farm.tweens.add({ targets: im, scaleY: m, duration: 420, ease: 'Back.Out' }); } }
+    im.rotation = Math.sin(zeit / 1300 + this.d.nr) * .012;
+  }
+}
+class Bienenstock extends Ansicht {
+  declare private bienen: Phaser.GameObjects.Image[];
+  protected bauen() {
+    this.koerper = [this.dazu('bienenstock', this.t)]; this.schatten(.7);
+    this.bienen = Array.from({ length: 4 }, () => this.farm.add.image(this.p.x, this.p.y - 50, 'funke').setScale(.24).setTint(0xffc81e).setDepth(this.t + 5).setVisible(false)); this.alles.push(...this.bienen);
+  }
+  schritt(zeit: number, _dt: number, jetzt: number) {
+    const h = this.d.honig, fertig = !!h && h.fertig <= jetzt; this.blase(fertig ? 's_honig' : '', zeit, 104);
+    this.bienen.forEach((b, i) => { const a = zeit / (620 + i * 90) + i * 1.7; b.setVisible(!!h && !fertig).setPosition(this.p.x + Math.cos(a) * (44 + i * 10), this.p.y - 52 + Math.sin(a * 2.3) * 22 + i * 7).setDepth(this.t + (Math.sin(a) > 0 ? 5 : -.5)); });
+  }
+}
+/** Haustier: Körbchen als fester Platz, das Tier spaziert drumherum und schläft satt im Körbchen */
+class Haustier extends Ansicht {
+  declare private tier: Bild; declare private unten: Phaser.GameObjects.Image; declare private w: { x: number; y: number; zx: number; zy: number; ruhe: number; t: number; links: boolean } | undefined;
+  protected bauen() {
+    this.w ??= { x: this.d.x + .5, y: this.d.y + .5, zx: this.d.x + .5, zy: this.d.y + .5, ruhe: 1500, t: 0, links: false };
+    this.koerper = [this.dazu('korb_' + this.d.typ, this.t)]; this.unten = this.farm.add.image(0, 0, 'schatten').setScale(.34).setAlpha(.8).setDepth(1); this.alles.push(this.unten); this.tier = this.dazu(this.d.typ, this.t + 1, .92, this.p.x, this.p.y, false);
+  }
+  schritt(zeit: number, dt: number, jetzt: number, s: Stand) {
+    const w = this.w!, satt = !!this.d.ruhe && this.d.ruhe.fertig > jetzt, hx = this.d.x + .5, hy = this.d.y + .5, dx = w.zx - w.x, dy = w.zy - w.y, weg = Math.hypot(dx, dy); let huepf = 0, neig = 0;
+    if (satt && (w.zx !== hx || w.zy !== hy)) { w.zx = hx; w.zy = hy; }
+    if (weg > .03) { const v = Math.min(weg, dt * .0009); w.x += dx / weg * v; w.y += dy / weg * v; w.t += dt * .014; huepf = Math.abs(Math.sin(w.t)) * 5; neig = Math.sin(w.t) * .05; if (Math.abs(dx + dy) > .02) w.links = dx + dy < 0; }
+    else if (!satt && (w.ruhe -= dt) < 0) { w.ruhe = 1500 + Math.random() * 5000; const x = hx + Math.random() * 8 - 4, y = hy + Math.random() * 8 - 4; if (this.offen(s, x, y)) { w.zx = x; w.zy = y; } }
+    const p = bild(w.x, w.y), m = Math.abs(this.tier.getData('my') as number), daheim = Math.hypot(w.x - hx, w.y - hy) < .3, liegt = satt && daheim;
+    this.tier.setPosition(p.x, p.y - huepf - (daheim ? 9 : 0)).setRotation(neig).setScale(w.links ? -m : m, m * (liegt ? .86 + Math.sin(zeit / 700) * .015 : 1)).setDepth(daheim ? this.t + 1 : this.farm.tiefeBei(w.x, w.y));
+    this.unten.setPosition(p.x, p.y).setVisible(!daheim); this.blase(!satt && hat(s, HAUSTIERE[objekt(this.d.typ)!.haustier!].futter as Ware) ? 's_herz' : '', zeit, 92);
+  }
+  /** Ziel und Weg dürfen durch kein Gebäude führen */
+  private offen(s: Stand, zx: number, zy: number) {
+    const w = this.w!; for (let i = 1; i <= 8; i++) {
+      const x = w.x + (zx - w.x) * i / 8, y = w.y + (zy - w.y) * i / 8; if (!imLand(s.land, Math.floor(x), Math.floor(y), 1)) return false;
+      for (const d of s.dinge) { if (d === this.d || d.beet !== undefined) continue; const b = kantenlaengeVon(d.typ); if (x > d.x - .15 && x < d.x + b + .15 && y > d.y - .15 && y < d.y + b + .15) return false; }
+    } return true;
+  }
+  trifft(x: number, y: number) { return (Math.abs(x - this.tier.x) < 34 && y > this.tier.y - 72 && y < this.tier.y + 8) || super.trifft(x, y); }
+  herz() { return { x: this.tier.x, y: this.tier.y - 45 }; }
+}
+export type HaustierAnsicht = Haustier;
 
 class Gebaeude extends Ansicht {
   protected bauen() { this.haus(this.d.typ === 'haus' ? 'speicher' : this.d.typ); }
@@ -151,6 +203,9 @@ export function ansicht(farm: Farm, d: Ding, t: number): Ansicht {
     case 'feld': return new Feld(farm, d, t);
     case 'werk': return new Werkstatt(farm, d, t);
     case 'gehege': return new Gehege(farm, d, t);
+    case 'baum': return new Baum(farm, d, t);
+    case 'bienen': return new Bienenstock(farm, d, t);
+    case 'haustier': return new Haustier(farm, d, t);
     default: return new Gebaeude(farm, d, t);
   }
 }
@@ -158,5 +213,6 @@ export function ansicht(farm: Farm, d: Ding, t: number): Ansicht {
 export function bilderFuer(d: Ding): string[] {
   const n = d.typ === 'haus' ? 'speicher' : d.typ === 'gehege_huhn' ? 'gehege' : d.typ, l = [n, ...['_boden', '_gras', '_hinten', '_vorn', '_hinten_boden', '_hinten_gras', '_vorn_gras'].map((e) => n + e)];
   const t = tierArt(d); if (t) l.push(t); if (d.beet) for (const i of [1, 2, 3, 4]) l.push(`${d.beet.pflanze}_${i}`);
+  if (d.baum) l.push(d.typ + '_1', d.typ + '_2', 'baum_tot', 'busch_tot'); if (objekt(d.typ)?.haustier) l.push('korb_' + d.typ);
   return l.filter((x) => G[x]);
 }

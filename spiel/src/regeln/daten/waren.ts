@@ -6,6 +6,19 @@ export type Ort = 'ernte' | 'lager' | 'kiste';
 export interface WareInfo { name: string; einzahl?: string; ort: Ort; wert: number; ab: number }
 const ROH = {
   ei: { name: 'Eier', einzahl: 'Ei', ort: 'lager', wert: 11, ab: 1 },
+  milch: { name: 'Mondmilch', ort: 'lager', wert: 18, ab: 5 },
+  trueffel: { name: 'Trüffel', ort: 'lager', wert: 46, ab: 11 },
+  wolle: { name: 'Wolkenwolle', ort: 'lager', wert: 54, ab: 14 },
+  ziegenmilch: { name: 'Ziegenmilch', ort: 'lager', wert: 64, ab: 20 },
+  seide: { name: 'Seide', ort: 'lager', wert: 95, ab: 26 },
+  honig: { name: 'Honigwaben', einzahl: 'Honigwabe', ort: 'lager', wert: 38, ab: 17 },
+  apfel: { name: 'Äpfel', einzahl: 'Apfel', ort: 'ernte', wert: 13, ab: 7 },
+  himbeere: { name: 'Himbeeren', einzahl: 'Himbeere', ort: 'ernte', wert: 19, ab: 10 },
+  kirsche: { name: 'Kirschen', einzahl: 'Kirsche', ort: 'ernte', wert: 32, ab: 15 },
+  blaubeere: { name: 'Blaubeeren', einzahl: 'Blaubeere', ort: 'ernte', wert: 40, ab: 20 },
+  zitrone: { name: 'Zitronen', einzahl: 'Zitrone', ort: 'ernte', wert: 48, ab: 23 },
+  haselnuss: { name: 'Haselnüsse', einzahl: 'Haselnuss', ort: 'ernte', wert: 50, ab: 29 },
+  kakao: { name: 'Traumkakao', ort: 'ernte', wert: 76, ab: 33 },
 } satisfies Record<string, WareInfo>;
 export type Pflanze = keyof typeof PFLANZEN;
 export type Produkt = keyof typeof PRODUKTE;

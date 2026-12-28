@@ -1,0 +1,61 @@
+// Ein fleißiger Spieler, der auf jedem Level zurechtkommt: er schaut, was fehlt, baut es an, stellt es her und kauft Neues.
+import { eintraege, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware } from '../src/regeln/daten';
+import { belegt, fertige, freierPlatz, gehegePlatz, hat, objektVon, plaetze, platz, tu, type Aktion, type Stand } from '../src/regeln/kern';
+import { anzahl, preis } from '../src/regeln/teile/bauen';
+import { bestellbar } from '../src/regeln/teile/auftraege';
+
+export class Bot {
+  t: number; geliefert = 0; letzte: number; pause = 0; gruende: Record<string, number> = {};
+  constructor(public s: Stand, start: number, public faul = 1) { this.t = start; this.letzte = start; }
+  v(a: Aktion) { const e = tu(this.s, a, this.t); if (e.ok) this.s = e.stand; else this.gruende[`${a.art}:${e.grund}`] = (this.gruende[`${a.art}:${e.grund}`] ?? 0) + 1; return e.ok; }
+  /** was gerade gebraucht wird, samt allen Zutaten */
+  bedarf(): Map<Ware, number> {
+    const s = this.s, m = new Map<Ware, number>(), voll = belegt(s) / platz(s) > .8;
+    const inArbeit = (w: Ware) => s.dinge.reduce((n, d) => n + (d.arbeit ?? []).reduce((q, x) => q + (x.ware === w ? x.anzahl : 0), 0), 0);
+    const will = (w: Ware, n: number, tief = 0) => {
+      if (tief > 6) return; const alt = m.get(w) ?? 0; m.set(w, alt + n); const luecke = alt + n - hat(s, w) - inArbeit(w), p = PRODUKTE[w as Produkt];
+      if (luecke > 0 && p && p.ab <= s.stufe) for (const [z, a] of eintraege(p.braucht as Menge)) will(z, a * Math.ceil(Math.min(luecke, n) / p.anzahl), tief + 1);
+    };
+    for (const a of s.auftraege) for (const [w, n] of eintraege(a.posten)) will(w, n);
+    for (const d of s.dinge) { const o = objektVon(d); if (o?.tier && d.tiere?.length && !d.bau) will(TIERE[o.tier].futter as Ware, d.tiere.length * 2); }
+    if (!voll) for (const w of bestellbar(s)) will(w, PRODUKTE[w as Produkt] ? 1 : 3);
+    return m;
+  }
+  schritt() {
+    const s0 = this.s, t = this.t;
+    for (const d of s0.dinge) {
+      if (d.bau) { if (d.bau.fertig <= t) this.v({ art: 'richtfest', ding: d.nr }); continue; }
+      if (d.beet && d.beet.reif <= t) this.v({ art: 'ernten', ding: d.nr });
+      if (d.arbeit && fertige(d.arbeit, t).length) this.v({ art: 'abholen', ding: d.nr });
+      d.tiere?.forEach((z, i) => { if (z && z.fertig <= t) this.v({ art: 'einsammeln', ding: d.nr, tier: i }); });
+    }
+    this.liefern();
+    let w = this.bedarf();
+    const futterFuer = new Set(Object.values(TIERE).map((x) => x.futter));
+    for (const d of this.s.dinge) { const o = objektVon(d); if (o?.tier && !d.bau) d.tiere!.forEach((z, i) => { if (!z && hat(this.s, TIERE[o.tier as Tier].futter as Ware)) this.v({ art: 'fuettern', ding: d.nr, tier: i }); }); }
+    // herstellen: zuerst Futter, dann was für Aufträge fehlt
+    const l = ([...w].filter(([k]) => PRODUKTE[k as Produkt]) as [Produkt, number][]).sort((a, b) => Number(futterFuer.has(b[0])) - Number(futterFuer.has(a[0])));
+    for (const [k, n] of l) { const d = this.s.dinge.find((q) => !q.bau && objektVon(q)?.werk === PRODUKTE[k].werk); if (!d) continue; const da = hat(this.s, k) + d.arbeit!.reduce((q, x) => q + (x.ware === k ? x.anzahl : 0), 0); if (da < n && d.arbeit!.length < plaetze(d)) this.v({ art: 'herstellen', ding: d.nr, ware: k }); }
+    // säen: was am meisten fehlt
+    const leer = this.s.dinge.filter((d) => d.beet === null); w = this.bedarf(); const waechst = new Map<string, number>(); for (const d of this.s.dinge) if (d.beet) waechst.set(d.beet.pflanze, (waechst.get(d.beet.pflanze) ?? 0) + PFLANZEN[d.beet.pflanze].ernte);
+    const voll = belegt(this.s) + [...waechst.values()].reduce((a, b) => a + b, 0) > platz(this.s) * .95;
+    for (const d of leer) {
+      const f = ([...w].filter(([k]) => k in PFLANZEN) as [Pflanze, number][]).map(([k, n]) => [k, (n - hat(this.s, k) - (waechst.get(k) ?? 0)) / Math.max(1, n)] as const).filter(([k, n]) => n > 0 && PFLANZEN[k].saat <= this.s.muenzen && PFLANZEN[k].ab <= this.s.stufe).sort((a, b) => b[1] - a[1])[0];
+      if (!f && voll) break; const p = f?.[0] ?? 'weizen'; if (this.v({ art: 'saeen', ding: d.nr, pflanze: p })) waechst.set(p, (waechst.get(p) ?? 0) + PFLANZEN[p].ernte);
+    }
+    this.kaufen();
+    // volles Lager und nichts passt: andere Bestellung holen, wie es ein Mensch tun würde
+    if (belegt(this.s) > platz(this.s) - 4 && t - this.letzte > 30_000 * this.faul) { const a = this.s.auftraege.filter((x) => x.ab <= t); if (a.length) this.v({ art: 'ablehnen', nr: a[Math.floor(t / 1000) % a.length].nr }); }
+  }
+  liefern() { for (const x of [...this.s.auftraege]) if (x.ab <= this.t && this.v({ art: 'liefern', nr: x.nr })) { this.geliefert++; this.pause = Math.max(this.pause, this.t - this.letzte); this.letzte = this.t; } }
+  kaufen() {
+    if (belegt(this.s) > platz(this.s) * .8) this.v({ art: 'lagerAusbauen' });
+    for (const [typ, o] of Object.entries(OBJEKTE) as [Typ, (typeof OBJEKTE)[Typ]][]) {
+      if (!['feld', 'werk', 'gehege'].includes(o.gruppe) || o.ab > this.s.stufe || anzahl(this.s, typ) >= o.max(this.s.stufe) || preis(this.s, typ) > this.s.muenzen) continue;
+      const p = freierPlatz(this.s, o.b); if (p) this.v({ art: 'kaufen', typ, ...p });
+    }
+    for (const d of this.s.dinge) { const o = objektVon(d); if (o?.tier && !d.bau && d.tiere!.length < gehegePlatz(this.s, o.tier)) this.v({ art: 'tierKaufen', ding: d.nr }); }
+  }
+  /** spielt dauer Millisekunden, alle takt Millisekunden einmal */
+  spiele(dauer: number, takt: number, pruefe?: (s: Stand) => void) { const ende = this.t + dauer; for (; this.t < ende; this.t += takt) { this.schritt(); pruefe?.(this.s); } this.pause = Math.max(this.pause, this.t - this.letzte); return this; }
+}

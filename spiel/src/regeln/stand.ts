@@ -1,5 +1,5 @@
 // Aufbau des Spielstands und kleine Helfer zum Nachschlagen. Hier wird nichts verändert.
-import { LAGER, LAND, PRODUKTE, SCHLANGE, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware, type Werk } from './daten';
+import { BAEUME, BIENEN, LAGER, LAND, MEISTER, PFLANZEN, PRODUKTE, SCHLANGE, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware, type Werk } from './daten';
 
 export interface Zeit { ab: number; fertig: number }
 export interface Beet { pflanze: Pflanze; ab: number; reif: number }
@@ -8,7 +8,8 @@ export interface Auftrag { nr: number; posten: Menge; lohn: number; ep: number; 
 /** Ein Ding auf der Farm. x, y = Ecke mit den kleinsten Werten, d = gespiegelt. Je nach Art sind nur einige Angaben gesetzt. */
 export interface Ding {
   nr: number; typ: Typ; x: number; y: number; d?: 1; bau?: Zeit;
-  beet?: Beet | null; tiere?: (Zeit | null)[]; arbeit?: Arbeit[]; plaetze?: number;
+  beet?: Beet | null; tiere?: (Zeit | null)[]; arbeit?: Arbeit[]; plaetze?: number; /** so viele Waren schon hergestellt */ benutzt?: number;
+  /** rest = so oft trägt der Baum noch, 0 = verdorrt */ baum?: { ab: number; reif: number; rest: number }; honig?: Zeit | null; /** Haustier: satt und müde bis */ ruhe?: Zeit | null;
 }
 export interface Stand {
   version: number; saat: number; naechsteNr: number; zuletzt: number;
@@ -35,14 +36,24 @@ export const alle = (s: Stand, typ: Typ) => s.dinge.filter((d) => d.typ === typ)
 export const werkDing = (s: Stand, w: Werk) => s.dinge.find((d) => objekt(d.typ)?.werk === w);
 export const fertige = (l: Arbeit[] | undefined, jetzt: number) => (l ?? []).filter((x) => x.fertig <= jetzt);
 export const plaetze = (d: Ding) => d.plaetze ?? SCHLANGE.start;
+/** Meistersterne einer Werkstatt, 0 bis 3 */
+export const sterne = (d: Ding) => MEISTER.ab.filter((n) => (d.benutzt ?? 0) >= n).length;
+/** so viel blüht rund um den Bienenstock */
+export function blumen(s: Stand, d: Ding): number {
+  return s.dinge.filter((x) => Math.hypot(x.x - d.x, x.y - d.y) <= BIENEN.umkreis && ((x.beet && PFLANZEN[x.beet.pflanze].bluete) || (x.baum && x.baum.rest > 0))).length;
+}
+export const honigDauer = (n: number) => Math.round(BIENEN.dauer / (1 + BIENEN.jeBlume * Math.min(BIENEN.hoechstens, n)));
 export const imBau = (d: Ding) => !!d.bau;
 /** so viele Tiere passen in ein Gehege: am Anfang 3, mit dem Level bis zu 6 */
 export const gehegePlatz = (s: { stufe: number }, t: Tier) => Math.min(6, 3 + Math.floor(Math.max(0, s.stufe - TIERE[t].ab) / 6));
+export const objektVon = (d: Ding) => objekt(d.typ);
 export const tierArt = (d: Ding): Tier | undefined => objekt(d.typ)?.tier;
 /** kann der Spieler diese Ware gerade selbst herstellen? */
 export function moeglich(s: Stand, w: Ware): boolean {
   if (WAREN[w].ab > s.stufe) return false;
   for (const [t, i] of Object.entries(TIERE)) if (i.gibt === w) return s.dinge.some((d) => !d.bau && tierArt(d) === t && !!d.tiere?.length);
+  for (const [b, i] of Object.entries(BAEUME)) if (i.frucht === w) return s.dinge.some((d) => d.typ === b && d.baum!.rest > 0);
+  if (w === 'honig') return s.dinge.some((d) => d.honig !== undefined);
   const p = PRODUKTE[w as Produkt]?.werk; return !p || s.dinge.some((d) => !d.bau && objekt(d.typ)?.werk === p);
 }
 
@@ -74,10 +85,13 @@ export const wuchs = (b: Beet, jetzt: number): 1 | 2 | 3 | 4 => {
 };
 
 /** ein neues Ding mit allem, was seine Art braucht */
-export function neuesDing(nr: number, typ: Typ, x: number, y: number): Ding {
+export function neuesDing(nr: number, typ: Typ, x: number, y: number, jetzt = 0): Ding {
   const o = objekt(typ), d: Ding = { nr, typ, x, y };
   if (o?.gruppe === 'feld') d.beet = null;
   if (o?.werk) d.arbeit = [];
   if (o?.tier) d.tiere = [];
+  if (o?.baum) d.baum = { ab: jetzt, reif: jetzt + BAEUME[o.baum].dauer * 1000, rest: BAEUME[o.baum].male };
+  if (o?.gruppe === 'bienen') d.honig = null;
+  if (o?.haustier) d.ruhe = null;
   return d;
 }

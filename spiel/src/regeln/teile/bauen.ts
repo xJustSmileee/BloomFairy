@@ -19,7 +19,7 @@ export const bauen: Regeln<BauAktion> = {
     if (!da) { if (o.ab > s.stufe) return 'stufeZuNiedrig'; if (!kaufbar(s, a.typ)) return 'genug'; }
     if (!frei(s, a.x, a.y, o.b)) return 'keinPlatz';
     const nein = k.zahle(preis(s, a.typ)); if (nein) return nein;
-    const d = neuesDing(s.naechsteNr++, a.typ, a.x, a.y); if (a.d) d.d = 1;
+    const d = neuesDing(s.naechsteNr++, a.typ, a.x, a.y, k.jetzt); if (a.d) d.d = 1;
     if (da) { if (da > 1) s.kiste[a.typ] = da - 1; else delete s.kiste[a.typ]; }
     else { if (o.bau) d.bau = { ab: k.jetzt, fertig: k.jetzt + o.bau * 1000 }; k.zaehle('gekauft'); k.zaehle('gekauft.' + a.typ); }
     s.dinge.push(d);
