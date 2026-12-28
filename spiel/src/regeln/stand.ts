@@ -9,6 +9,11 @@ export interface Auftrag { nr: number; posten: Menge; lohn: number; ep: number; 
 export interface Fahrt extends Zeit { lohn: number; ep: number; extra?: Menge; splitter?: number }
 export interface Kiste { ware: Ware; menge: number; voll?: true }
 /** ab = legt an, bis = muss weiter */
+/** wer = Nummer im Verzeichnis der Dorfbewohner */
+export interface Gast { nr: number; wer: number; ware: Ware; menge: number; preis: number; spruch: number; ab: number }
+/** fertig = dann hat es jemand gekauft */
+export interface Angebot extends Zeit { nr: number; ware: Ware; menge: number; preis: number; kaeufer: number }
+export interface Anzeige { von: number; ware: Ware; menge: number; preis: number; weg?: true }
 export interface Schiff { ab: number; bis: number; kisten: Kiste[] }
 /** Ein Ding auf der Farm. x, y = Ecke mit den kleinsten Werten, d = gespiegelt. Je nach Art sind nur einige Angaben gesetzt. */
 export interface Ding {
@@ -22,6 +27,7 @@ export interface Stand {
   lager: Menge; lagerStufe: number; speicherStufe: number;
   dinge: Ding[]; land: string[]; /** eingelagerte Dinge nach Art */ kiste: Record<string, number>;
   auftraege: Auftrag[]; /** unterwegs oder mit Lohn zurück */ wagen: Fahrt | null; schiff: Schiff | null;
+  /** ab = dann kommt der nächste Besucher */ besuch: { ab: number; gaeste: Gast[] }; markt: { plaetze: number; angebote: Angebot[] }; zeitung: { ab: number; bis: number; angebote: Anzeige[] } | null;
   /** zählt alles mit: Erfolge, Statistik und Wochenaufgaben lesen hier */
   zaehler: Record<string, number>;
 }
@@ -51,6 +57,8 @@ export function blumen(s: Stand, d: Ding): number {
   return s.dinge.filter((x) => Math.hypot(x.x - d.x, x.y - d.y) <= BIENEN.umkreis && ((x.beet && PFLANZEN[x.beet.pflanze].bluete) || (x.baum && x.baum.rest > 0))).length;
 }
 export const honigDauer = (n: number) => Math.round(BIENEN.dauer / (1 + BIENEN.jeBlume * Math.min(BIENEN.hoechstens, n)));
+/** steht so ein Gebäude fertig auf der Farm? */
+export const gebaut = (s: Stand, typ: Typ) => s.dinge.some((d) => d.typ === typ && !d.bau);
 export const imBau = (d: Ding) => !!d.bau;
 /** so viele Tiere passen in ein Gehege: am Anfang 3, mit dem Level bis zu 6 */
 export const gehegePlatz = (s: { stufe: number }, t: Tier) => Math.min(6, 3 + Math.floor(Math.max(0, s.stufe - TIERE[t].ab) / 6));

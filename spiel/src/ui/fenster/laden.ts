@@ -5,7 +5,7 @@ import { spiel } from '../../spiel';
 import { dauer, icon, objektBild, reiter, seiten, zahl } from '../bausteine';
 import type { Fenster } from '../fenster';
 import { ui } from '../ui';
-const GRUPPEN: [string, string, Gruppe[]][] = [['felder', 'Felder', ['feld', 'haus']], ['baeume', 'Bäume', ['baum']], ['tiere', 'Tiere', ['gehege', 'bienen', 'haustier']], ['werke', 'Werkstätten', ['werk']]];
+const GRUPPEN: [string, string, Gruppe[]][] = [['felder', 'Felder', ['feld']], ['baeume', 'Bäume', ['baum']], ['tiere', 'Tiere', ['gehege', 'bienen', 'haustier']], ['werke', 'Werkstätten', ['werk']], ['besonderes', 'Besonderes', ['haus']]];
 /** was man kaufen kann, steht vorn, dann das Nächste, zuletzt was schon gebaut ist */
 const rang = (s: Stand, t: Typ) => (s.kiste[t] || kaufbar(s, t) ? 0 : OBJEKTE[t].ab > s.stufe ? 1 : 2);
 let aktiv = 'felder';
@@ -18,7 +18,7 @@ export function ladenFenster(): Fenster {
       const karten = l.map((t) => {
         const o = OBJEKTE[t], n = anzahl(s, t), max = o.max(s.stufe), da = s.kiste[t] ?? 0, zu = o.ab > s.stufe, voll = !da && n >= max, p = preis(s, t), naechstes = voll ? [...Array(60).keys()].find((i) => i > s.stufe && o.max(i) > max) : 0;
         return `<button class="angebot ${zu || voll ? 'zu' : s.muenzen < p ? 'teuer' : ''}" data-tu="${zu || voll ? '' : 'kaufen'}" data-typ="${t}">${objektBild(t, 104, 86)}<b>${o.name}</b>
-          <small>${zu ? `ab Level ${o.ab}` : o.text ?? (o.tier ? `gibt ${TIERE[o.tier].mehrzahl} ein Zuhause` : o.haustier ? `mag ${WAREN[HAUSTIERE[o.haustier].futter as Ware].name}` : o.baum ? `trägt ${BAEUME[o.baum].male} Mal, ${n} von ${max}` : o.bau ? `Bauzeit ${dauer(o.bau * 1000)}` : `${n} von ${max}`)}</small>
+          <small>${zu ? `ab Level ${o.ab}` : (o.bau && !n && o.gruppe === 'haus' ? o.text : undefined) ?? (o.gruppe !== 'haus' ? o.text : undefined) ?? (o.tier ? `gibt ${TIERE[o.tier].mehrzahl} ein Zuhause` : o.haustier ? `mag ${WAREN[HAUSTIERE[o.haustier].futter as Ware].name}` : o.baum ? `trägt ${BAEUME[o.baum].male} Mal, ${n} von ${max}` : o.bau ? `Bauzeit ${dauer(o.bau * 1000)}` : `${n} von ${max}`)}</small>
           <em>${zu ? '' : voll ? (naechstes ? `mehr ab Level ${naechstes}` : 'schon gebaut') : da ? `${da} im Schuppen` : p ? zahl(p) + icon('muenze') : 'gratis'}</em></button>`;
       });
       return reiter(GRUPPEN.map(([k, t]) => [k, t]), aktiv) + (karten.length ? seiten('laden.' + aktiv, karten, 5, 'fuenf') : '<p class="leer">Hier gibt es bald etwas zu kaufen.</p>');

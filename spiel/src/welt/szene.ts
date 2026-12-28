@@ -171,7 +171,7 @@ export class Farm extends Phaser.Scene {
     if (d.honig !== undefined) { this.honig(d); return; }
     if (objekt(d.typ)?.haustier) { this.haustier(d); return; }
     if (tierArt(d)) this.gehege(d); else if (d.arbeit) this.werk(d);
-    else if (d.typ === 'haus') ui.lager('lager'); else if (d.typ === 'kornspeicher') ui.lager('ernte'); else if (d.typ === 'tafel') ui.tafel();
+    else if (d.typ === 'haus') ui.lager('lager'); else if (d.typ === 'kornspeicher') ui.lager('ernte'); else if (d.typ === 'tafel') ui.tafel(); else if (d.typ === 'marktstand') ui.markt();
   }
   private honig(d: Ding) {
     const p = mitte(d); if (d.honig && d.honig.fertig > spiel.jetzt()) { ui.wartezeit(d.nr, 'Honig', (q) => q.honig, p.x, p.y - 90); return; }

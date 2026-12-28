@@ -1,8 +1,9 @@
 // Ein fleißiger Spieler, der auf jedem Level zurechtkommt: er schaut, was fehlt, baut es an, stellt es her und kauft Neues.
 import { eintraege, HINDERNISSE, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, WAREN, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware } from '../src/regeln/daten';
-import { ausbauMaterial, belegt, fehlend, fertige, freierPlatz, gehegePlatz, hat, objektVon, plaetze, platz, reicht, tu, type Aktion, type Stand } from '../src/regeln/kern';
+import { ausbauMaterial, belegt, fehlend, fertige, freierPlatz, gebaut, gehegePlatz, hat, objektVon, plaetze, platz, reicht, tu, type Aktion, type Stand } from '../src/regeln/kern';
 import { anzahl, preis } from '../src/regeln/teile/bauen';
 import { landFrei } from '../src/regeln/teile/land';
+import { preisSpanne } from '../src/regeln/teile/markt';
 import { materialPreis } from '../src/regeln/teile/lager';
 import { bestellbar } from '../src/regeln/teile/auftraege';
 
@@ -31,7 +32,7 @@ export class Bot {
       if (d.arbeit && fertige(d.arbeit, t).length) this.v({ art: 'abholen', ding: d.nr });
       d.tiere?.forEach((z, i) => { if (z && z.fertig <= t) this.v({ art: 'einsammeln', ding: d.nr, tier: i }); });
     }
-    this.v({ art: 'uhr' }); this.liefern(); this.schiff();
+    this.v({ art: 'uhr' }); this.liefern(); this.schiff(); this.handel();
     let w = this.bedarf();
     const futterFuer = new Set(Object.values(TIERE).map((x) => x.futter));
     for (const d of this.s.dinge) { const o = objektVon(d); if (o?.tier && !d.bau) d.tiere!.forEach((z, i) => { if (!z && hat(this.s, TIERE[o.tier as Tier].gibt as Ware) < 25 && hat(this.s, TIERE[o.tier as Tier].futter as Ware)) this.v({ art: 'fuettern', ding: d.nr, tier: i }); }); }
@@ -46,8 +47,13 @@ export class Bot {
       if (!f && voll) break; const p = f?.[0] ?? 'weizen'; if (this.v({ art: 'saeen', ding: d.nr, pflanze: p })) waechst.set(p, (waechst.get(p) ?? 0) + PFLANZEN[p].ernte);
     }
     this.kaufen();
-    // volles Lager und nichts passt: andere Bestellung holen, wie es ein Mensch tun würde
-    if ((['ernte', 'lager'] as const).some((o) => belegt(this.s, o) > platz(this.s, o) - 4) && t - this.letzte > 30_000 * this.faul) { const a = this.s.auftraege.filter((x) => x.ab <= t); if (a.length) this.v({ art: 'ablehnen', nr: a[Math.floor(t / 1000) % a.length].nr }); }
+    // volles Lager oder lange nichts Passendes: andere Bestellung holen, wie es ein Mensch tun würde
+    if (t - this.letzte > 120_000 * this.faul || ((['ernte', 'lager'] as const).some((o) => belegt(this.s, o) > platz(this.s, o) - 4) && t - this.letzte > 30_000 * this.faul)) { const a = this.s.auftraege.filter((x) => x.ab <= t); if (a.length) this.v({ art: 'ablehnen', nr: a[Math.floor(t / 1000) % a.length].nr }); }
+  }
+  handel() {
+    const s = this.s; for (const g of s.besuch.gaeste) this.v({ art: hat(this.s, g.ware) >= g.menge ? 'besuchAnnehmen' : 'besuchAblehnen', nr: g.nr });
+    for (const q of s.markt.angebote) if (q.fertig <= this.t) this.v({ art: 'marktHolen', nr: q.nr });
+    if (gebaut(s, 'marktstand')) for (const w of bestellbar(s)) if (hat(this.s, w) > 12 && this.s.markt.angebote.length < this.s.markt.plaetze) { const n = Math.min(10, hat(this.s, w) - 6); this.v({ art: 'anbieten', ware: w, menge: n, preis: preisSpanne(w, n).normal }); }
   }
   /** Schiff beladen und losschicken, wenn alles voll ist */
   schiff() { const f = this.s.schiff; if (!f || f.ab > this.t) return; f.kisten.forEach((q, i) => { if (!q.voll && hat(this.s, q.ware) >= q.menge) this.v({ art: 'kisteFuellen', i }); }); if (this.s.schiff!.kisten.every((q) => q.voll)) this.v({ art: 'schiffAblegen' }); }
@@ -57,7 +63,7 @@ export class Bot {
     for (let i = 0; i < 36; i++) { const p = `${i % 6},${Math.floor(i / 6)}`; if (landFrei(this.s, p) && this.v({ art: 'landKaufen', p })) break; }
     for (const d of this.s.dinge) { const h = objektVon(d)?.hindernis; if (h && hat(this.s, HINDERNISSE[h].werkzeug)) this.v({ art: 'raeumen', ding: d.nr }); }
     for (const [typ, o] of Object.entries(OBJEKTE) as [Typ, (typeof OBJEKTE)[Typ]][]) {
-      if (!['feld', 'werk', 'gehege'].includes(o.gruppe) || o.ab > this.s.stufe || anzahl(this.s, typ) >= o.max(this.s.stufe) || preis(this.s, typ) > this.s.muenzen) continue;
+      if (!['feld', 'werk', 'gehege', 'haus'].includes(o.gruppe) || o.ab > this.s.stufe || anzahl(this.s, typ) >= o.max(this.s.stufe) || preis(this.s, typ) > this.s.muenzen) continue;
       const p = freierPlatz(this.s, o.b); if (p) this.v({ art: 'kaufen', typ, ...p });
     }
     for (const d of this.s.dinge) { const o = objektVon(d); if (o?.tier && !d.bau && d.tiere!.length < gehegePlatz(this.s, o.tier)) this.v({ art: 'tierKaufen', ding: d.nr }); }

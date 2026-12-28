@@ -20,6 +20,7 @@ const DATEN = {
   haus: { name: 'Eichel-Lagerhaus', gruppe: 'haus', b: 2, ab: 1, preis: () => 0, max: fest, bau: 0 },
   kornspeicher: { name: 'Ährenturm-Speicher', gruppe: 'haus', b: 2, ab: 1, preis: () => 0, max: fest, bau: 0 },
   tafel: { name: 'Auftragstafel', gruppe: 'haus', b: 1, ab: 1, preis: () => 0, max: fest, bau: 0 },
+  marktstand: { name: 'Marktstand', gruppe: 'haus', b: 2, ab: 7, preis: () => 400, max: fest, bau: 5 * MIN, text: 'verkauft zu deinen Preisen' },
   muehle: werk('muehle', 1, 0, 0),
   baeckerei: werk('baeckerei', 1, 0, 0),
   gehege_huhn: gehege('huhn', 'Eierhaus-Gehege', 60, 60, 8),

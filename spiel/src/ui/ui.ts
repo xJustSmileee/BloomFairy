@@ -8,10 +8,12 @@ import { datei } from '../welt/grafik';
 import type { Farm } from '../welt/szene';
 import { $, aufzaehlen, dauer, haus, icon, zahl } from './bausteine';
 import type { Fenster, Punkt } from './fenster';
+import { besuchFenster } from './fenster/besuch';
 import { gehegeFenster } from './fenster/gehege';
 import { ladenFenster } from './fenster/laden';
 import { landFenster } from './fenster/land';
 import { lagerFenster } from './fenster/lager';
+import { marktFenster } from './fenster/markt';
 import { schiffFenster } from './fenster/schiff';
 import { aufstiegFenster, stufeFenster } from './fenster/stufe';
 import { tafelFenster } from './fenster/tafel';
@@ -60,10 +62,10 @@ class Ui {
   }
   private nein(a: Aktion, e: Extract<Ergebnis, { ok: false }>) {
     switch (e.grund) {
-      case 'lagerVoll': { const korn = a.art === 'ernten' || a.art === 'pfluecken'; this.melden(`${korn ? 'Der Kornspeicher' : 'Das Lagerhaus'} ist voll. Verbrauche etwas oder bau aus.`); this.huepfen(korn ? '#speicher' : '#lager'); break; }
+      case 'lagerVoll': { const korn = a.art === 'ernten' || a.art === 'pfluecken' || (a.art === 'zeitungKaufen' && WAREN[spiel.stand.zeitung!.angebote[a.i].ware].ort === 'ernte'); this.melden(`${korn ? 'Der Kornspeicher' : 'Das Lagerhaus'} ist voll. Verbrauche etwas oder bau aus.`); this.huepfen(korn ? '#speicher' : '#lager'); break; }
       case 'zuWenigMuenzen': this.melden('Dafür fehlen dir noch Münzen.'); this.huepfen('#muenzen'); break;
       case 'zuWenigSplitter': this.melden('Dafür fehlen dir noch Sternensplitter.'); this.huepfen('#splitter'); break;
-      case 'schlangeVoll': this.melden('Alle Plätze sind belegt. Warte, bis etwas fertig ist.'); break;
+      case 'schlangeVoll': this.melden(a.art === 'anbieten' ? 'Alle Plätze am Stand sind belegt.' : 'Alle Plätze sind belegt. Warte, bis etwas fertig ist.'); break;
       case 'stufeZuNiedrig': this.melden('Das kommt erst mit einem höheren Level.'); break;
       case 'keinPlatz': this.melden('Hier passt es nicht hin.'); break;
       case 'imBau': this.melden('Hier wird noch gebaut.'); break;
@@ -180,7 +182,7 @@ class Ui {
   }
 
   // ---------- Fenster ----------
-  lager(wo?: Speicher) { this.oeffnen(lagerFenster(wo)); } tafel() { this.oeffnen(tafelFenster()); } schiff() { this.oeffnen(schiffFenster()); } werk(nr: number) { this.oeffnen(werkFenster(nr)); } gehege(nr: number) { this.oeffnen(gehegeFenster(nr)); }
+  lager(wo?: Speicher) { this.oeffnen(lagerFenster(wo)); } tafel() { this.oeffnen(tafelFenster()); } schiff() { this.oeffnen(schiffFenster()); } besuch(nr: number) { this.oeffnen(besuchFenster(nr)); } markt() { this.oeffnen(marktFenster()); } werk(nr: number) { this.oeffnen(werkFenster(nr)); } gehege(nr: number) { this.oeffnen(gehegeFenster(nr)); }
   oeffnen(f: Fenster) { if (this.farm.bau.an) this.farm.bau.ende(); this.zu(); this.fenster?.zu?.(); this.fenster = f; this.bild = ''; this.zeichnen(true); $('#schleier').classList.add('da'); this.zeigeHilfe(); }
   schliessen() { this.fenster?.zu?.(); this.fenster = null; $('#schleier').classList.remove('da'); this.zeigeHilfe(); }
   neu() { this.zeichnen(true); }

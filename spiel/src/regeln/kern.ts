@@ -6,9 +6,11 @@ import type { Stand } from './stand';
 import { auftraege, tafelUhr, type AuftragAktion } from './teile/auftraege';
 import { baeume, type BaumAktion } from './teile/baeume';
 import { bauen, type BauAktion } from './teile/bauen';
+import { besucher, besuchUhr, type BesuchAktion } from './teile/besucher';
 import { felder, type FeldAktion } from './teile/felder';
 import { land, type LandAktion } from './teile/land';
 import { lager, type LagerAktion } from './teile/lager';
+import { markt, zeitungUhr, type MarktAktion } from './teile/markt';
 import { schiff, schiffUhr, type SchiffAktion } from './teile/schiff';
 import { tiere, type TierAktion } from './teile/tiere';
 import { werke, type WerkAktion } from './teile/werke';
@@ -17,9 +19,9 @@ export { neuerStand, VERSION } from './anfang';
 export { lesen, zeitHeilen } from './umwandeln';
 export type { Grund } from './kontext';
 
-export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | { art: 'uhr' };
-const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
-const UHREN: Uhr[] = [tafelUhr, schiffUhr];
+export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | BesuchAktion | MarktAktion | { art: 'uhr' };
+const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, ...besucher, ...markt, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
+const UHREN: Uhr[] = [tafelUhr, schiffUhr, besuchUhr, zeitungUhr];
 /** true: von selbst ist etwas fällig, dann soll die Anzeige die Aktion „uhr“ schicken */
 export const uhrFaellig = (s: Stand, jetzt: number) => UHREN.some((u) => u.naechste(s, jetzt) <= jetzt);
 const uhrLauf = (k: Kontext) => { for (const u of UHREN) if (u.naechste(k.s, k.jetzt) <= k.jetzt) u.lauf(k); };

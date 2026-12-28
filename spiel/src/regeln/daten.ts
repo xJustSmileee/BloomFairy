@@ -9,11 +9,12 @@ export * from './daten/material';
 export * from './daten/stufen';
 export * from './daten/objekte';
 export * from './daten/land';
+export * from './daten/handel';
 
 /** Kornspeicher und Lagerhaus wachsen getrennt. stueck = so viel braucht man von jedem der drei Baumaterialien */
 export const LAGER = { start: 50, jeStufe: 25, stueck: (stufe: number) => Math.min(15, stufe) };
 export type Speicher = 'ernte' | 'lager';
-export const TAFEL = { plaetze: (stufe: number) => Math.min(9, 3 + Math.floor(stufe / 3)), neuNachLiefern: 4, neuNachAblehnen: (stufe: number) => Math.min(300, 6 + 6 * stufe), /** so oft liegt ein seltenes Extra bei */ extra: .16 };
+export const TAFEL = { plaetze: (stufe: number) => Math.min(9, 3 + Math.floor(stufe / 2)), neuNachLiefern: 4, neuNachAblehnen: (stufe: number) => Math.min(300, 6 + 6 * stufe), /** so oft liegt ein seltenes Extra bei */ extra: .16 };
 /** Der Schneckenkarren bringt eine Bestellung weg und kommt mit dem Lohn zurück. */
 export const KARREN = { dauer: (stufe: number) => Math.min(120, 6 + 3 * stufe) };
 /** Lieferschiff: bleibt eine Weile am Steg, will Kisten gefüllt haben und kommt später wieder. */

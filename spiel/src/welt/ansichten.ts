@@ -185,6 +185,15 @@ class Gebaeude extends Ansicht {
     if (this.d.typ === 'tafel') this.blase(s.auftraege.some((a) => a.ab <= jetzt && reicht(s, a.posten)) ? 's_muenze' : '', zeit, 120);
   }
 }
+/** Auf dem Marktstand liegt, was man gerade anbietet */
+class Marktstand extends Ansicht {
+  declare private ware: Bild[];
+  protected bauen() { this.haus('marktstand'); this.ware = [-.5, 0, .5].map((x, i) => { const p = this.ort(x, -.34); return this.dazu('s_muenze', this.t + 2 + i * .1, .5, p.x, p.y - 58, false).setVisible(false).setData('name', ''); }); }
+  schritt(zeit: number, _dt: number, jetzt: number, s: Stand) {
+    const l = s.markt.angebote.filter((a) => a.fertig > jetzt); this.blase(s.markt.angebote.length > l.length ? 's_muenze' : '', zeit, 150);
+    this.ware.forEach((im, i) => { const n = l[i] ? 's_' + l[i].ware : ''; im.setVisible(!!n); if (n && im.getData('name') !== n) gib(im, n, .5); });
+  }
+}
 class Baustelle extends Ansicht {
   declare private hammer: number;
   protected bauen() { this.hammer = 0; const b = kantenlaengeVon(this.d.typ); this.haus(G['baustelle_' + b] ? 'baustelle_' + b : 'fels'); }
@@ -203,7 +212,7 @@ export function ansicht(farm: Farm, d: Ding, t: number): Ansicht {
     case 'bienen': return new Bienenstock(farm, d, t);
     case 'hindernis': return new Hindernis(farm, d, t);
     case 'haustier': return new Haustier(farm, d, t);
-    default: return new Gebaeude(farm, d, t);
+    default: return d.typ === 'marktstand' ? new Marktstand(farm, d, t) : new Gebaeude(farm, d, t);
   }
 }
 /** Bilder, die zu diesem Ding gehören. Die Ladeanzeige am Anfang wartet auf sie. */

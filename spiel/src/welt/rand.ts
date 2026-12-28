@@ -5,13 +5,13 @@ import { amSteg } from '../regeln/teile/schiff';
 import { spiel } from '../spiel';
 import { dauer } from '../ui/bausteine';
 import { ui } from '../ui/ui';
-import { Blase, randTiefe } from './figur';
+import { Blase, Figur, randTiefe } from './figur';
 import { gib, trifftBild, type Bild } from './grafik';
 import { bild, FLUSS, STRASSE } from './karte';
 import type { Farm } from './szene';
-const STEG = 31.5, KARREN_Y = 1.4, FERN = 17;
+const STEG = 31.5, KARREN_Y = 1.4, FERN = 17, TOR = [3.6, 5.5, 7.4];
 export class Rand {
-  private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private schiff: Bild; private schiffBlase: Blase; private steg: Bild; private schiffX = 14; private wellen: Bild[] = [];
+  private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private schiff: Bild; private schiffBlase: Blase; private steg: Bild; private schiffX = 14; private wellen: Bild[] = []; private gaeste = new Map<number, { f: Figur; platz: number; geht: boolean }>(); private start = true;
   constructor(private farm: Farm) {
     for (let x = -3; x < 60; x += 6) { const p = bild(x, FLUSS); gib(farm.add.image(p.x, p.y, 'leer'), 'fluss').setDepth(-4.5); }
     for (let y = 1; y < 49; y += 6) { const p = bild(STRASSE, y); gib(farm.add.image(p.x, p.y, 'leer'), 'strasse').setDepth(-5); }
@@ -21,9 +21,22 @@ export class Rand {
     for (let i = 0; i < 7; i++) this.wellen.push(farm.add.image(0, 0, 'funke').setTint(0xe8fbff).setBlendMode('ADD').setDepth(-4).setData('w', i * 1.9));
     if (spiel.stand.schiff && amSteg(spiel.stand, spiel.jetzt())) this.schiffX = STEG;
   }
+  /** Besucher kommen die Straße herunter, warten am Tor und gehen wieder */
+  private besuch(s: Stand, zeit: number, dt: number) {
+    for (const g of s.besuch.gaeste) if (!this.gaeste.has(g.nr)) {
+      const belegt = [...this.gaeste.values()].filter((q) => !q.geht).map((q) => q.platz), platz = TOR.findIndex((_, i) => !belegt.includes(i)); if (platz < 0) continue; const y = TOR[platz];
+      const f = this.start ? new Figur(this.farm, `besucher_${g.wer + 1}`, STRASSE - .95, y, 1.05) : new Figur(this.farm, `besucher_${g.wer + 1}`, STRASSE - .2, FERN + platz, 1.05); if (!this.start) f.geh([STRASSE - .2, y], [STRASSE - .95, y]); this.gaeste.set(g.nr, { f, platz, geht: false });
+    }
+    this.start = false;
+    for (const [nr, q] of this.gaeste) {
+      const g = s.besuch.gaeste.find((x) => x.nr === nr); if (!g && !q.geht) { q.geht = true; q.f.geh([STRASSE + .3, q.f.y + .6], [STRASSE + .3, FERN + 2]); }
+      if (q.f.steht && g) q.f.schau(0, -1); q.f.schritt(zeit, dt, g && q.f.steht ? 's_' + g.ware : ''); if (q.geht && q.f.steht) { q.f.weg(); this.gaeste.delete(nr); }
+    }
+  }
   private fest(n: string, x: number, y: number, mass = 1, spiegel = false) { const p = bild(x, y); return gib(this.farm.add.image(p.x, p.y, 'leer'), n, mass, spiegel).setDepth(randTiefe(p.y - (n === 'steg' ? 30 : 0))); }
   /** true = hier wurde etwas angetippt */
   tippen(x: number, y: number): boolean {
+    for (const [nr, q] of this.gaeste) if (!q.geht && trifftBild(q.f.im, x, y)) { ui.besuch(nr); return true; }
     if (trifftBild(this.karren, x, y)) { this.karrenTipp(); return true; }
     if (trifftBild(this.schiff, x, y) || trifftBild(this.steg, x, y)) { this.schiffTipp(); return true; }
     return false;
@@ -38,6 +51,7 @@ export class Rand {
     if (s.stufe < SCHIFF.ab) ui.melden(`Ab Level ${SCHIFF.ab} legt hier ein Lieferschiff an.`); else if (amSteg(s, j)) ui.schiff(); else ui.melden(s.schiff ? `Das nächste Schiff kommt in ${dauer(s.schiff.ab - j)}.` : 'Gleich legt hier ein Schiff an.');
   }
   schritt(zeit: number, dt: number, jetzt: number, s: Stand) {
+    this.besuch(s, zeit, dt);
     const w = s.wagen; let y = KARREN_Y, hin = false, da = true;
     if (w && w.fertig > jetzt) { const teil = Math.min(9000, (w.fertig - w.ab) * .4), raus = (jetzt - w.ab) / teil, rein = (w.fertig - jetzt) / teil; hin = raus < 1; da = raus < 1 || rein < 1; y = KARREN_Y + Math.min(1, hin ? raus : rein) * (FERN - KARREN_Y); }
     const p = bild(STRASSE, y), faehrt = !!w && w.fertig > jetzt, name = hin ? 'wagen_h' : 'wagen'; if (this.karren.getData('name') !== name) gib(this.karren, name, .92, !hin);
