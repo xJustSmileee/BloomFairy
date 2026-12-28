@@ -88,6 +88,16 @@ const DATEN = {
   schokolade: p('schoko', 'Schokolade', 33, 60, { kakao: 2, zucker: 1, milch: 1 }),
   pralinen: p('schoko', 'Nusspralinen', 34, 100, { schokolade: 1, haselnuss: 3 }),
   trinkschokolade: p('schoko', 'Trinkschokolade', 35, 50, { kakao: 1, ziegenmilch: 1, sirup: 1 }),
+
+  kupferbarren: p('schmelze', 'Kupferbarren', 15, 12, { kupfererz: 3 }),
+  silberbarren: p('schmelze', 'Silberbarren', 16, 25, { silbererz: 3, kohle: 1 }),
+  goldbarren: p('schmelze', 'Goldbarren', 18, 45, { golderz: 3, kohle: 2 }),
+
+  ring: p('goldschmied', 'Kupferringe', 19, 30, { kupferbarren: 2 }, { einzahl: 'Kupferring' }),
+  armreif: p('goldschmied', 'Silberreife', 20, 50, { silberbarren: 2 }, { einzahl: 'Silberreif' }),
+  kette: p('goldschmied', 'Goldketten', 22, 75, { goldbarren: 1, mondstein: 1 }, { einzahl: 'Goldkette' }),
+  spieluhr: p('goldschmied', 'Spieluhren', 25, 110, { silberbarren: 1, kupferbarren: 2, mondstein: 1 }, { einzahl: 'Spieluhr' }),
+  diadem: p('goldschmied', 'Diademe', 27, 150, { goldbarren: 2, silberbarren: 1 }, { einzahl: 'Diadem' }),
 } satisfies Record<string, ProduktInfo>;
 export const PRODUKTE: Record<keyof typeof DATEN, ProduktInfo> = DATEN;
 export const WERKE = {
@@ -95,6 +105,7 @@ export const WERKE = {
   zuckermuehle: { name: 'Zuckerhut-Mühle' }, grill: { name: 'Feuerstein-Grill' }, saftpresse: { name: 'Apfelfass-Presse' }, webstube: { name: 'Spinnrad-Webstube' },
   marmelade: { name: 'Marmeladenglas-Küche' }, naeherei: { name: 'Fingerhut-Näherei' }, kerzen: { name: 'Bienenkorb-Kerzenhaus' }, suppe: { name: 'Suppenkessel-Haus' },
   konditorei: { name: 'Torten-Konditorei' }, teestube: { name: 'Teekannen-Stube' }, eis: { name: 'Eistüten-Haus' }, schoko: { name: 'Pralinen-Haus' },
+  schmelze: { name: 'Schmelzofen' }, goldschmied: { name: 'Diamantkuppel-Goldschmiede' },
 } satisfies Record<string, { name: string }>;
 export type Werk = keyof typeof WERKE;
 /** Rezepte einer Werkstatt in der Reihenfolge der Freischaltung */

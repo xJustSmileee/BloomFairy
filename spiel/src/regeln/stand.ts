@@ -28,6 +28,8 @@ export interface Stand {
   dinge: Ding[]; land: string[]; /** eingelagerte Dinge nach Art */ kiste: Record<string, number>;
   auftraege: Auftrag[]; /** unterwegs oder mit Lohn zurück */ wagen: Fahrt | null; schiff: Schiff | null;
   /** ab = dann kommt der nächste Besucher */ besuch: { ab: number; gaeste: Gast[] }; markt: { plaetze: number; angebote: Angebot[] }; zeitung: { ab: number; bis: number; angebote: Anzeige[] } | null;
+  geschenk: { ab: number; tag: number }; /** feld = letzter Gewinn */ rad: { ab: number; feld: number }; /** ort = hier liegt gerade eine Truhe */ truhe: { ab: number; ort: number | null }; /** so viele Sterne sind schon abgeholt */ erfolge: Record<string, number>;
+  botin: { weg: (Zeit & { ware: Ware; menge: number }) | null; ruhe: Zeit | null };
   /** zählt alles mit: Erfolge, Statistik und Wochenaufgaben lesen hier */
   zaehler: Record<string, number>;
 }
@@ -70,7 +72,7 @@ export function moeglich(s: Stand, w: Ware): boolean {
   for (const [t, i] of Object.entries(TIERE)) if (i.gibt === w) return s.dinge.some((d) => !d.bau && tierArt(d) === t && !!d.tiere?.length);
   for (const [b, i] of Object.entries(BAEUME)) if (i.frucht === w) return s.dinge.some((d) => d.typ === b && d.baum!.rest > 0);
   if (w === 'honig') return s.dinge.some((d) => d.honig !== undefined);
-  const p = PRODUKTE[w as Produkt]?.werk; return !p || s.dinge.some((d) => !d.bau && objekt(d.typ)?.werk === p);
+  const p = PRODUKTE[w as Produkt]?.werk; if ((p === 'schmelze' || p === 'goldschmied') && !gebaut(s, 'mine')) return false; return !p || s.dinge.some((d) => !d.bau && objekt(d.typ)?.werk === p);
 }
 
 // ---------- Platz auf der Farm ----------
@@ -108,6 +110,6 @@ export function neuesDing(nr: number, typ: Typ, x: number, y: number, jetzt = 0)
   if (o?.tier) d.tiere = [];
   if (o?.baum) d.baum = { ab: jetzt, reif: jetzt + BAEUME[o.baum].dauer * 1000, rest: BAEUME[o.baum].male };
   if (o?.gruppe === 'bienen') d.honig = null;
-  if (o?.haustier) d.ruhe = null;
+  if (o?.haustier || typ === 'mine') d.ruhe = null;
   return d;
 }

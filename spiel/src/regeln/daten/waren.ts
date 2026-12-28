@@ -4,7 +4,7 @@ import { PFLANZEN } from './pflanzen';
 import { PRODUKTE } from './werke';
 /** ernte = Kornspeicher, lager = Lagerhaus, kiste = Werkzeugkiste (braucht keinen Platz) */
 export type Ort = 'ernte' | 'lager' | 'kiste';
-export interface WareInfo { name: string; einzahl?: string; ort: Ort; wert: number; ab: number }
+export interface WareInfo { name: string; einzahl?: string; ort: Ort; wert: number; ab: number; /** wird nie bestellt, weil man es nicht sicher bekommt */ selten?: true }
 const ROH = {
   ei: { name: 'Eier', einzahl: 'Ei', ort: 'lager', wert: 11, ab: 1 },
   milch: { name: 'Mondmilch', ort: 'lager', wert: 18, ab: 5 },
@@ -19,6 +19,11 @@ const ROH = {
   blaubeere: { name: 'Blaubeeren', einzahl: 'Blaubeere', ort: 'ernte', wert: 40, ab: 20 },
   zitrone: { name: 'Zitronen', einzahl: 'Zitrone', ort: 'ernte', wert: 48, ab: 23 },
   haselnuss: { name: 'Haselnüsse', einzahl: 'Haselnuss', ort: 'ernte', wert: 50, ab: 29 },
+  kupfererz: { name: 'Kupfererz', ort: 'lager', wert: 16, ab: 14, selten: true },
+  kohle: { name: 'Kohle', ort: 'lager', wert: 10, ab: 15, selten: true },
+  silbererz: { name: 'Silbererz', ort: 'lager', wert: 24, ab: 16, selten: true },
+  golderz: { name: 'Golderz', ort: 'lager', wert: 42, ab: 18, selten: true },
+  mondstein: { name: 'Mondsteine', einzahl: 'Mondstein', ort: 'lager', wert: 80, ab: 19, selten: true },
   kakao: { name: 'Traumkakao', ort: 'ernte', wert: 76, ab: 33 },
 } satisfies Record<string, WareInfo>;
 export type Pflanze = keyof typeof PFLANZEN;

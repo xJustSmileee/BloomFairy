@@ -32,9 +32,9 @@ Nach jedem Paket: Tests, Typprüfung, Build, im Browser in Handygröße ansehen,
 - [x] 9. **Aufträge ausbauen:** mehr Plätze, Lieferwagen mit Hin- und Rückfahrt, Erfahrung als Lohn, seltene Extras. Dazu ein Lieferschiff mit mehreren Kisten und Frist.
 - [x] 10. **Besucher:** Dorfbewohner kommen auf die Farm und möchten etwas kaufen, annehmen oder freundlich ablehnen.
 - [x] 11. **Marktstand:** eigene Waren mit Preis einstellen, Käufer kommen mit der Zeit auch offline. Dazu eine Zeitung mit Angeboten von erfundenen Nachbarn. So bauen, dass später echte Spieler dazukommen können.
-- [ ] 12. **Mine und Schmelze:** Werkzeug, Erze, Barren, Schmuck.
-- [ ] 13. **Belohnungen:** tägliche Geschenke, Glücksrad, Überraschungskisten auf der Farm, Erfolge mit Stufen.
-- [ ] 14. **Helfer:** ein Botenjunge oder eine Botin, die Waren besorgt, gegen Münzen und mit Ruhezeit.
+- [x] 12. **Mine und Schmelze:** Werkzeug, Erze, Barren, Schmuck.
+- [x] 13. **Belohnungen:** tägliche Geschenke, Glücksrad, Überraschungskisten auf der Farm, Erfolge mit Stufen.
+- [x] 14. **Helfer:** ein Botenjunge oder eine Botin, die Waren besorgt, gegen Münzen und mit Ruhezeit.
 - [ ] 15. **Deko und Wege:** Wege, Zäune, Hecken, Blumen, Laternen, Brunnen. Farmname und Farm-Übersicht mit Statistik.
 - [ ] 16. **Leben:** Tag und Nacht, Wetter, Tieranimationen, selbst erzeugte Geräusche und leise Musik (per Programm, keine fremden Dateien), Einstellungen für Ton.
 - [ ] 17. **Einführung und Aufgaben:** sanfter Einstieg für neue Spieler, Hilfeseiten, Wochenaufgaben, Jahreszeiten-Ereignisse ohne Zeitdruck.
@@ -62,3 +62,6 @@ Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spiel
 - 2026-12-28, Paket 9: 3 bis 9 Bestellungen je nach Level, der Schneckenkarren fährt auf einer Straße weg und bringt den Lohn zurück, manchmal mit einem Extra. Ab Level 12 legt ein Lieferschiff am Steg im Fluss an (9 Kisten, 14 Stunden Zeit, Bonus für volle Ladung). Spielstand Version 4.
 - 2026-12-28, Paket 10: Ab Level 3 kommen sechs Dorfbewohner die Straße herunter, höchstens drei gleichzeitig. Sie warten ohne Zeitdruck, man verkauft oder lehnt freundlich ab.
 - 2026-12-28, Paket 11: Marktstand ab Level 7 (4 bis 10 Plätze, Menge und Preis selbst wählen, teuer dauert länger, verkauft auch offline). Zeitung mit Angeboten erfundener Nachbarn, alle 20 Minuten neu. Einkaufen ist immer teurer als jeder Verkaufsweg, das prüft ein Test. Angebote tragen nur eine Kennung für den Nachbarn, so können später echte Spieler dazukommen. Spielstand Version 5.
+- 2026-12-28, Paket 12: Kristallmine ab Level 14 (mit den Händen gratis mit Pause, mit Spitzhacke jederzeit), Schmelzofen ab 15, Goldschmiede ab 19 mit fünf Schmuckstücken. Erze werden nie bestellt, weil ihr Fund Glückssache ist.
+- 2026-12-28, Paket 13: Tagesgeschenk in sieben Schritten (Auslassen schadet nicht), Glücksrad mit acht Feldern, Überraschungstruhen am Rand der Farm, 18 Erfolge mit je drei Sternen. Alles hinter dem neuen Knopf „Geschenke“ unten rechts, mit roter Zahl.
+- 2026-12-28, Paket 14: Baumhaus der Botin ab Level 10. Sie besorgt Waren gegen Münzen und ruht danach 40 Minuten. Sie kostet immer mehr, als man beim Verkaufen bekommt. Spielstand Version 6.

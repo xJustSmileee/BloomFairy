@@ -7,7 +7,7 @@ export type AuftragAktion = { art: 'liefern'; nr: number } | { art: 'ablehnen'; 
 export const lohnFuer = (m: Menge, bonus = 1) => Math.round(eintraege(m).reduce((n, [w, a]) => n + WAREN[w].wert * a, 0) * bonus);
 export const lohnEp = (m: Menge) => Math.max(1, Math.round(eintraege(m).reduce((n, [w, a]) => n + epFuer(w) * a, 0) * .6));
 /** Waren, nach denen gefragt werden darf */
-export const bestellbar = (s: Stand) => (Object.keys(WAREN) as Ware[]).filter((w) => WAREN[w].ort !== 'kiste' && verkaeuflich(w) && moeglich(s, w));
+export const bestellbar = (s: Stand) => (Object.keys(WAREN) as Ware[]).filter((w) => WAREN[w].ort !== 'kiste' && verkaeuflich(w) && !WAREN[w].selten && moeglich(s, w));
 /** größte Menge, die jemand von einer Ware bestellt */
 export function hoechstens(w: Ware, stufe: number): number {
   const i = WAREN[w];

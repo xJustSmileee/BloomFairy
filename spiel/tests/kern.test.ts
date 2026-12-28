@@ -3,6 +3,7 @@ import v1 from './staende/v1.json';
 import v2 from './staende/v2.json';
 import v3 from './staende/v3.json';
 import v4 from './staende/v4.json';
+import v5 from './staende/v5.json';
 import { belohnung, epBis, LAGER, MATERIAL, neuAb, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, WAREN, WERKE, type Ware } from '../src/regeln/daten';
 import { ausbauMaterial, belegt, dingVon, frei, freierPlatz, hat, lesen, neuerStand, platz, reicht, tu, VERSION, wuchs, zeitHeilen, type Aktion, type Stand } from '../src/regeln/kern';
 import { Bot } from './bot';
@@ -157,7 +158,7 @@ describe('Spielstände', () => {
     const spaeter = v1.felder.find((f) => f)!.reif + 60_000; for (const d of alle(s, 'feld')) if (d.beet) expect(grund(s, { art: 'ernten', ding: d.nr }, spaeter)).not.toBe('ungueltig');
   });
   it('Spielstände jeder älteren Version bleiben vollständig und spielbar', () => {
-    for (const [n, alt] of [['v1', v1], ['v2', v2], ['v3', v3], ['v4', v4]] as const) {
+    for (const [n, alt] of [['v1', v1], ['v2', v2], ['v3', v3], ['v4', v4], ['v5', v5]] as const) {
       const jetzt = Math.max(T, ...JSON.stringify(alt).match(/"(?:ab|zuletzt)":\d+/g)!.map((x) => Number(x.split(':')[1]))), s = lesen(JSON.stringify(alt), jetzt)!; expect(s, n).not.toBeNull(); expect(s.version).toBe(VERSION); expect(gesund(s), n).toEqual([]); expect(alle(s, 'kornspeicher').length + (s.kiste.kornspeicher ?? 0)).toBe(1);
       for (const [w, a] of Object.entries(alt.lager)) expect(s.lager[w as Ware], w).toBe(a); for (const o of ['ernte', 'lager'] as const) expect(belegt(s, o)).toBeLessThanOrEqual(platz(s, o));
       expect(new Bot(s, jetzt).spiele(3 * H, 10_000).geliefert, n).toBeGreaterThan(20);

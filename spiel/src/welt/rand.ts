@@ -9,13 +9,14 @@ import { Blase, Figur, randTiefe } from './figur';
 import { gib, trifftBild, type Bild } from './grafik';
 import { bild, FLUSS, STRASSE } from './karte';
 import type { Farm } from './szene';
-const STEG = 31.5, KARREN_Y = 1.4, FERN = 17, TOR = [3.6, 5.5, 7.4];
+const STEG = 31.5, /** hier kann eine Überraschungstruhe liegen */ TRUHEN = [[36.25, 9.2], [36.2, 11.4], [36.2, 1.7], [39.1, 2.4], [39, 10.2], [26.4, -.45], [28.6, -.5], [34.5, -.5]], KARREN_Y = 1.4, FERN = 17, TOR = [3.6, 5.5, 7.4];
 export class Rand {
-  private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private schiff: Bild; private schiffBlase: Blase; private steg: Bild; private schiffX = 14; private wellen: Bild[] = []; private gaeste = new Map<number, { f: Figur; platz: number; geht: boolean }>(); private start = true;
+  private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private schiff: Bild; private schiffBlase: Blase; private steg: Bild; private schiffX = 14; private wellen: Bild[] = []; private gaeste = new Map<number, { f: Figur; platz: number; geht: boolean }>(); private start = true; private truhe: Bild; private truheOrt: number | null = null;
   constructor(private farm: Farm) {
     for (let x = -3; x < 60; x += 6) { const p = bild(x, FLUSS); gib(farm.add.image(p.x, p.y, 'leer'), 'fluss').setDepth(-4.5); }
     for (let y = 1; y < 49; y += 6) { const p = bild(STRASSE, y); gib(farm.add.image(p.x, p.y, 'leer'), 'strasse').setDepth(-5); }
     this.steg = this.fest('steg', STEG, -.95, 1, true); this.fest('laterne', STEG - 1.1, -.5); this.fest('schilf', STEG + 2.6, -1.35); this.fest('schilf', STEG - 3.4, -1.4, 1.15); this.fest('schilf', STEG + 5.7, -4.5, 1.2);
+    this.truhe = gib(farm.add.image(0, 0, 'leer'), 'truhe', .8).setVisible(false);
     this.karrenSchatten = farm.add.image(0, 0, 'schatten').setAlpha(.8).setScale(.95).setDepth(2); this.karren = farm.add.image(0, 0, 'leer'); this.karrenBlase = new Blase(farm);
     this.schiff = gib(farm.add.image(0, 0, 'leer'), 'schiff', 1.25); this.schiffBlase = new Blase(farm);
     for (let i = 0; i < 7; i++) this.wellen.push(farm.add.image(0, 0, 'funke').setTint(0xe8fbff).setBlendMode('ADD').setDepth(-4).setData('w', i * 1.9));
@@ -37,6 +38,7 @@ export class Rand {
   /** true = hier wurde etwas angetippt */
   tippen(x: number, y: number): boolean {
     for (const [nr, q] of this.gaeste) if (!q.geht && trifftBild(q.f.im, x, y)) { ui.besuch(nr); return true; }
+    if (this.truhe.visible && trifftBild(this.truhe, x, y)) { const e = spiel.tu({ art: 'truheOeffnen' }), p = this.truhe; if (e.ok) { this.farm.funken(p.x, p.y - 20, 26); ui.gewinn(e, this.farm.kamera.schirm(p.x, p.y - 30)); ui.melden('Eine Überraschungstruhe! Was für ein Glück.'); } return true; }
     if (trifftBild(this.karren, x, y)) { this.karrenTipp(); return true; }
     if (trifftBild(this.schiff, x, y) || trifftBild(this.steg, x, y)) { this.schiffTipp(); return true; }
     return false;
@@ -52,6 +54,8 @@ export class Rand {
   }
   schritt(zeit: number, dt: number, jetzt: number, s: Stand) {
     this.besuch(s, zeit, dt);
+    if (s.truhe.ort !== this.truheOrt) { this.truheOrt = s.truhe.ort; const o = TRUHEN[s.truhe.ort ?? -1]; this.truhe.setVisible(!!o); if (o) { const p = bild(o[0], o[1]); this.truhe.setPosition(p.x, p.y).setDepth(randTiefe(p.y)); } }
+    if (this.truhe.visible) { const a = Math.max(0, Math.sin(zeit / 160)) * Number(zeit % 4200 < 1000), m = this.truhe.getData('my') as number; this.truhe.setScale(m * (1 - a * .04), m * (1 + a * .09)); if (zeit % 4200 < dt) this.farm.funken(this.truhe.x, this.truhe.y - 24, 4); }
     const w = s.wagen; let y = KARREN_Y, hin = false, da = true;
     if (w && w.fertig > jetzt) { const teil = Math.min(9000, (w.fertig - w.ab) * .4), raus = (jetzt - w.ab) / teil, rein = (w.fertig - jetzt) / teil; hin = raus < 1; da = raus < 1 || rein < 1; y = KARREN_Y + Math.min(1, hin ? raus : rein) * (FERN - KARREN_Y); }
     const p = bild(STRASSE, y), faehrt = !!w && w.fertig > jetzt, name = hin ? 'wagen_h' : 'wagen'; if (this.karren.getData('name') !== name) gib(this.karren, name, .92, !hin);

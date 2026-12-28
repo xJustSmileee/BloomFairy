@@ -62,7 +62,7 @@ class Feld extends Ansicht {
 }
 
 /** wo Rauch oder Staub aufsteigt, in Spielpixeln neben der Mitte */
-const RAUCH: Record<string, [number, number]> = { muehle: [10, -40], baeckerei: [77, -168], futterkueche: [70, -120], molkerei: [0, -190], zuckermuehle: [0, -190], grill: [70, -170], saftpresse: [0, -170], webstube: [0, -165], marmelade: [10, -170], naeherei: [0, -140], kerzen: [0, -200], suppe: [0, -130], konditorei: [0, -180], teestube: [100, -110], eis: [0, -195], schoko: [0, -165] };
+const RAUCH: Record<string, [number, number]> = { muehle: [10, -40], baeckerei: [77, -168], futterkueche: [70, -120], molkerei: [0, -190], zuckermuehle: [0, -190], grill: [70, -170], saftpresse: [0, -170], webstube: [0, -165], marmelade: [10, -170], naeherei: [0, -140], kerzen: [0, -200], suppe: [0, -130], konditorei: [0, -180], teestube: [100, -110], eis: [0, -195], schoko: [0, -165], schmelze: [30, -165], goldschmied: [40, -150] };
 class Werkstatt extends Ansicht {
   declare private ware: Bild[]; declare private rauch: number;
   protected bauen() { this.ware = []; this.rauch = 0; this.haus(this.d.typ); }
@@ -194,6 +194,19 @@ class Marktstand extends Ansicht {
     this.ware.forEach((im, i) => { const n = l[i] ? 's_' + l[i].ware : ''; im.setVisible(!!n); if (n && im.getData('name') !== n) gib(im, n, .5); });
   }
 }
+class Mine extends Ansicht {
+  protected bauen() { this.haus('mine'); }
+  schritt(zeit: number, _dt: number, jetzt: number) { this.blase(!this.d.ruhe || this.d.ruhe.fertig <= jetzt ? 's_spitzhacke' : '', zeit, 135); }
+}
+/** Die Botin steht vor ihrem Baumhaus, wenn sie da ist */
+class Botenbaum extends Ansicht {
+  declare private jule: Bild;
+  protected bauen() { this.koerper = [this.dazu('botenbaum', this.t)]; this.schatten(.9); const p = this.ort(.42, -.42); this.jule = this.dazu('botin', this.t + 2, .82, p.x, p.y); }
+  schritt(zeit: number, _dt: number, jetzt: number, s: Stand) {
+    const w = s.botin.weg, da = !w || w.fertig <= jetzt; if (da !== this.jule.visible) { this.jule.setVisible(da); this.farm.woelkchen(this.jule.x, this.jule.y - 20, this.t + 3); }
+    const m = this.jule.getData('my') as number; this.jule.scaleY = m * (1 + Math.sin(zeit / 500) * .012); this.blase(w && da ? 's_' + w.ware : '', zeit, 135);
+  }
+}
 class Baustelle extends Ansicht {
   declare private hammer: number;
   protected bauen() { this.hammer = 0; const b = kantenlaengeVon(this.d.typ); this.haus(G['baustelle_' + b] ? 'baustelle_' + b : 'fels'); }
@@ -212,7 +225,7 @@ export function ansicht(farm: Farm, d: Ding, t: number): Ansicht {
     case 'bienen': return new Bienenstock(farm, d, t);
     case 'hindernis': return new Hindernis(farm, d, t);
     case 'haustier': return new Haustier(farm, d, t);
-    default: return d.typ === 'marktstand' ? new Marktstand(farm, d, t) : new Gebaeude(farm, d, t);
+    default: return d.typ === 'mine' ? new Mine(farm, d, t) : d.typ === 'botenbaum' ? new Botenbaum(farm, d, t) : d.typ === 'marktstand' ? new Marktstand(farm, d, t) : new Gebaeude(farm, d, t);
   }
 }
 /** Bilder, die zu diesem Ding gehören. Die Ladeanzeige am Anfang wartet auf sie. */

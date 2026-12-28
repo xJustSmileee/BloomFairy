@@ -6,8 +6,10 @@ import type { Stand } from './stand';
 import { auftraege, tafelUhr, type AuftragAktion } from './teile/auftraege';
 import { baeume, type BaumAktion } from './teile/baeume';
 import { bauen, type BauAktion } from './teile/bauen';
+import { belohnungen, truheUhr, type FreudeAktion } from './teile/belohnungen';
 import { besucher, besuchUhr, type BesuchAktion } from './teile/besucher';
 import { felder, type FeldAktion } from './teile/felder';
+import { helfer, type HelferAktion } from './teile/helfer';
 import { land, type LandAktion } from './teile/land';
 import { lager, type LagerAktion } from './teile/lager';
 import { markt, zeitungUhr, type MarktAktion } from './teile/markt';
@@ -19,9 +21,9 @@ export { neuerStand, VERSION } from './anfang';
 export { lesen, zeitHeilen } from './umwandeln';
 export type { Grund } from './kontext';
 
-export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | BesuchAktion | MarktAktion | { art: 'uhr' };
-const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, ...besucher, ...markt, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
-const UHREN: Uhr[] = [tafelUhr, schiffUhr, besuchUhr, zeitungUhr];
+export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | BesuchAktion | MarktAktion | FreudeAktion | HelferAktion | { art: 'uhr' };
+const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, ...besucher, ...markt, ...belohnungen, ...helfer, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
+const UHREN: Uhr[] = [tafelUhr, schiffUhr, besuchUhr, zeitungUhr, truheUhr];
 /** true: von selbst ist etwas fällig, dann soll die Anzeige die Aktion „uhr“ schicken */
 export const uhrFaellig = (s: Stand, jetzt: number) => UHREN.some((u) => u.naechste(s, jetzt) <= jetzt);
 const uhrLauf = (k: Kontext) => { for (const u of UHREN) if (u.naechste(k.s, k.jetzt) <= k.jetzt) u.lauf(k); };

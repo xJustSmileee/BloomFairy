@@ -75,7 +75,7 @@ describe('Werkstatt ausbauen', () => {
   });
   it('jedes Rezept lässt sich in seiner Werkstatt herstellen', () => {
     const s = reich(60); s.land = Array.from({ length: 36 }, (_, i) => `${i % 6},${Math.floor(i / 6)}`); let q = s; const wo = new Map<string, number>(); for (const w of Object.keys(WERKE) as Werk[]) { const da = q.dinge.find((d) => objektVon(d)?.werk === w); if (da) wo.set(w, da.nr); else { const a = dazu(q, w as Typ); q = a.s; wo.set(w, a.nr); } }
-    q.lagerStufe = 50; for (const [k, r] of Object.entries(PRODUKTE)) { const z = structuredClone(q); z.lager = { ...r.braucht } as never; const n = ja(z, { art: 'herstellen', ding: wo.get(r.werk)!, ware: k as Produkt }).stand; expect(ja(n, { art: 'abholen', ding: wo.get(r.werk)! }, T + r.dauer * S).stand.lager[k as Produkt], k).toBe(r.anzahl); expect(moeglich(q, k as Ware)).toBe(true); }
+    q.lagerStufe = 50; q.dinge.push({ nr: 9999, typ: 'mine', x: 0, y: 0, ruhe: null }); for (const [k, r] of Object.entries(PRODUKTE)) { const z = structuredClone(q); z.lager = { ...r.braucht } as never; const n = ja(z, { art: 'herstellen', ding: wo.get(r.werk)!, ware: k as Produkt }).stand; expect(ja(n, { art: 'abholen', ding: wo.get(r.werk)! }, T + r.dauer * S).stand.lager[k as Produkt], k).toBe(r.anzahl); expect(moeglich(q, k as Ware)).toBe(true); }
   });
   it('alle Pflanzen wachsen und geben ihre Ernte', () => { for (const p of Object.keys(PFLANZEN) as Pflanze[]) { let s = reich(40); s.lager = {}; const f = alle(s, 'feld')[0]; f.beet = null; s = ja(s, { art: 'saeen', ding: f.nr, pflanze: p }).stand; const e = tu(s, { art: 'ernten', ding: f.nr }, T + PFLANZEN[p].dauer * S); expect(e.ok && e.stand.lager[p], p).toBe(PFLANZEN[p].ernte); } });
 });

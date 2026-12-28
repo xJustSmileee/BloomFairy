@@ -171,7 +171,14 @@ export class Farm extends Phaser.Scene {
     if (d.honig !== undefined) { this.honig(d); return; }
     if (objekt(d.typ)?.haustier) { this.haustier(d); return; }
     if (tierArt(d)) this.gehege(d); else if (d.arbeit) this.werk(d);
-    else if (d.typ === 'haus') ui.lager('lager'); else if (d.typ === 'kornspeicher') ui.lager('ernte'); else if (d.typ === 'tafel') ui.tafel(); else if (d.typ === 'marktstand') ui.markt();
+    else if (d.typ === 'haus') ui.lager('lager'); else if (d.typ === 'kornspeicher') ui.lager('ernte'); else if (d.typ === 'tafel') ui.tafel(); else if (d.typ === 'marktstand') ui.markt(); else if (d.typ === 'mine') ui.mine(d.nr); else if (d.typ === 'botenbaum') this.botin(d);
+  }
+  private botin(d: Ding) {
+    const p = mitte(d), b = spiel.stand.botin, j = spiel.jetzt();
+    if (b.weg && b.weg.fertig > j) { ui.wartezeit(d.nr, 'Botin Jule ist unterwegs', () => spiel.stand.botin.weg, p.x, p.y - 130); return; }
+    if (b.weg) { const e = spiel.tu({ art: 'botinHolen' }); if (e.ok) { this.funken(p.x, p.y - 30, 12); ui.fliegen(e.plus, p.x, p.y - 30); } return; }
+    if (b.ruhe && b.ruhe.fertig > j) { ui.wartezeit(d.nr, 'Botin Jule ruht sich aus', () => spiel.stand.botin.ruhe, p.x, p.y - 130); return; }
+    ui.botin();
   }
   private honig(d: Ding) {
     const p = mitte(d); if (d.honig && d.honig.fertig > spiel.jetzt()) { ui.wartezeit(d.nr, 'Honig', (q) => q.honig, p.x, p.y - 90); return; }

@@ -10,6 +10,8 @@ export * from './daten/stufen';
 export * from './daten/objekte';
 export * from './daten/land';
 export * from './daten/handel';
+export * from './daten/belohnungen';
+export * from './daten/helfer';
 
 /** Kornspeicher und Lagerhaus wachsen getrennt. stueck = so viel braucht man von jedem der drei Baumaterialien */
 export const LAGER = { start: 50, jeStufe: 25, stueck: (stufe: number) => Math.min(15, stufe) };

@@ -3,6 +3,7 @@ import { eintraege, HINDERNISSE, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, WAREN, type
 import { ausbauMaterial, belegt, fehlend, fertige, freierPlatz, gebaut, gehegePlatz, hat, objektVon, plaetze, platz, reicht, tu, type Aktion, type Stand } from '../src/regeln/kern';
 import { anzahl, preis } from '../src/regeln/teile/bauen';
 import { landFrei } from '../src/regeln/teile/land';
+import { erfolgeOffen } from '../src/regeln/teile/belohnungen';
 import { preisSpanne } from '../src/regeln/teile/markt';
 import { materialPreis } from '../src/regeln/teile/lager';
 import { bestellbar } from '../src/regeln/teile/auftraege';
@@ -32,7 +33,7 @@ export class Bot {
       if (d.arbeit && fertige(d.arbeit, t).length) this.v({ art: 'abholen', ding: d.nr });
       d.tiere?.forEach((z, i) => { if (z && z.fertig <= t) this.v({ art: 'einsammeln', ding: d.nr, tier: i }); });
     }
-    this.v({ art: 'uhr' }); this.liefern(); this.schiff(); this.handel();
+    this.v({ art: 'uhr' }); this.liefern(); this.schiff(); this.handel(); this.freude();
     let w = this.bedarf();
     const futterFuer = new Set(Object.values(TIERE).map((x) => x.futter));
     for (const d of this.s.dinge) { const o = objektVon(d); if (o?.tier && !d.bau) d.tiere!.forEach((z, i) => { if (!z && hat(this.s, TIERE[o.tier as Tier].gibt as Ware) < 25 && hat(this.s, TIERE[o.tier as Tier].futter as Ware)) this.v({ art: 'fuettern', ding: d.nr, tier: i }); }); }
@@ -49,6 +50,11 @@ export class Bot {
     this.kaufen();
     // volles Lager oder lange nichts Passendes: andere Bestellung holen, wie es ein Mensch tun würde
     if (t - this.letzte > 120_000 * this.faul || ((['ernte', 'lager'] as const).some((o) => belegt(this.s, o) > platz(this.s, o) - 4) && t - this.letzte > 30_000 * this.faul)) { const a = this.s.auftraege.filter((x) => x.ab <= t); if (a.length) this.v({ art: 'ablehnen', nr: a[Math.floor(t / 1000) % a.length].nr }); }
+  }
+  freude() {
+    const s = this.s, j = this.t; if (s.geschenk.ab <= j) this.v({ art: 'geschenkHolen' }); if (s.rad.ab <= j) this.v({ art: 'radDrehen' }); if (s.truhe.ort !== null) this.v({ art: 'truheOeffnen' }); for (const id of erfolgeOffen(s)) this.v({ art: 'erfolgHolen', id });
+    const m = s.dinge.find((d) => d.typ === 'mine' && !d.bau); if (m) { if (hat(this.s, 'spitzhacke')) this.v({ art: 'graben', ding: m.nr, hacke: true }); if (!m.ruhe || m.ruhe.fertig <= j) this.v({ art: 'graben', ding: m.nr }); }
+    if (this.s.botin.weg && this.s.botin.weg.fertig <= j) this.v({ art: 'botinHolen' });
   }
   handel() {
     const s = this.s; for (const g of s.besuch.gaeste) this.v({ art: hat(this.s, g.ware) >= g.menge ? 'besuchAnnehmen' : 'besuchAblehnen', nr: g.nr });
