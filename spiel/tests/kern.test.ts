@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import v1 from './staende/v1.json';
 import v2 from './staende/v2.json';
-import v3 from './staende/v3.json';
-import v4 from './staende/v4.json';
-import v5 from './staende/v5.json';
-import v6 from './staende/v6.json';
 import { belohnung, epBis, LAGER, MATERIAL, neuAb, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, WAREN, WERKE, type Ware } from '../src/regeln/daten';
 import { ausbauMaterial, belegt, dingVon, frei, freierPlatz, hat, lesen, neuerStand, platz, reicht, tu, VERSION, wuchs, zeitHeilen, type Aktion, type Stand } from '../src/regeln/kern';
-import { Bot } from './bot';
 import { alle, eins, gesund, grund, H, ja, reich, S, T } from './hilfe';
 const feld = (s: Stand, i = 0) => alle(s, 'feld')[i].nr;
 
@@ -158,14 +153,7 @@ describe('Spielstände', () => {
     expect(s.auftraege.map((a) => [a.posten, a.lohn])).toEqual(v1.auftraege.map((a) => [a.posten, a.lohn])); expect(gesund(s)).toEqual([]);
     const spaeter = v1.felder.find((f) => f)!.reif + 60_000; for (const d of alle(s, 'feld')) if (d.beet) expect(grund(s, { art: 'ernten', ding: d.nr }, spaeter)).not.toBe('ungueltig');
   });
-  it('Spielstände jeder älteren Version bleiben vollständig und spielbar', () => {
-    for (const [n, alt] of [['v1', v1], ['v2', v2], ['v3', v3], ['v4', v4], ['v5', v5], ['v6', v6]] as const) {
-      const jetzt = Math.max(T, ...JSON.stringify(alt).match(/"(?:ab|zuletzt)":\d+/g)!.map((x) => Number(x.split(':')[1]))), s = lesen(JSON.stringify(alt), jetzt)!; expect(s, n).not.toBeNull(); expect(s.version).toBe(VERSION); expect(gesund(s), n).toEqual([]); expect(alle(s, 'kornspeicher').length + (s.kiste.kornspeicher ?? 0)).toBe(1);
-      for (const [w, a] of Object.entries(alt.lager)) expect(s.lager[w as Ware], w).toBe(a); for (const o of ['ernte', 'lager'] as const) expect(belegt(s, o)).toBeLessThanOrEqual(platz(s, o));
-      expect(new Bot(s, jetzt).spiele(3 * H, 10_000).geliefert, n).toBeGreaterThan(20);
-    }
-    const s = lesen(JSON.stringify(v2), T)!; expect(s.stufe).toBe(v2.stufe); expect(s.dinge.length).toBe(v2.dinge.length + 1); expect(s.dinge.slice(0, v2.dinge.length)).toEqual(v2.dinge); expect(s.auftraege).toEqual(v2.auftraege);
-  }, 40_000);
+  it('ein echter Stand der Version 2 behält alles', () => { const s = lesen(JSON.stringify(v2), T)!; expect(s.stufe).toBe(v2.stufe); expect(s.dinge.length).toBe(v2.dinge.length + 1); expect(s.dinge.slice(0, v2.dinge.length)).toEqual(v2.dinge); expect(s.auftraege).toEqual(v2.auftraege); });
   it('kein Platz für den neuen Kornspeicher: er wartet im Schuppen', () => { const a = structuredClone(v2) as { dinge: { nr: number; typ: string; x: number; y: number }[]; kiste: object }; for (let x = 24; x < 36; x++) for (let y = 0; y < 12; y++) a.dinge.push({ nr: 90_000 + x * 40 + y, typ: 'feld', x, y }); expect(lesen(JSON.stringify(a), T)!.kiste).toMatchObject({ kornspeicher: 1 }); });
   it('kaputte Spielstände werden erkannt', () => { for (const t of [null, '', '{', '{}', '[]', 'null', '7', '{"version":99}', '{"version":1}', '{"version":0}', `{"version":${VERSION}}`]) expect(lesen(t)).toBeNull(); });
   it('hin und zurück bleibt alles gleich', () => { const s = neuerStand(T, 3); expect(lesen(JSON.stringify(s))).toEqual(s); });

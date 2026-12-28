@@ -1,5 +1,5 @@
 // Aufbau des Spielstands und kleine Helfer zum Nachschlagen. Hier wird nichts verändert.
-import { BAEUME, BIENEN, LAGER, LAND, MATERIAL, MEISTER, PFLANZEN, PRODUKTE, SCHLANGE, SCHOEN, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type Menge, type Pflanze, type Produkt, type Speicher, type Tier, type Typ, type Ware, type Werk } from './daten';
+import { BAEUME, BIENEN, FISCHE, LAGER, LAND, MATERIAL, MEISTER, PFLANZEN, PRODUKTE, SCHLANGE, SCHOEN, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type AufgabenArt, type Fisch, type Menge, type Pflanze, type Produkt, type Saison, type Speicher, type Tier, type Typ, type Ware, type Werk } from './daten';
 
 export interface Zeit { ab: number; fertig: number }
 export interface Beet { pflanze: Pflanze; ab: number; reif: number }
@@ -14,6 +14,7 @@ export interface Gast { nr: number; wer: number; ware: Ware; menge: number; prei
 /** fertig = dann hat es jemand gekauft */
 export interface Angebot extends Zeit { nr: number; ware: Ware; menge: number; preis: number; kaeufer: number }
 export interface Anzeige { von: number; ware: Ware; menge: number; preis: number; weg?: true }
+export interface Wochenziel { id: AufgabenArt; ziel: number; /** Zählerstand am Anfang */ start: number; geholt?: true }
 export interface Schiff { ab: number; bis: number; kisten: Kiste[] }
 /** Ein Ding auf der Farm. x, y = Ecke mit den kleinsten Werten, d = gespiegelt. Je nach Art sind nur einige Angaben gesetzt. */
 export interface Ding {
@@ -31,6 +32,8 @@ export interface Stand {
   geschenk: { ab: number; tag: number }; /** feld = letzter Gewinn */ rad: { ab: number; feld: number }; /** ort = hier liegt gerade eine Truhe */ truhe: { ab: number; ort: number | null }; /** so viele Sterne sind schon abgeholt */ erfolge: Record<string, number>;
   botin: { weg: (Zeit & { ware: Ware; menge: number }) | null; ruhe: Zeit | null };
   /** Name der Farm */ name: string;
+  woche: { bis: number; aufgaben: Wochenziel[]; alle?: true } | null; saison: { punkte: Partial<Record<Saison, number>>; geholt: Partial<Record<Saison, number>> };
+  /** ab = dann gibt es den nächsten Köder */ see: { koeder: number; ab: number; haken: { fisch: Fisch; cm: number } | null; buch: Partial<Record<Fisch, { n: number; cm: number }>> };
   /** zählt alles mit: Erfolge, Statistik und Wochenaufgaben lesen hier */
   zaehler: Record<string, number>;
 }
@@ -75,6 +78,7 @@ export function moeglich(s: Stand, w: Ware): boolean {
   if (WAREN[w].ab > s.stufe) return false;
   for (const [t, i] of Object.entries(TIERE)) if (i.gibt === w) return s.dinge.some((d) => !d.bau && tierArt(d) === t && !!d.tiere?.length);
   for (const [b, i] of Object.entries(BAEUME)) if (i.frucht === w) return s.dinge.some((d) => d.typ === b && d.baum!.rest > 0);
+  if (w in FISCHE) return !!s.see.buch[w as Fisch]; if ((w === 'grillfisch' && !s.see.buch.silberling) || (w === 'fischsuppe' && !s.see.buch.moorbarsch)) return false;
   if (w === 'honig') return s.dinge.some((d) => d.honig !== undefined);
   const p = PRODUKTE[w as Produkt]?.werk; if ((p === 'schmelze' || p === 'goldschmied') && !gebaut(s, 'mine')) return false; return !p || s.dinge.some((d) => !d.bau && objekt(d.typ)?.werk === p);
 }

@@ -33,6 +33,8 @@ const SCHRITTE: Record<number, (s: Roh, jetzt: number) => Roh> = {
   5: (s: Roh) => ({ ...s, version: 6, geschenk: { ab: 0, tag: 0 }, rad: { ab: 0, feld: 0 }, truhe: { ab: 0, ort: null }, erfolge: {}, botin: { weg: null, ruhe: null } }),
   // 6 -> 7: Name der Farm
   6: (s: Roh) => ({ ...s, version: 7, name: '' }),
+  // 7 -> 8: Wochenaufgaben, Jahreszeiten, Angelsee
+  7: (s: Roh) => ({ ...s, version: 8, woche: null, saison: { punkte: {}, geholt: {} }, see: { koeder: 5, ab: 0, haken: null, buch: {} } }),
 };
 const zahl = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
 function gutV1(s: Roh) {
@@ -40,7 +42,7 @@ function gutV1(s: Roh) {
 }
 function gut(s: Roh): s is Stand {
   return s.version === VERSION && typeof s.name === 'string' && ['saat', 'naechsteNr', 'muenzen', 'splitter', 'ep', 'stufe', 'lagerStufe', 'speicherStufe'].every((k) => zahl(s[k])) && !!s.lager && typeof s.lager === 'object'
-    && Array.isArray(s.dinge) && s.dinge.every((d: Roh) => zahl(d?.nr) && zahl(d.x) && zahl(d.y) && typeof d.typ === 'string') && Array.isArray(s.land) && Array.isArray(s.auftraege) && Array.isArray(s.besuch?.gaeste) && Array.isArray(s.markt?.angebote) && [s.geschenk, s.rad, s.truhe, s.erfolge, s.botin].every((x) => !!x && typeof x === 'object');
+    && Array.isArray(s.dinge) && s.dinge.every((d: Roh) => zahl(d?.nr) && zahl(d.x) && zahl(d.y) && typeof d.typ === 'string') && Array.isArray(s.land) && Array.isArray(s.auftraege) && Array.isArray(s.besuch?.gaeste) && Array.isArray(s.markt?.angebote) && [s.geschenk, s.rad, s.truhe, s.erfolge, s.botin, s.saison?.punkte, s.saison?.geholt, s.see?.buch].every((x) => !!x && typeof x === 'object');
 }
 /** null = nicht lesbar. Dann legt spiel.ts den Text beiseite, statt ihn zu überschreiben. */
 export function lesen(text: string | null, jetzt = 0): Stand | null {

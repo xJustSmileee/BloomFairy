@@ -178,9 +178,9 @@ export class Farm extends Phaser.Scene {
   }
   private botin(d: Ding) {
     const p = mitte(d), b = spiel.stand.botin, j = spiel.jetzt();
-    if (b.weg && b.weg.fertig > j) { ui.wartezeit(d.nr, 'Botin Jule ist unterwegs', () => spiel.stand.botin.weg, p.x, p.y - 130); return; }
+    if (b.weg && b.weg.fertig > j) { ui.wartezeit(d.nr, 'Botin Fenja ist unterwegs', () => spiel.stand.botin.weg, p.x, p.y - 130); return; }
     if (b.weg) { const e = spiel.tu({ art: 'botinHolen' }); if (e.ok) { this.funken(p.x, p.y - 30, 12); ui.fliegen(e.plus, p.x, p.y - 30); } return; }
-    if (b.ruhe && b.ruhe.fertig > j) { ui.wartezeit(d.nr, 'Botin Jule ruht sich aus', () => spiel.stand.botin.ruhe, p.x, p.y - 130); return; }
+    if (b.ruhe && b.ruhe.fertig > j) { ui.wartezeit(d.nr, 'Botin Fenja ruht sich aus', () => spiel.stand.botin.ruhe, p.x, p.y - 130); return; }
     ui.botin();
   }
   private honig(d: Ding) {

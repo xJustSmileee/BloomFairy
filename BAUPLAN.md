@@ -37,8 +37,8 @@ Nach jedem Paket: Tests, Typprüfung, Build, im Browser in Handygröße ansehen,
 - [x] 14. **Helfer:** ein Botenjunge oder eine Botin, die Waren besorgt, gegen Münzen und mit Ruhezeit.
 - [x] 15. **Deko und Wege:** Wege, Zäune, Hecken, Blumen, Laternen, Brunnen. Farmname und Farm-Übersicht mit Statistik.
 - [x] 16. **Leben:** Tag und Nacht, Wetter, Tieranimationen, selbst erzeugte Geräusche und leise Musik (per Programm, keine fremden Dateien), Einstellungen für Ton.
-- [ ] 17. **Einführung und Aufgaben:** sanfter Einstieg für neue Spieler, Hilfeseiten, Wochenaufgaben, Jahreszeiten-Ereignisse ohne Zeitdruck.
-- [ ] 18. **Angelsee** als eigener kleiner Bereich am Rand der Farm.
+- [x] 17. **Einführung und Aufgaben:** sanfter Einstieg für neue Spieler, Hilfeseiten, Wochenaufgaben, Jahreszeiten-Ereignisse ohne Zeitdruck.
+- [x] 18. **Angelsee** als eigener kleiner Bereich am Rand der Farm.
 
 Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spielern. Dafür braucht es einen Server und die Freigabe des Nutzers.
 
@@ -67,3 +67,5 @@ Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spiel
 - 2026-12-28, Paket 14: Baumhaus der Botin ab Level 10. Sie besorgt Waren gegen Münzen und ruht danach 40 Minuten. Sie kostet immer mehr, als man beim Verkaufen bekommt. Spielstand Version 6.
 - 2026-12-28, Paket 15: 18 Dekosachen (Wege, Zaun, Hecke, Beete, Laterne, Brunnen, Pavillon und mehr), einlagerbar, Wege laufen beim Setzen in einer Linie weiter. Schönheitspunkte bringen bei Besuchern bis zu 10 Prozent mehr. Neuer Knopf „Farm“ mit Farmname und Statistik. Spielstand Version 7.
 - 2026-12-28, Paket 16: Ein Farmtag dauert 24 Minuten mit Abendrot, Nacht, leuchtenden Laternen und Glühwürmchen. Sonne, Wolken, Regen oder Schnee, Blätter je nach Jahreszeit, Schmetterlinge, schlafende Tiere. Alle Geräusche und die leise Musik entstehen im Programm. Einstellungen für Ton, Musik, Tag und Nacht, Wetter. Offen: Klang nur technisch geprüft (kein Übersteuern), nicht mit Ohren und nicht auf dem iPhone.
+- 2026-12-28, Paket 17: Marlene begleitet neue Spieler mit kurzen Sätzen und einem Pfeil durch Säen, Ernten, Mahlen, Liefern, Füttern und Einkaufen (überspringt Bekanntes, abschaltbar), dazu Hinweise beim Aufstieg und 15 Hilfekarten unter „Farm“. Fünf Wochenaufgaben ab Level 4, Fertiges wird immer gutgeschrieben. Vier Jahreszeitenfeste mit je acht Preisen und eigener Deko, Gesammeltes verfällt nie.
+- 2026-12-28, Paket 18: Angelsee mit Fischer Ole hinter der Straße, ab Level 13. Köder wachsen nach, beim Biss zieht man im grünen Bereich. Acht Fische, Fischbuch mit Rekorden, zwei Fischgerichte, zwei neue Erfolge. Spielstand Version 8. Offen: ob das Tempo beim Ziehen mit dem Finger angenehm ist, muss auf dem iPhone probiert werden.

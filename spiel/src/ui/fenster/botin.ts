@@ -8,7 +8,7 @@ import { ui } from '../ui';
 export function botinFenster(): Fenster {
   let ware: Ware | null = null;
   return {
-    id: 'botin', titel: 'Botin Jule',
+    id: 'botin', titel: 'Botin Fenja',
     html() {
       const s = spiel.stand;
       if (!ware) return `<p class="satz mittig oben">„Was soll ich dir besorgen? Ich kenne jeden Hof im Tal!“</p>${seiten('botin', besorgbar(s).map((w) => `<button class="fach" data-tu="ware" data-w="${w}">${icon(w)}<b>${hat(s, w)}</b><small>${WAREN[w].name}</small></button>`), 14, 'regal')}`;
@@ -16,7 +16,7 @@ export function botinFenster(): Fenster {
     },
     klick(tu, b) {
       if (tu === 'ware') ware = b.dataset.w as Ware; if (tu === 'zurueck') ware = null;
-      if (tu === 'los' && ware && spiel.tu({ art: 'botinSchicken', ware, groesse: Number(b.dataset.i) }).ok) { ui.schliessen(); ui.melden('Botin Jule ist unterwegs. Bis gleich!'); return; }
+      if (tu === 'los' && ware && spiel.tu({ art: 'botinSchicken', ware, groesse: Number(b.dataset.i) }).ok) { ui.schliessen(); ui.melden('Botin Fenja ist unterwegs. Bis gleich!'); return; }
       ui.neu();
     },
   };

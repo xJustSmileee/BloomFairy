@@ -6964,5 +6964,185 @@
    801
   ],
   "platzhalter": true
+ },
+ "maibaum": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   175,
+   170,
+   337,
+   574
+  ],
+  "platzhalter": true
+ },
+ "s_blatt": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   37,
+   38,
+   219,
+   217
+  ],
+  "platzhalter": true
+ },
+ "s_bluete": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   47,
+   53,
+   209,
+   203
+  ],
+  "platzhalter": true
+ },
+ "s_grillfisch": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   26,
+   74,
+   229,
+   182
+  ],
+  "platzhalter": true
+ },
+ "s_schneestern": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   41,
+   41,
+   214,
+   214
+  ],
+  "platzhalter": true
+ },
+ "s_sonne": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   32,
+   47,
+   224,
+   208
+  ],
+  "platzhalter": true
+ },
+ "schneemann": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   187,
+   287,
+   325,
+   556
+  ],
+  "platzhalter": true
+ },
+ "sonnenschirm": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   141,
+   266,
+   378,
+   606
+  ],
+  "platzhalter": true
+ },
+ "vogelscheuche": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   199,
+   283,
+   366,
+   557
+  ],
+  "platzhalter": true
+ },
+ "s_fischsuppe": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   40,
+   28,
+   216,
+   227
+  ],
+  "platzhalter": true
  }
 }

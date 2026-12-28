@@ -35,6 +35,7 @@ const DATEN = {
   ruehrei: p('grill', 'Kräuterrührei', 10, 12, { ei: 3, erbse: 2 }),
   ofenkartoffel: p('grill', 'Ofenkartoffeln', 12, 22, { kartoffel: 3, sahne: 1 }, { einzahl: 'Ofenkartoffel' }),
   trueffelpfanne: p('grill', 'Trüffelpfanne', 15, 35, { trueffel: 1, ei: 2, kartoffel: 2 }),
+  grillfisch: p('grill', 'Grillfische', 14, 20, { silberling: 2, karotte: 1 }, { einzahl: 'Grillfisch' }),
   spiess: p('grill', 'Gartenspieße', 21, 45, { tomate: 2, zwiebel: 1, kaese: 1 }, { einzahl: 'Gartenspieß' }),
   feuertopf: p('grill', 'Feuertopf', 24, 70, { feuerschote: 2, tomate: 2, kartoffel: 2 }),
 
@@ -67,6 +68,7 @@ const DATEN = {
 
   kuerbissuppe: p('suppe', 'Kürbissuppe', 22, 35, { kuerbis: 2, sahne: 1 }),
   krautsuppe: p('suppe', 'Krautsuppe', 22, 45, { kohl: 2, kartoffel: 2 }),
+  fischsuppe: p('suppe', 'Fischsuppe', 22, 40, { moorbarsch: 1, silberling: 1, kartoffel: 1 }),
   tomatensuppe: p('suppe', 'Tomatensuppe', 23, 50, { tomate: 3, zwiebel: 1 }),
   reistopf: p('suppe', 'Silberreistopf', 28, 90, { silberreis: 3, trueffel: 1 }),
 

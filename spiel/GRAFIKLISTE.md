@@ -902,33 +902,33 @@ No text, no letters, no people, no ground, no grass around it, no shadow on the 
 ```
 
 ## 78. Waren 6
-Kennung: `s_mondkerze, s_kuerbissuppe, s_krautsuppe, s_tomatensuppe, s_reistopf, s_milchreis, s_erdbeertorte, s_honigkuchen, s_zitronentarte`, Vorlage: `grafik/platzhalter/s_mondkerze.png`
+Kennung: `s_mondkerze, s_kuerbissuppe, s_krautsuppe, s_grillfisch, s_fischsuppe, s_tomatensuppe, s_reistopf, s_milchreis, s_erdbeertorte`, Vorlage: `grafik/platzhalter/s_mondkerze.png`
 
 ```
 I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
-Paint 9 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a light blue candle, a bowl of pumpkin soup, a wooden bowl of cabbage soup, a bowl of tomato soup, a turquoise pot of rice with truffles, a bowl of rice pudding with berries, a white cake with strawberries, a golden honey cake, a yellow lemon tart.
+Paint 9 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a light blue candle, a bowl of pumpkin soup, a wooden bowl of cabbage soup, a grilled fish on a white plate with a slice of lemon, a light blue bowl of fish soup, a bowl of tomato soup, a turquoise pot of rice with truffles, a bowl of rice pudding with berries, a white cake with strawberries.
 STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
 Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
 ## 79. Waren 7
-Kennung: `s_kirschtorte, s_sonnentee, s_lavendeltee, s_mondtee, s_drachentrank, s_trinkschokolade, s_erdbeereis, s_nusseis, s_meloneneis`, Vorlage: `grafik/platzhalter/s_kirschtorte.png`
+Kennung: `s_honigkuchen, s_zitronentarte, s_kirschtorte, s_sonnentee, s_lavendeltee, s_mondtee, s_drachentrank, s_trinkschokolade, s_erdbeereis`, Vorlage: `grafik/platzhalter/s_honigkuchen.png`
 
 ```
 I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
-Paint 9 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a chocolate cherry cake, a yellow cup of steaming tea, a violet cup of tea, a blue cup of tea, a dark red cup of dragon brew, a pink cup of hot chocolate, a cone of strawberry ice cream, a cone of nut ice cream, a cone of turquoise ice cream.
+Paint 9 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a golden honey cake, a yellow lemon tart, a chocolate cherry cake, a yellow cup of steaming tea, a violet cup of tea, a blue cup of tea, a dark red cup of dragon brew, a pink cup of hot chocolate, a cone of strawberry ice cream.
 STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
 Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
 ## 80. Waren 8
-Kennung: `s_schokolade, s_pralinen`, Vorlage: `grafik/platzhalter/s_schokolade.png`
+Kennung: `s_nusseis, s_meloneneis, s_schokolade, s_pralinen`, Vorlage: `grafik/platzhalter/s_nusseis.png`
 
 ```
 I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
-Paint 2 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a chocolate bar in violet wrapping, a pink box of pralines.
+Paint 4 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a cone of nut ice cream, a cone of turquoise ice cream, a chocolate bar in violet wrapping, a pink box of pralines.
 STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
 Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
@@ -1011,7 +1011,18 @@ Each icon must be readable at 40 pixels: big simple shape, few details, strong c
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 88. Bauer Hanno
+## 88. Jahreszeiten
+Kennung: `s_bluete, s_sonne, s_blatt, s_schneestern`, Vorlage: `grafik/platzhalter/s_bluete.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint 4 small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a pink five-petal blossom with a golden centre, a round golden sun with short rays, an orange maple leaf, a light blue six-armed snowflake.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 89. Bauer Hanno
 Kennung: `besucher_1, besucher_1_h`, Vorlage: `grafik/platzhalter/besucher_1.png`
 
 ```
@@ -1022,7 +1033,7 @@ A friendly farmer in blue with a big straw hat. Big head, small body, warm smile
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 89. Lisbet
+## 90. Lisbet
 Kennung: `besucher_2, besucher_2_h`, Vorlage: `grafik/platzhalter/besucher_2.png`
 
 ```
@@ -1033,7 +1044,7 @@ A cheerful young woman in a pink dress with black braids and yellow ribbons. Big
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 90. Oma Wilma
+## 91. Oma Wilma
 Kennung: `besucher_3, besucher_3_h`, Vorlage: `grafik/platzhalter/besucher_3.png`
 
 ```
@@ -1044,7 +1055,7 @@ A kind grandmother in violet with a silver bun and small flowers. Big head, smal
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 91. Tarek
+## 92. Tarek
 Kennung: `besucher_4, besucher_4_h`, Vorlage: `grafik/platzhalter/besucher_4.png`
 
 ```
@@ -1055,7 +1066,7 @@ A boy in green with an orange cap. Big head, small body, warm smile. Seen slight
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 92. Wichtel Pip
+## 93. Wichtel Pip
 Kennung: `besucher_5, besucher_5_h`, Vorlage: `grafik/platzhalter/besucher_5.png`
 
 ```
@@ -1066,7 +1077,7 @@ A tiny gnome in turquoise with a tall red pointed hat. Big head, small body, war
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 93. Müller Bertram
+## 94. Müller Bertram
 Kennung: `besucher_6, besucher_6_h`, Vorlage: `grafik/platzhalter/besucher_6.png`
 
 ```
@@ -1077,7 +1088,7 @@ An old miller in brown with a white beard and a blue hat. Big head, small body, 
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 94. Botin Fenja
+## 95. Botin Fenja
 Kennung: `botin, botin_h`, Vorlage: `grafik/platzhalter/botin.png`
 
 ```
@@ -1088,7 +1099,7 @@ A quick messenger girl in orange with a violet cap and a shoulder bag. Big head,
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 95. Fischer Ole
+## 96. Fischer Ole
 Kennung: `fischer, fischer_h`, Vorlage: `grafik/platzhalter/fischer.png`
 
 ```
@@ -1099,7 +1110,7 @@ A calm fisherman in light blue with a silver beard and a yellow rain hat. Big he
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 96. Marlene, führt durch das Spiel
+## 97. Marlene, führt durch das Spiel
 Kennung: `marlene, marlene_h`, Vorlage: `grafik/platzhalter/marlene.png`
 
 ```
@@ -1110,7 +1121,7 @@ A young fairy gardener in green with brown hair and a small golden crown. Big he
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 97. Steinweg
+## 98. Steinweg
 Kennung: `weg_stein`, Vorlage: `grafik/platzhalter/weg_stein.png`
 
 ```
@@ -1123,7 +1134,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 98. Holzweg
+## 99. Holzweg
 Kennung: `weg_holz`, Vorlage: `grafik/platzhalter/weg_holz.png`
 
 ```
@@ -1136,7 +1147,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 99. Blumenweg
+## 100. Blumenweg
 Kennung: `weg_blumen`, Vorlage: `grafik/platzhalter/weg_blumen.png`
 
 ```
@@ -1149,7 +1160,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 100. Holzzaun
+## 101. Holzzaun
 Kennung: `zaun`, Vorlage: `grafik/platzhalter/zaun.png`
 
 ```
@@ -1162,7 +1173,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 101. Hecke
+## 102. Hecke
 Kennung: `hecke`, Vorlage: `grafik/platzhalter/hecke.png`
 
 ```
@@ -1175,7 +1186,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 102. Rosenbeet
+## 103. Rosenbeet
 Kennung: `beet_rosen`, Vorlage: `grafik/platzhalter/beet_rosen.png`
 
 ```
@@ -1188,7 +1199,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 103. Tulpenbeet
+## 104. Tulpenbeet
 Kennung: `beet_tulpen`, Vorlage: `grafik/platzhalter/beet_tulpen.png`
 
 ```
@@ -1201,7 +1212,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 104. Veilchenbeet
+## 105. Veilchenbeet
 Kennung: `beet_veilchen`, Vorlage: `grafik/platzhalter/beet_veilchen.png`
 
 ```
@@ -1214,7 +1225,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 105. Laterne
+## 106. Laterne
 Kennung: `laterne`, Vorlage: `grafik/platzhalter/laterne.png`
 
 ```
@@ -1227,7 +1238,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 106. Gartenbank
+## 107. Gartenbank
 Kennung: `bank`, Vorlage: `grafik/platzhalter/bank.png`
 
 ```
@@ -1240,7 +1251,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 107. Vogelhaus
+## 108. Vogelhaus
 Kennung: `vogelhaus`, Vorlage: `grafik/platzhalter/vogelhaus.png`
 
 ```
@@ -1253,7 +1264,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 108. Gartenzwerg
+## 109. Gartenzwerg
 Kennung: `zwerg`, Vorlage: `grafik/platzhalter/zwerg.png`
 
 ```
@@ -1266,7 +1277,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 109. Pilzgruppe
+## 110. Pilzgruppe
 Kennung: `pilze`, Vorlage: `grafik/platzhalter/pilze.png`
 
 ```
@@ -1279,7 +1290,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 110. Rosenbogen
+## 111. Rosenbogen
 Kennung: `torbogen`, Vorlage: `grafik/platzhalter/torbogen.png`
 
 ```
@@ -1292,7 +1303,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 111. Windrad
+## 112. Windrad
 Kennung: `windrad`, Vorlage: `grafik/platzhalter/windrad.png`
 
 ```
@@ -1305,7 +1316,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 112. Ballonkorb
+## 113. Ballonkorb
 Kennung: `ballon`, Vorlage: `grafik/platzhalter/ballon.png`
 
 ```
@@ -1318,7 +1329,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 113. Springbrunnen
+## 114. Springbrunnen
 Kennung: `brunnen`, Vorlage: `grafik/platzhalter/brunnen.png`
 
 ```
@@ -1331,7 +1342,7 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 114. Pavillon
+## 115. Pavillon
 Kennung: `pavillon`, Vorlage: `grafik/platzhalter/pavillon.png`
 
 ```
@@ -1344,7 +1355,59 @@ DETAILS TO ADD: moss, tiny flowers, soft wear and tear
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 115. Marktstand
+## 116. Blütenkranzbaum (Frühlingspreis)
+Kennung: `maibaum`, Vorlage: `grafik/platzhalter/maibaum.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a white pole with a flower wreath and colourful ribbons, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 117. Sonnenplatz (Sommerpreis)
+Kennung: `sonnenschirm`, Vorlage: `grafik/platzhalter/sonnenschirm.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: an orange and white parasol with a light blue sun lounger and a red ball, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 118. Vogelscheuche (Herbstpreis)
+Kennung: `vogelscheuche`, Vorlage: `grafik/platzhalter/vogelscheuche.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a friendly scarecrow with a brown hat and a pumpkin, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 119. Schneemann (Winterpreis)
+Kennung: `schneemann`, Vorlage: `grafik/platzhalter/schneemann.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a cheerful snowman with a violet hat and a red scarf, covering 1 x 1 tile
+DETAILS TO ADD: moss, tiny flowers, soft wear and tear
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 120. Marktstand
 Kennung: `marktstand`, Vorlage: `grafik/platzhalter/marktstand.png`
 
 ```
@@ -1357,7 +1420,7 @@ DETAILS TO ADD: crates with fruit and vegetables, a barrel, a sack, a golden coi
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 116. Kristallmine
+## 121. Kristallmine
 Kennung: `mine`, Vorlage: `grafik/platzhalter/mine.png`
 
 ```
@@ -1370,7 +1433,7 @@ DETAILS TO ADD: timber frame, short rails, a cart full of ore, glowing violet an
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 117. Schmelzofen
+## 122. Schmelzofen
 Kennung: `schmelze`, Vorlage: `grafik/platzhalter/schmelze.png`
 
 ```
@@ -1383,7 +1446,7 @@ DETAILS TO ADD: glowing fire in the opening, red bellows, stacked ingots, a barr
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 118. Diamantkuppel-Goldschmiede
+## 123. Diamantkuppel-Goldschmiede
 Kennung: `goldschmied`, Vorlage: `grafik/platzhalter/goldschmied.png`
 
 ```
@@ -1396,7 +1459,7 @@ DETAILS TO ADD: golden bands, coloured gems set in the wall, violet door with go
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 119. Baumhaus der Botin
+## 124. Baumhaus der Botin
 Kennung: `botenbaum`, Vorlage: `grafik/platzhalter/botenbaum.png`
 
 ```
@@ -1409,7 +1472,7 @@ DETAILS TO ADD: rope ladder, small round window, a mailbag hanging from the edge
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 120. Schneckenkarren
+## 125. Schneckenkarren
 Kennung: `wagen, wagen_h`, Vorlage: `grafik/platzhalter/wagen.png`
 
 ```
@@ -1420,7 +1483,7 @@ Violet shell with a pink spiral, cart with golden wheels full of fruit. Seen sli
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 121. Lieferschiff
+## 126. Lieferschiff
 Kennung: `schiff`, Vorlage: `grafik/platzhalter/schiff.png`
 
 ```
@@ -1433,7 +1496,7 @@ DETAILS TO ADD: golden railing, crates and barrels on deck, two lanterns, a pink
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 122. Bootssteg
+## 127. Bootssteg
 Kennung: `steg`, Vorlage: `grafik/platzhalter/steg.png`
 
 ```
@@ -1446,7 +1509,7 @@ DETAILS TO ADD: posts with golden caps, rope railing, small barnacles. No water 
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 123. Ruderboot und Angelhütte
+## 128. Ruderboot und Angelhütte
 Kennung: `ruderboot, angelhuette`, Vorlage: `grafik/platzhalter/angelhuette.png`
 
 ```
@@ -1459,7 +1522,7 @@ DETAILS TO ADD: orange fish sign, fishing rods at the wall, a bucket, a net
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 124. Rand der Farm
+## 129. Rand der Farm
 Kennung: `fluss, strasse, see`, Vorlage: `grafik/../spiel/public/grafik/fluss.webp`
 
 ```
@@ -1470,7 +1533,7 @@ Seen slightly from above. River and road repeat seamlessly along their length, s
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 125. Wildes Land
+## 130. Wildes Land
 Kennung: `verkauf, tuempel, schilf`, Vorlage: `grafik/platzhalter/tuempel.png`
 
 ```
@@ -1481,7 +1544,7 @@ Seen slightly from above, no plinth.
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
 
-## 126. Überraschungstruhe
+## 131. Überraschungstruhe
 Kennung: `truhe`, Vorlage: `grafik/platzhalter/truhe.png`
 
 ```

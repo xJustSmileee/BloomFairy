@@ -1,5 +1,5 @@
 // Werkzeug für alle Aktionen: darf den (schon kopierten) Stand ändern und merkt sich, was dazugekommen ist.
-import { epFuer, FUND, MATERIAL, WAREN, eintraege, type Menge, type Ware } from './daten';
+import { epFuer, FUND, MATERIAL, SAISON_PUNKTE, WAREN, eintraege, saisonVon, type Menge, type Ware } from './daten';
 import { belegt, fehlend, hat, platz, type Stand } from './stand';
 export type Grund = 'ungueltig' | 'nichtFertig' | 'belegt' | 'lagerVoll' | 'fehlt' | 'zuWenigMuenzen' | 'zuWenigSplitter' | 'schlangeVoll' | 'stufeZuNiedrig' | 'keinPlatz' | 'genug' | 'imBau' | 'nochTiere' | 'leer' | 'keineBlumen' | 'karrenWeg';
 export type Antwort = Grund | { grund: Grund; fehlt?: Menge } | void;
@@ -38,7 +38,7 @@ export class Kontext {
   verdiene(n: number) { this.s.muenzen += n; this.zaehle('muenzen', n); }
   lerne(ep: number) { this.ep += ep; this.s.ep += ep; }
   lerneWare(w: Ware, n = 1) { this.lerne(epFuer(w) * n); }
-  zaehle(name: string, n = 1) { this.s.zaehler[name] = (this.s.zaehler[name] ?? 0) + n; }
+  zaehle(name: string, n = 1) { this.s.zaehler[name] = (this.s.zaehler[name] ?? 0) + n; const p = SAISON_PUNKTE[name], z = saisonVon(this.jetzt); if (p) this.s.saison.punkte[z] = (this.s.saison.punkte[z] ?? 0) + p * n; }
 }
 /** Was von selbst passiert, sobald die Zeit da ist. naechste = wann das nächste Mal, Infinity = nie. */
 export interface Uhr { naechste(s: Stand, jetzt: number): number; lauf(k: Kontext): void }

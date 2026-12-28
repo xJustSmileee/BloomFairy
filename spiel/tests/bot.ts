@@ -1,8 +1,9 @@
 // Ein fleißiger Spieler, der auf jedem Level zurechtkommt: er schaut, was fehlt, baut es an, stellt es her und kauft Neues.
-import { eintraege, HINDERNISSE, OBJEKTE, PFLANZEN, PRODUKTE, TIERE, WAREN, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware } from '../src/regeln/daten';
+import { eintraege, HINDERNISSE, OBJEKTE, PFLANZEN, PRODUKTE, SAISONS, SEE_REGELN, TIERE, WAREN, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware } from '../src/regeln/daten';
 import { ausbauMaterial, belegt, fehlend, fertige, freierPlatz, gebaut, gehegePlatz, hat, objektVon, plaetze, platz, reicht, tu, type Aktion, type Stand } from '../src/regeln/kern';
 import { anzahl, preis } from '../src/regeln/teile/bauen';
 import { landFrei } from '../src/regeln/teile/land';
+import { geschafft, saisonOffen, wocheFertig } from '../src/regeln/teile/aufgaben';
 import { erfolgeOffen } from '../src/regeln/teile/belohnungen';
 import { preisSpanne } from '../src/regeln/teile/markt';
 import { materialPreis } from '../src/regeln/teile/lager';
@@ -33,7 +34,7 @@ export class Bot {
       if (d.arbeit && fertige(d.arbeit, t).length) this.v({ art: 'abholen', ding: d.nr });
       d.tiere?.forEach((z, i) => { if (z && z.fertig <= t) this.v({ art: 'einsammeln', ding: d.nr, tier: i }); });
     }
-    this.v({ art: 'uhr' }); this.liefern(); this.schiff(); this.handel(); this.freude();
+    this.v({ art: 'uhr' }); this.liefern(); this.schiff(); this.handel(); this.freude(); this.aufgaben();
     let w = this.bedarf();
     const futterFuer = new Set(Object.values(TIERE).map((x) => x.futter));
     for (const d of this.s.dinge) { const o = objektVon(d); if (o?.tier && !d.bau) d.tiere!.forEach((z, i) => { if (!z && hat(this.s, TIERE[o.tier as Tier].gibt as Ware) < 25 && hat(this.s, TIERE[o.tier as Tier].futter as Ware)) this.v({ art: 'fuettern', ding: d.nr, tier: i }); }); }
@@ -55,6 +56,10 @@ export class Bot {
     const s = this.s, j = this.t; if (s.geschenk.ab <= j) this.v({ art: 'geschenkHolen' }); if (s.rad.ab <= j) this.v({ art: 'radDrehen' }); if (s.truhe.ort !== null) this.v({ art: 'truheOeffnen' }); for (const id of erfolgeOffen(s)) this.v({ art: 'erfolgHolen', id });
     const m = s.dinge.find((d) => d.typ === 'mine' && !d.bau); if (m) { if (hat(this.s, 'spitzhacke')) this.v({ art: 'graben', ding: m.nr, hacke: true }); if (!m.ruhe || m.ruhe.fertig <= j) this.v({ art: 'graben', ding: m.nr }); }
     if (this.s.botin.weg && this.s.botin.weg.fertig <= j) this.v({ art: 'botinHolen' });
+  }
+  aufgaben() {
+    const s = this.s; s.woche?.aufgaben.forEach((a, i) => { if (!a.geholt && geschafft(s, a) >= a.ziel) this.v({ art: 'aufgabeHolen', i }); }); if (wocheFertig(this.s)) this.v({ art: 'wocheHolen' }); for (const z of SAISONS) if (saisonOffen(this.s, z)) this.v({ art: 'saisonHolen', saison: z });
+    if (s.stufe >= SEE_REGELN.ab && s.see.koeder && this.v({ art: 'auswerfen' })) this.v({ art: 'einholen', guete: (Math.floor(this.t / 1000) % 3) as 0 | 1 | 2 });
   }
   handel() {
     const s = this.s; for (const g of s.besuch.gaeste) this.v({ art: hat(this.s, g.ware) >= g.menge ? 'besuchAnnehmen' : 'besuchAblehnen', nr: g.nr });

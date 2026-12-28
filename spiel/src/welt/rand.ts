@@ -1,5 +1,5 @@
 // Was am Rand der Farm lebt: Straße mit Schneckenkarren, Fluss mit Steg und Lieferschiff.
-import { SCHIFF } from '../regeln/daten';
+import { SCHIFF, SEE_REGELN } from '../regeln/daten';
 import { hat, type Stand } from '../regeln/kern';
 import { amSteg } from '../regeln/teile/schiff';
 import { spiel } from '../spiel';
@@ -7,15 +7,16 @@ import { dauer } from '../ui/bausteine';
 import { ui } from '../ui/ui';
 import { Blase, Figur, randTiefe } from './figur';
 import { gib, trifftBild, type Bild } from './grafik';
-import { bild, FLUSS, STRASSE } from './karte';
+import { bild, FLUSS, SEE, STRASSE } from './karte';
 import type { Farm } from './szene';
 const STEG = 31.5, /** hier kann eine Überraschungstruhe liegen */ TRUHEN = [[36.25, 9.2], [36.2, 11.4], [36.2, 1.7], [39.1, 2.4], [39, 10.2], [26.4, -.45], [28.6, -.5], [34.5, -.5]], KARREN_Y = 1.4, FERN = 17, TOR = [3.6, 5.5, 7.4];
 export class Rand {
-  private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private schiff: Bild; private schiffBlase: Blase; private steg: Bild; private schiffX = 14; private wellen: Bild[] = []; private gaeste = new Map<number, { f: Figur; platz: number; geht: boolean }>(); private start = true; private truhe: Bild; private truheOrt: number | null = null;
+  private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private schiff: Bild; private schiffBlase: Blase; private steg: Bild; private schiffX = 14; private wellen: Bild[] = []; private gaeste = new Map<number, { f: Figur; platz: number; geht: boolean }>(); private start = true; private truhe: Bild; private see: Bild; private huette: Bild; private boot: Bild; private ole: Bild; private oleBlase: Blase; private truheOrt: number | null = null;
   constructor(private farm: Farm) {
     for (let x = -3; x < 60; x += 6) { const p = bild(x, FLUSS); gib(farm.add.image(p.x, p.y, 'leer'), 'fluss').setDepth(-4.5); }
     for (let y = 1; y < 49; y += 6) { const p = bild(STRASSE, y); gib(farm.add.image(p.x, p.y, 'leer'), 'strasse').setDepth(-5); }
     this.steg = this.fest('steg', STEG, -.95, 1, true); this.fest('laterne', STEG - 1.1, -.5); this.fest('schilf', STEG + 2.6, -1.35); this.fest('schilf', STEG - 3.4, -1.4, 1.15); this.fest('schilf', STEG + 5.7, -4.5, 1.2);
+    const m = bild(SEE.x, SEE.y); this.see = gib(farm.add.image(m.x, m.y, 'leer'), 'see').setDepth(-4.2); this.huette = this.fest('angelhuette', SEE.x - 2.6, SEE.y + 4.5); this.boot = this.fest('ruderboot', SEE.x + .9, SEE.y + .7); this.ole = this.fest('fischer', SEE.x - 3.75, SEE.y + 1.7, 1.05); this.oleBlase = new Blase(farm); this.fest('schilf', SEE.x + 2.2, SEE.y - 3.1, 1.1); this.fest('schilf', SEE.x - 2.2, SEE.y - 3.3);
     this.truhe = gib(farm.add.image(0, 0, 'leer'), 'truhe', .8).setVisible(false);
     this.karrenSchatten = farm.add.image(0, 0, 'schatten').setAlpha(.8).setScale(.95).setDepth(2); this.karren = farm.add.image(0, 0, 'leer'); this.karrenBlase = new Blase(farm);
     this.schiff = gib(farm.add.image(0, 0, 'leer'), 'schiff', 1.25); this.schiffBlase = new Blase(farm);
@@ -35,10 +36,12 @@ export class Rand {
     }
   }
   private fest(n: string, x: number, y: number, mass = 1, spiegel = false) { const p = bild(x, y); return gib(this.farm.add.image(p.x, p.y, 'leer'), n, mass, spiegel).setDepth(randTiefe(p.y - (n === 'steg' ? 30 : 0))); }
+  get karrenPunkt() { const p = bild(STRASSE, KARREN_Y); return { x: p.x, y: p.y - 130 }; }
   /** true = hier wurde etwas angetippt */
   tippen(x: number, y: number): boolean {
     for (const [nr, q] of this.gaeste) if (!q.geht && trifftBild(q.f.im, x, y)) { ui.besuch(nr); return true; }
     if (this.truhe.visible && trifftBild(this.truhe, x, y)) { const e = spiel.tu({ art: 'truheOeffnen' }), p = this.truhe; if (e.ok) { this.farm.funken(p.x, p.y - 20, 26); ui.gewinn(e, this.farm.kamera.schirm(p.x, p.y - 30)); ui.melden('Eine Überraschungstruhe! Was für ein Glück.'); } return true; }
+    if ([this.ole, this.huette, this.boot, this.see].some((b) => trifftBild(b, x, y))) { if (spiel.stand.stufe < SEE_REGELN.ab) ui.melden(`Ab Level ${SEE_REGELN.ab} kannst du hier mit Fischer Ole angeln.`); else ui.see(); return true; }
     if (trifftBild(this.karren, x, y)) { this.karrenTipp(); return true; }
     if (trifftBild(this.schiff, x, y) || trifftBild(this.steg, x, y)) { this.schiffTipp(); return true; }
     return false;
@@ -56,6 +59,7 @@ export class Rand {
     this.besuch(s, zeit, dt);
     if (s.truhe.ort !== this.truheOrt) { this.truheOrt = s.truhe.ort; const o = TRUHEN[s.truhe.ort ?? -1]; this.truhe.setVisible(!!o); if (o) { const p = bild(o[0], o[1]); this.truhe.setPosition(p.x, p.y).setDepth(randTiefe(p.y)); } }
     if (this.truhe.visible) { const a = Math.max(0, Math.sin(zeit / 160)) * Number(zeit % 4200 < 1000), m = this.truhe.getData('my') as number; this.truhe.setScale(m * (1 - a * .04), m * (1 + a * .09)); if (zeit % 4200 < dt) this.farm.funken(this.truhe.x, this.truhe.y - 24, 4); }
+    const b = bild(SEE.x + .9, SEE.y + .7); this.boot.setPosition(b.x + Math.sin(zeit / 2100) * 7, b.y + Math.sin(zeit / 1300) * 2).setRotation(Math.sin(zeit / 1500) * .025); this.oleBlase.zeige(s.stufe >= SEE_REGELN.ab && s.see.koeder >= 5 ? 's_angel' : '', this.ole.x, this.ole.y - 100, zeit);
     const w = s.wagen; let y = KARREN_Y, hin = false, da = true;
     if (w && w.fertig > jetzt) { const teil = Math.min(9000, (w.fertig - w.ab) * .4), raus = (jetzt - w.ab) / teil, rein = (w.fertig - jetzt) / teil; hin = raus < 1; da = raus < 1 || rein < 1; y = KARREN_Y + Math.min(1, hin ? raus : rein) * (FERN - KARREN_Y); }
     const p = bild(STRASSE, y), faehrt = !!w && w.fertig > jetzt, name = hin ? 'wagen_h' : 'wagen'; if (this.karren.getData('name') !== name) gib(this.karren, name, .92, !hin);

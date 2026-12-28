@@ -7,7 +7,7 @@ export type Neues = { art: 'ware'; ware: Ware; text: string } | { art: 'objekt';
 export function neuAb(stufe: number): Neues[] {
   const l: Neues[] = [];
   for (const [t, o] of Object.entries(OBJEKTE) as [Typ, (typeof OBJEKTE)[Typ]][]) {
-    if (o.hindernis) continue;
+    if (o.hindernis || (o.gruppe === 'deko' && !o.preis(0))) continue;
     if (o.ab === stufe) { if (o.preis(0) || o.gruppe !== 'haus') l.push({ art: 'objekt', typ: t, text: o.name }); }
     else if (o.ab < stufe && o.gruppe !== 'deko') { const n = o.max(stufe) - o.max(stufe - 1); if (n > 0) l.push({ art: 'objekt', typ: t, text: t === 'feld' ? `${n} weitere Felder` : `Noch ein ${o.name}` }); }
   }

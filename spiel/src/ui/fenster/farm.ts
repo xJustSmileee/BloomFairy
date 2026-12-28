@@ -5,6 +5,7 @@ import { objekt } from '../../regeln/daten';
 import { stelle, wahl, type Wahl } from '../../einstellungen';
 import { spiel } from '../../spiel';
 import { icon, knopf, reiter, seiten, zahl } from '../bausteine';
+import { HILFE } from '../einfuehrung';
 import type { Fenster } from '../fenster';
 import { ui } from '../ui';
 export const farmName = () => spiel.stand.name || 'Meine Farm';
@@ -15,8 +16,9 @@ export function farmFenster(): Fenster {
   return {
     id: 'farm', titel: 'Meine Farm',
     html() {
-      const s = spiel.stand, z = (k: string) => s.zaehler[k] ?? 0, kopf = reiter([['farm', 'Übersicht'], ['wahl', 'Einstellungen']], aktiv);
+      const s = spiel.stand, z = (k: string) => s.zaehler[k] ?? 0, kopf = reiter([['farm', 'Übersicht'], ['wahl', 'Einstellungen'], ['hilfe', 'Hilfe']], aktiv);
       if (aktiv === 'wahl') return kopf + `<div class="schalter">${SCHALTER.map(([k, t, l]) => `<div><span>${t}</span><div class="stufen">${l.map((x, i) => `<button data-tu="stelle" data-k="${k}" data-i="${i}" class="${wahl[k] === i ? 'an' : ''}">${x}</button>`).join('')}</div></div>`).join('')}</div>`;
+      if (aktiv === 'hilfe') return kopf + seiten('hilfe', HILFE.map(([b, t, x]) => `<div class="hilfekarte">${icon(b)}<b>${t}</b><p>${x}</p></div>`), 3, 'drei');
       const sterne = Object.values(s.erfolge).reduce((a, b) => a + b, 0), l: [string, string, string][] = [
         ['stern', zahl(s.stufe), 'Level'], ['herz', zahl(schoenheit(s)), 'Schönheit'], ['pokal', `${sterne}/${Object.keys(ERFOLGE).length * 3}`, 'Erfolgssterne'], ['landkarte', `${s.land.length}/${(LAND.groesse / LAND.parzelle) ** 2}`, 'Stücke Land'], ['hammer', zahl(s.dinge.filter((d) => ['werk', 'haus', 'gehege'].includes(objekt(d.typ)?.gruppe ?? '')).length), 'Gebäude'],
         ['weizen', zahl(z('ernte')), 'Ernten'], ['apfel', zahl(z('fruechte')), 'Mal gepflückt'], ['ei', zahl(z('tiere')), 'Tiergaben'], ['brot', zahl(z('waren')), 'Waren gemacht'], ['schnecke', zahl(z('auftraege')), 'Bestellungen'],

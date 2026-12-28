@@ -1,23 +1,27 @@
 // Tagesgeschenk, Glücksrad und Erfolge in einem Fenster.
-import { ERFOLG_LOHN, ERFOLGE, RAD, geschenke, type ErfolgArt, type Preis } from '../../regeln/daten';
+import { AUFGABEN, ERFOLG_LOHN, ERFOLGE, OBJEKTE, RAD, SAISON, SAISON_ZIELE, SAISONS, WOCHE, geschenke, saisonVon, type ErfolgArt, type Preis, type Saison } from '../../regeln/daten';
 import { erfolgStufe, erfolgeOffen } from '../../regeln/teile/belohnungen';
 import type { Stand } from '../../regeln/kern';
 import { spiel } from '../../spiel';
-import { icon, knopf, reiter, seiten, zahl } from '../bausteine';
+import { geschafft, saisonOffen, wocheFertig } from '../../regeln/teile/aufgaben';
+import { haus, icon, knopf, reiter, seiten, zahl } from '../bausteine';
 import type { Fenster } from '../fenster';
 import { ui } from '../ui';
 let aktiv = 'geschenk', winkel = 0;
 /** Bild und Zahl für jeden Teil eines Preises */
 export const preisTeile = (p: Preis): [string, number][] => ([['muenze', p.muenzen], ['splitter', p.splitter], ['eichenbrett', p.material], ['stern', p.ep]] as [string, number | undefined][]).filter((x): x is [string, number] => !!x[1]);
 /** so viel wartet gerade auf den Spieler */
-export const freudeZahl = (s: Stand, jetzt: number) => Number(s.geschenk.ab <= jetzt) + Number(s.rad.ab <= jetzt) + erfolgeOffen(s).length;
+export const freudeZahl = (s: Stand, jetzt: number) => Number(s.geschenk.ab <= jetzt) + Number(s.rad.ab <= jetzt) + erfolgeOffen(s).length + wocheZahl(s) + SAISONS.filter((q) => saisonOffen(s, q)).length;
+const wocheZahl = (s: Stand) => (s.woche?.aufgaben ?? []).filter((a) => !a.geholt && geschafft(s, a) >= a.ziel).length + Number(wocheFertig(s));
+const BILD: Record<string, string> = { ernte: 'weizen', tiere: 'ei', waren: 'brot', auftraege: 'schnecke', besucher: 'herz', muenzen: 'muenze', truhen: 'truhe', fruechte: 'apfel', verkauft: 'laden', kisten: 'schiff', fische: 'angel', graben: 'spitzhacke' };
+const kurz = (p: Preis) => preisTeile(p).map(([n, k]) => `${zahl(k)}${icon(n)}`).join(' ');
 const punkt = (an: boolean) => (an ? ' <i class="neu-punkt"></i>' : '');
 export function freudeFenster(): Fenster {
-  const s0 = spiel.stand, j0 = spiel.jetzt(); aktiv = s0.geschenk.ab <= j0 ? 'geschenk' : s0.rad.ab <= j0 ? 'rad' : erfolgeOffen(s0).length ? 'erfolge' : aktiv;
+  const s0 = spiel.stand, j0 = spiel.jetzt(); aktiv = s0.geschenk.ab <= j0 ? 'geschenk' : s0.rad.ab <= j0 ? 'rad' : wocheZahl(s0) ? 'woche' : SAISONS.some((q) => saisonOffen(s0, q)) ? 'saison' : erfolgeOffen(s0).length ? 'erfolge' : aktiv;
   return {
-    id: 'freude', titel: 'Geschenke', marke: () => [spiel.stand.geschenk.ab <= spiel.jetzt(), spiel.stand.rad.ab <= spiel.jetzt(), erfolgeOffen(spiel.stand).length],
+    id: 'freude', titel: 'Geschenke', marke: () => [spiel.stand.geschenk.ab <= spiel.jetzt(), spiel.stand.rad.ab <= spiel.jetzt(), erfolgeOffen(spiel.stand).length, wocheZahl(spiel.stand)],
     html() {
-      const s = spiel.stand, j = spiel.jetzt(), g = s.geschenk.ab <= j, r = s.rad.ab <= j, kopf = reiter([['geschenk', 'Tagesgeschenk' + punkt(g)], ['rad', 'Glücksrad' + punkt(r)], ['erfolge', 'Erfolge' + punkt(erfolgeOffen(s).length > 0)]], aktiv);
+      const s = spiel.stand, j = spiel.jetzt(), g = s.geschenk.ab <= j, r = s.rad.ab <= j, kopf = reiter([['geschenk', 'Tagesgeschenk' + punkt(g)], ['rad', 'Glücksrad' + punkt(r)], ['woche', 'Woche' + punkt(wocheZahl(s) > 0)], ['saison', SAISON[saisonVon(j)].name + punkt(SAISONS.some((q) => saisonOffen(s, q)))], ['erfolge', 'Erfolge' + punkt(erfolgeOffen(s).length > 0)]], aktiv);
       if (aktiv === 'geschenk') {
         const l = geschenke(s.stufe), heute = s.geschenk.tag % l.length;
         return kopf + `<div class="tage">${l.map((p, i) => `<div class="tag ${i < heute ? 'weg' : i === heute ? (g ? 'heute' : 'naechster') : ''}"><small>${i < heute ? 'geöffnet' : i === heute ? (g ? 'Heute' : 'Als Nächstes') : `Geschenk ${i + 1}`}</small>${i < heute ? icon('haken', 'gross') : preisTeile(p).map(([n, k]) => `<div>${icon(n)}<b>${zahl(k)}</b></div>`).join('')}</div>`).join('')}</div>
@@ -25,6 +29,20 @@ export function freudeFenster(): Fenster {
       }
       if (aktiv === 'rad') return kopf + `<div class="radraum"><div class="radrahmen"><div class="rad" style="transform:rotate(${winkel}deg)">${RAD.map((f, i) => { const [n, k] = preisTeile(f.preis(s.stufe))[0]; return `<div style="transform:rotate(${i * 45}deg)">${icon(n)}<b>${zahl(k)}</b></div>`; }).join('')}</div><i class="zeiger"></i><i class="nabe"></i></div>
         <div class="radtext"><h3>Dreh das Glücksrad!</h3><p>Einmal am Tag, immer gratis. Du gewinnst jedes Mal etwas.</p>${r ? knopf('drehen', 'Drehen') : `<p>Wieder bereit in<br><b data-rest="${s.rad.ab}"></b></p>`}</div></div>`;
+      if (aktiv === 'woche') {
+        const w = s.woche; if (!w) return kopf + `<p class="leer">Ab Level ${WOCHE.ab} gibt es jede Woche fünf neue Aufgaben.</p>`;
+        const n = w.aufgaben.filter((a) => a.geholt).length;
+        return kopf + `<div class="wochenliste">${w.aufgaben.map((a, i) => { const g = geschafft(s, a), da = g >= a.ziel && !a.geholt; return `<div class="ziel ${a.geholt ? 'weg' : da ? 'offen' : ''}">${icon(BILD[a.id])}<div><b>${AUFGABEN[a.id].text.replace('{n}', zahl(a.ziel))}</b>${da || a.geholt ? '' : `<div class="stand-zeile"><span class="balken"><i style="width:${g / a.ziel * 100}%"></i></span><em>${zahl(g)}</em></div>`}</div>${a.geholt ? icon('haken', 'haken') : da ? knopf('aufgabe', 'Abholen', true, `data-i="${i}"`) : ''}</div>`; }).join('')}
+          <div class="ziel bonus"><div><b>${w.alle ? 'Alle geschafft, prima!' : `Alle fünf (${n} von ${w.aufgaben.length})`}</b><br>${w.alle ? '' : kurz(WOCHE.alle(s.stufe))}</div>${wocheFertig(s) ? knopf('woche', 'Abholen') : ''}</div></div><p class="satz mittig unten">Je Aufgabe: ${kurz(WOCHE.lohn(s.stufe))}. Neue Aufgaben in <b data-rest="${w.bis}"></b>. Fertiges wird dir immer gutgeschrieben.</p>`;
+      }
+      if (aktiv === 'saison') {
+        const jetzt = saisonVon(j), folge = [...SAISONS.slice(SAISONS.indexOf(jetzt)), ...SAISONS.slice(0, SAISONS.indexOf(jetzt))];
+        return kopf + seiten('saison', folge.map((q) => {
+          const i = SAISON[q], p = s.saison.punkte[q] ?? 0, g = s.saison.geholt[q] ?? 0, offen = saisonOffen(s, q), ende = SAISON_ZIELE.at(-1)!.punkte;
+          return `<div class="fest"><div class="festkopf">${icon(i.zeichen)}<h3>${i.name}: ${zahl(p)} ${i.mehrzahl}</h3>${offen ? knopf('saison', 'Abholen', true, `data-q="${q}"`) : ''}</div><div class="leiter">${SAISON_ZIELE.map((z, k) => { const preis = z.preis(s.stufe, i.deko); return `<div class="sprosse ${k < g ? 'weg' : k === g ? 'dran' : ''}">${k < g ? icon('haken') : (preis.deko ? haus(preis.deko, 46, 50) : '') + preisTeile(preis).slice(0, preis.deko ? 1 : 2).map(([n, m]) => `<div>${icon(n)}<br>${zahl(m)}</div>`).slice(preis.deko ? 1 : 0).join('')}<em>${zahl(z.punkte)}</em></div>`; }).join('')}</div><span class="balken"><i style="width:${Math.min(100, p / ende * 100)}%"></i></span>
+            <p class="satz mittig unten">${q === jetzt ? `${i.mehrzahl} bekommst du nebenbei: Bestellungen, Besucher, Schiff, Truhen, Wochenaufgaben.` : `Das ${i.name} kommt wieder. Deine ${i.mehrzahl} bleiben dir. ${OBJEKTE[i.deko].name} zu gewinnen.`}</p></div>`;
+        }), 1);
+      }
       const l = (Object.keys(ERFOLGE) as ErfolgArt[]).map((id, i) => ({ id, i, hat: s.erfolge[id] ?? 0, kann: erfolgStufe(s, id) })).sort((a, b) => Number(b.kann > b.hat) - Number(a.kann > a.hat) || Number(a.hat > 2) - Number(b.hat > 2) || a.i - b.i);
       return kopf + seiten('erfolge', l.map(({ id, hat, kann }) => {
         const e = ERFOLGE[id], ziel = e.ziele[Math.min(2, hat)], n = Math.min(ziel, s.zaehler[id] ?? 0), fertig = hat > 2;
@@ -34,6 +52,8 @@ export function freudeFenster(): Fenster {
     klick(tu, b, von) {
       if (tu === 'reiter') { aktiv = b.dataset.k!; ui.neu(); }
       if (tu === 'geschenk') { const e = spiel.tu({ art: 'geschenkHolen' }); if (e.ok) ui.gewinn(e, von); }
+      if (tu === 'aufgabe' || tu === 'woche') { const e = spiel.tu(tu === 'woche' ? { art: 'wocheHolen' } : { art: 'aufgabeHolen', i: Number(b.dataset.i) }); if (e.ok) ui.gewinn(e, von); }
+      if (tu === 'saison') { const q = b.dataset.q as Saison, vor = spiel.stand.kiste[SAISON[q].deko] ?? 0, e = spiel.tu({ art: 'saisonHolen', saison: q }); if (e.ok) { ui.gewinn(e, von); if ((e.stand.kiste[SAISON[q].deko] ?? 0) > vor) ui.melden(`${OBJEKTE[SAISON[q].deko].name} liegt im Laden unter „Deko“ für dich bereit.`); } }
       if (tu === 'erfolg') { const e = spiel.tu({ art: 'erfolgHolen', id: b.dataset.id as ErfolgArt }); if (e.ok) ui.gewinn(e, von); }
       if (tu === 'drehen') {
         const e = spiel.tu({ art: 'radDrehen' }); if (!e.ok) return; // der Gewinn steht fest, das Rad dreht sich nur noch dorthin

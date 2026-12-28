@@ -4,7 +4,7 @@ import { OBJEKTE, SCHOEN, type Typ } from '../src/regeln/daten';
 import { blumen, dingVon, schoenBonus, schoenheit, tu } from '../src/regeln/kern';
 import { freierPlatz } from '../src/regeln/kern';
 import { gesund, grund, ja, reich, T } from './hilfe';
-const deko = (Object.keys(OBJEKTE) as Typ[]).filter((t) => OBJEKTE[t].gruppe === 'deko');
+const deko = (Object.keys(OBJEKTE) as Typ[]).filter((t) => OBJEKTE[t].gruppe === 'deko' && OBJEKTE[t].preis(0) > 0);
 describe('Deko', () => {
   it('alles lässt sich kaufen, einlagern und gratis wieder aufstellen', () => {
     for (const typ of deko) {

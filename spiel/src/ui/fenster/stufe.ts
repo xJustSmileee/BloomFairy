@@ -1,6 +1,7 @@
 import { belohnung, epBis, neuAb, STUFE_MAX, type Neues } from '../../regeln/daten';
 import { spiel } from '../../spiel';
 import { icon, knopf, objektBild, seiten, zahl } from '../bausteine';
+import { HINWEISE } from '../einfuehrung';
 import type { Fenster } from '../fenster';
 import { ui } from '../ui';
 const karte = (n: Neues) => `<div class="neu">${n.art === 'ware' ? icon(n.ware, 'gross') : objektBild(n.typ, 74, 62)}<small>${n.text}</small></div>`;
@@ -19,7 +20,7 @@ export function aufstiegFenster(stufen: number[]): Fenster {
   const hoch = stufen.at(-1)!, neu = stufen.flatMap(neuAb), m = stufen.reduce((n, i) => n + belohnung(i).muenzen, 0), sp = stufen.reduce((n, i) => n + belohnung(i).splitter, 0);
   return {
     id: 'aufstieg', titel: `Level ${hoch} erreicht!`,
-    html: () => `<div class="strahl">${icon('stern', 'riesig')}<b>${hoch}</b></div><div class="neuesrahmen">${neu.length ? `<p>Das ist neu für dich:</p>${seiten('aufstieg', neu.map(karte), 8, 'neues')}` : '<p>Deine Farm wächst und gedeiht!</p>'}</div><div class="fuss"><div class="lohn">+${zahl(m)}${icon('muenze')} +${sp}${icon('splitter')}</div>${knopf('weiter', 'Weiter')}</div>`,
+    html: () => `<div class="strahl">${icon('stern', 'riesig')}<b>${hoch}</b></div><div class="neuesrahmen">${neu.length ? `<p>Das ist neu für dich:</p>${seiten('aufstieg', neu.map(karte), 8, 'neues')}` : '<p>Deine Farm wächst und gedeiht!</p>'}</div>${stufen.some((i) => HINWEISE[i]) ? `<p class="marlenes">${stufen.map((i) => HINWEISE[i]).filter(Boolean).at(-1)}</p>` : ''}<div class="fuss"><div class="lohn">+${zahl(m)}${icon('muenze')} +${sp}${icon('splitter')}</div>${knopf('weiter', 'Weiter')}</div>`,
     klick(tu, _b, von) { if (tu === 'weiter') { ui.muenzregen(von); ui.schliessen(); } },
   };
 }
