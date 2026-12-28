@@ -101,3 +101,40 @@ STYLE: hand-painted storybook look with smooth soft shading and clean, slightly 
 All parts are seen straight from the front. The inner areas stay completely plain so that text fits on them. Original designs, different from the style sheet.
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```
+
+## 10. Zeichen für Knöpfe
+Kennung: `s_splitter, s_laden, s_hammer, s_drehen, s_haken, s_kreuz, s_schuppen, s_geschenk`, Vorlage: `grafik/platzhalter/s_splitter.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint eight small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a cluster of glowing violet and light blue star crystals, a tiny market stall with a striped awning, a wooden builder hammer with a golden band, two curved arrows forming a circle, a thick white check mark, a thick white cross, a cosy little garden shed with a violet roof, a violet gift box with a golden ribbon.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 11. Baustelle klein
+Kennung: `baustelle_2`, Vorlage: `grafik/platzhalter/baustelle_2.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a small fairy-tale building site covering 2 x 2 tiles, a building is just being started
+DETAILS TO ADD: low wall of cream stone blocks, wooden scaffold tied with rope, a ladder, a stack of planks, a bucket with a trowel, a tiny violet flag, scattered stones with grass between them
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 12. Baustelle groß
+Kennung: `baustelle_3`, Vorlage: `grafik/platzhalter/baustelle_3.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a larger fairy-tale building site covering 3 x 3 tiles
+DETAILS TO ADD: low wall of cream stone blocks, wooden scaffold tied with rope, a ladder, a wheelbarrow, a stack of planks, a tiny violet flag, scattered stones with grass between them
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```

@@ -21,8 +21,8 @@ Der Nutzer hat am 2026-12-28 festgelegt: Eine Cloud-Sitzung baut nacheinander al
 ## Pakete in dieser Reihenfolge
 Nach jedem Paket: Tests, Typprüfung, Build, im Browser in Handygröße ansehen, committen, pushen, hier abhaken und einen Satz dazu schreiben.
 
-- [ ] 1. **Erfahrung und Level:** Punkte für Ernte, Tiere, Waren, Aufträge. Stufenaufstieg mit Belohnung und Übersicht, was neu ist. Freischaltungen für alles Weitere.
-- [ ] 2. **Shop und Bauen:** Gebäude, Felder, Gehege, Bäume, Deko kaufen und platzieren. Bearbeiten-Modus: verschieben, drehen, einlagern. Raster, Kollision, Vorschau in grün/rot. Bauzeit für Gebäude mit Richtfest zum Antippen.
+- [x] 1. **Erfahrung und Level:** Punkte für Ernte, Tiere, Waren, Aufträge. Stufenaufstieg mit Belohnung und Übersicht, was neu ist. Freischaltungen für alles Weitere.
+- [x] 2. **Shop und Bauen:** Gebäude, Felder, Gehege, Bäume, Deko kaufen und platzieren. Bearbeiten-Modus: verschieben, drehen, einlagern. Raster, Kollision, Vorschau in grün/rot. Bauzeit für Gebäude mit Richtfest zum Antippen.
 - [ ] 3. **Mehr Felder und Pflanzen:** mindestens 15 Sorten mit eigenen Zeiten, von Minuten bis Stunden. Saatgut-Rad zum Wischen.
 - [ ] 4. **Bäume und Büsche:** mehrmals ernten, danach verdorrt, Wiederbeleben oder Entfernen.
 - [ ] 5. **Mehr Tiere:** eigene Märchentiere mit Gehegen und eigenem Futter (zum Beispiel Mondkuh, Wolkenschaf, Trüffelschwein, Kräuterziege), Gehege-Platz wächst mit dem Level. Bienenstock mit Blumen in der Nähe. Haustiere, die Erfahrung bringen.
@@ -51,3 +51,5 @@ Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spiel
 
 ## Protokoll
 (pro Paket eine Zeile: Datum, was drin ist, was offen ist)
+- 2026-12-28, Paket 1: Erfahrung, 60 Level, Belohnung (Münzen und Sternensplitter), Aufstiegsfenster und Übersicht mit den nächsten 12 Leveln. Der Spielstand hat jetzt Version 2: alles auf der Farm ist ein frei verschiebbares „Ding“. Ein echter Stand der Version 1 wird umgewandelt, das alte Original bleibt als Sicherheitskopie liegen. Offen: die Zahlen werden zum Schluss mit allen Inhalten noch einmal abgestimmt.
+- 2026-12-28, Paket 2: Laden mit drei Reitern, Bauen mit grün/roter Vorschau, Bauzeit, Richtfest, Beschleunigen, Umbauen (verschieben, spiegeln, einlagern), langes Drücken nimmt ein Ding direkt in die Hand. Einlagern geht bisher nur bei leeren Feldern, Deko folgt in Paket 15. Getestet mit Maus im Browser, nicht mit echten Fingern.

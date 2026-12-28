@@ -1,0 +1,162 @@
+// So sieht jedes Ding auf der Farm aus. Eine Ansicht gehört zu genau einem Ding im Spielstand.
+import type Phaser from 'phaser';
+import { TIERE, kantenlaengeVon, objekt, type Ware } from '../regeln/daten';
+import { fertige, hat, reicht, tierArt, wuchs, type Ding, type Stand } from '../regeln/kern';
+import { G, gib, type Bild } from './grafik';
+import { bild, feldAn, mitte } from './karte';
+import type { Farm } from './szene';
+
+export class Ansicht {
+  /** Teile, die beim Antippen federn */ koerper: Bild[] = [];
+  protected alles: Phaser.GameObjects.GameObject[] = [];
+  protected p: { x: number; y: number };
+  private sprech?: { b: Bild; s: Bild; ware: string };
+  constructor(readonly farm: Farm, public d: Ding, public t: number) { this.p = mitte(d); this.bauen(); }
+  protected bauen() {}
+  schritt(_zeit: number, _dt: number, _jetzt: number, _s: Stand) {}
+  get da() { return this.alles.length > 0; }
+  weg() { for (const o of this.alles) { this.farm.tweens.killTweensOf(o); o.destroy(); } this.alles = []; this.koerper = []; this.sprech = undefined; }
+  /** neue Zeichenreihenfolge: einfach neu aufstellen */
+  umhaengen(t: number) { this.weg(); this.t = t; this.bauen(); }
+  verstecken() { this.weg(); }
+  protected get m() { return !!this.d.d; }
+  protected dazu(name: string, tiefe: number, mass = 1, x = this.p.x, y = this.p.y, spiegel = this.m): Bild { const im = gib(this.farm.add.image(x, y, 'leer'), name, mass, spiegel).setDepth(tiefe); this.alles.push(im); return im; }
+  /** Punkt neben der Mitte, in Feldern. Beim gespiegelten Gebäude wandert er mit. */
+  ort(x: number, y: number) { const b = this.m ? bild(-y, -x) : bild(x, y); return { x: this.p.x + b.x, y: this.p.y + b.y }; }
+  protected schatten(breit: number) { this.alles.push(this.farm.add.image(this.p.x + 5, this.p.y + 1, 'schatten').setScale(breit).setDepth(1).setAlpha(.85)); }
+  /** Gebäude mit Boden darunter und Gras davor, damit es ohne Sockel in der Wiese steht */
+  protected haus(name: string) {
+    const b = kantenlaengeVon(this.d.typ);
+    this.koerper = [this.dazu(name, this.t)];
+    if (G[name + '_boden']) { this.dazu(name + '_boden', 1); this.dazu(name + '_gras', this.t + 1); }
+    else if (G['boden_' + b]) { this.dazu('boden_' + b, 1); this.dazu('gras_' + b, this.t + 1); }
+    else this.schatten(b * .98);
+  }
+  /** Blase über dem Ding, ware leer = keine */
+  protected blase(ware: string, zeit: number, hoch: number, dx = 0) {
+    if (!this.sprech) { if (!ware) return; this.sprech = { b: this.dazu('blase', 4000, 1, this.p.x + dx, this.p.y - hoch, false), s: this.dazu(ware, 4001, .58, this.p.x + dx, this.p.y - hoch, false), ware }; }
+    const b = this.sprech;
+    if (b.ware !== ware) { b.ware = ware; b.b.setVisible(!!ware); b.s.setVisible(!!ware); if (ware) gib(b.s, ware, .58); }
+    const y = this.p.y - hoch + Math.sin(zeit / 420) * 3; b.b.y = y; b.s.y = y - 35;
+  }
+  trifft(x: number, y: number) {
+    const f = feldAn(x, y), b = kantenlaengeVon(this.d.typ);
+    if (f.x > this.d.x && f.x < this.d.x + b && f.y > this.d.y && f.y < this.d.y + b) return true;
+    return this.trifftBild(x, y);
+  }
+  protected trifftBild(x: number, y: number) {
+    const im = this.koerper[0]; if (!im) return false;
+    const g = G[im.getData('name') as string]; if (!g) return false;
+    const [l, o, r, u] = g.sichtbar, s = Math.abs(im.getData('my') as number), b = (r - l) * s * .1, k = this.m ? -1 : 1, qx = (x - this.p.x) * k;
+    return qx > (l - g.anker[0]) * s + b && qx < (r - g.anker[0]) * s - b && y > this.p.y + (o - g.anker[1]) * s + 6 && y < this.p.y + (u - g.anker[1]) * s;
+  }
+}
+
+class Feld extends Ansicht {
+  declare private pflanze: Bild; declare private zeigt: string;
+  protected bauen() { this.zeigt = ''; this.dazu('feld', 2 + this.d.nr * .0001); this.pflanze = this.dazu('weizen_1', this.t).setVisible(false); }
+  schritt(zeit: number, _dt: number, jetzt: number) {
+    const b = this.d.beet, st = b ? wuchs(b, jetzt) : 0, z = b ? `${b.pflanze}_${st}` : '', im = this.pflanze;
+    if (z !== this.zeigt) {
+      this.zeigt = z; im.setVisible(!!b);
+      if (b) { gib(im, z); const m = im.getData('my') as number; im.scaleY = m * .6; this.farm.tweens.add({ targets: im, scaleY: m, duration: 380, ease: 'Back.Out' }); }
+    }
+    im.rotation = st > 1 ? Math.sin(zeit / 900 + this.d.nr) * .012 * st : 0;
+  }
+  trifft() { return false; }
+}
+
+/** wo Rauch oder Staub aufsteigt, in Spielpixeln neben der Mitte */
+const RAUCH: Record<string, [number, number]> = { muehle: [10, -40], baeckerei: [77, -168] };
+class Werkstatt extends Ansicht {
+  declare private ware: Bild[]; declare private rauch: number;
+  protected bauen() { this.ware = []; this.rauch = 0; this.haus(this.d.typ); }
+  schritt(zeit: number, dt: number, jetzt: number) {
+    const l = this.d.arbeit ?? [], fertig = fertige(l, jetzt), k = this.m ? -1 : 1;
+    // Fertiges liegt sichtbar vor dem Gebäude
+    fertig.slice(0, 5).forEach((x, i) => {
+      let im = this.ware[i];
+      if (!im) im = this.ware[i] = this.dazu('s_' + x.ware, this.t + 2 + i * .1, .62, this.p.x + k * (24 + i * 33), this.p.y + 62 - i * 14, false).setData('ware', '');
+      if (im.getData('ware') !== x.ware) { gib(im, 's_' + x.ware, .62).setData('ware', x.ware).setVisible(true).setScale(0); this.farm.tweens.add({ targets: im, scale: .62 * .25, duration: 350, ease: 'Back.Out' }); }
+      im.y = this.p.y + 58 - i * 14 - Math.abs(Math.sin(zeit / 380 + i * .5)) * 5;
+    });
+    this.ware.slice(fertig.length).forEach((im) => im.setVisible(false).setData('ware', ''));
+    if (l.length <= fertig.length) return;
+    // bei der Arbeit: sanftes Schnaufen und Dampf oder Mehlstaub
+    const im = this.koerper[0], mx = im.getData('mx') as number, my = im.getData('my') as number;
+    if (!im.getData('federt')) im.setScale(mx * (1 - Math.sin(zeit / 260) * .005), my * (1 + Math.sin(zeit / 260) * .009));
+    if ((this.rauch += dt) < 260) return;
+    this.rauch = 0; const [rx, ry] = RAUCH[this.d.typ] ?? [30, -150];
+    this.farm.woelkchen(this.p.x + rx * k, this.p.y + ry, this.t + 3);
+  }
+}
+
+interface Lauf { im: Bild; schatten: Bild; gabe: Bild; x: number; y: number; zx: number; zy: number; ruhe: number; t: number; links: boolean }
+/** hier liegt, was die Tiere geben */
+const GABEN = [[-.35, -.95], [.35, -.75], [.95, -.45], [.75, -1.0], [-.8, -.7], [.1, -.3]];
+class Gehege extends Ansicht {
+  declare private laeufer: Lauf[];
+  private get art() { return tierArt(this.d)!; }
+  protected bauen() {
+    this.laeufer = [];
+    const n = this.d.typ === 'gehege_huhn' ? 'gehege' : this.d.typ;
+    this.koerper = [this.dazu(n + '_hinten', this.t), this.dazu(n + '_vorn', this.t + 9)];
+    if (G[n + '_hinten_boden']) { this.dazu(n + '_hinten_boden', 1); this.dazu(n + '_hinten_gras', this.t + 1); this.dazu(n + '_vorn_gras', this.t + 9.5); }
+    else if (G.boden_3) { this.dazu('boden_3', 1); this.dazu('gras_3', this.t + 9.5); } else this.schatten(3);
+  }
+  private neu(i: number): Lauf {
+    const x = -.6 + (i % 3) * .7, y = -.35 - (i % 3) * .25, g = this.ort(GABEN[i][0], GABEN[i][1]);
+    const gabe = this.dazu('s_' + TIERE[this.art].gibt, 0, .36, g.x, g.y - 7, false).setVisible(false), s = this.farm.add.image(0, 0, 'schatten').setScale(.3).setAlpha(.8);
+    this.alles.push(s); return { im: this.dazu(this.art, 0, .8, 0, 0, false), schatten: s, gabe, x, y, zx: x, zy: y, ruhe: 500 + i * 900, t: i, links: i % 2 === 1 };
+  }
+  schritt(zeit: number, dt: number, jetzt: number, s: Stand) {
+    const t = this.d.tiere ?? [], art = TIERE[this.art]; while (this.laeufer.length < t.length) this.laeufer.push(this.neu(this.laeufer.length));
+    const da = t.some((h) => h && h.fertig <= jetzt), leer = t.some((h) => !h);
+    this.blase(da ? 's_' + art.gibt : leer && hat(s, art.futter as Ware) ? 's_' + art.futter : '', zeit, 186);
+    this.laeufer.forEach((h, i) => {
+      const dx = h.zx - h.x, dy = h.zy - h.y, weg = Math.hypot(dx, dy); let huepf = 0, neig = 0;
+      if (weg > .03) { const v = Math.min(weg, dt * .00055); h.x += dx / weg * v; h.y += dy / weg * v; h.t += dt * .013; huepf = Math.abs(Math.sin(h.t)) * 5; neig = Math.sin(h.t) * .05; if (Math.abs(dx + dy) > .02) h.links = this.m ? dx + dy > 0 : dx + dy < 0; }
+      else if ((h.ruhe -= dt) < 0) { h.ruhe = 900 + Math.random() * 3200; h.zx = -.95 + Math.random() * 1.9; h.zy = -1.05 + Math.random() * .85; }
+      else if ((zeit / 1000 + i * 1.7) % 4 < .9) neig = Math.sin(zeit / 90) * .10 + .16 * (h.links ? -1 : 1); // picken
+      const p = this.ort(h.x, h.y), m = Math.abs(h.im.getData('my') as number), tief = this.t + 4 + (h.x - h.y) * .5;
+      h.im.setPosition(p.x, p.y - huepf).setRotation(neig).setScale(h.links ? -m : m, m).setDepth(tief); h.schatten.setPosition(p.x, p.y).setDepth(this.t + 1);
+      const b = t[i], reif = !!b && b.fertig <= jetzt;
+      if (reif !== h.gabe.visible) { h.gabe.setVisible(reif).setDepth(this.t + 4 + (GABEN[i][0] - GABEN[i][1]) * .5).setScale(0); if (reif) this.farm.tweens.add({ targets: h.gabe, scale: .09, duration: 350, ease: 'Back.Out' }); }
+    });
+  }
+  tierPunkt(i: number) { const h = this.laeufer[i]; return h ? { x: h.im.x, y: h.im.y - 20 } : this.p; }
+  gabePunkt(i: number) { const h = this.laeufer[i]; return h ? { x: h.gabe.x, y: h.gabe.y } : this.p; }
+  freude(i: number) { const h = this.laeufer[i]; if (h) this.farm.tweens.add({ targets: h, t: h.t + 14, duration: 900 }); }
+  protected trifftBild(x: number, y: number) { return Math.abs(x - this.p.x) < 74 && y > this.p.y - 240 && y < this.p.y; } // Häuschen samt Blase
+}
+export type GehegeAnsicht = Gehege;
+
+class Gebaeude extends Ansicht {
+  protected bauen() { this.haus(this.d.typ === 'haus' ? 'speicher' : this.d.typ); }
+  schritt(zeit: number, _dt: number, jetzt: number, s: Stand) {
+    if (this.d.typ === 'tafel') this.blase(s.auftraege.some((a) => a.ab <= jetzt && reicht(s, a.posten)) ? 's_muenze' : '', zeit, 120);
+  }
+}
+class Baustelle extends Ansicht {
+  declare private hammer: number;
+  protected bauen() { this.hammer = 0; const b = kantenlaengeVon(this.d.typ); this.haus(G['baustelle_' + b] ? 'baustelle_' + b : 'fels'); }
+  schritt(zeit: number, dt: number, jetzt: number) {
+    const fertig = this.d.bau!.fertig <= jetzt; this.blase(fertig ? 's_geschenk' : '', zeit, 120);
+    if (!fertig && (this.hammer += dt) > 900) { this.hammer = 0; const q = this.ort(Math.random() - .5, -.5 - Math.random() * .4); this.farm.woelkchen(q.x, q.y - 20, this.t + 3, .8); }
+  }
+}
+export function ansicht(farm: Farm, d: Ding, t: number): Ansicht {
+  if (d.bau) return new Baustelle(farm, d, t);
+  switch (objekt(d.typ)?.gruppe) {
+    case 'feld': return new Feld(farm, d, t);
+    case 'werk': return new Werkstatt(farm, d, t);
+    case 'gehege': return new Gehege(farm, d, t);
+    default: return new Gebaeude(farm, d, t);
+  }
+}
+/** Bilder, die zu diesem Ding gehören. Die Ladeanzeige am Anfang wartet auf sie. */
+export function bilderFuer(d: Ding): string[] {
+  const n = d.typ === 'haus' ? 'speicher' : d.typ === 'gehege_huhn' ? 'gehege' : d.typ, l = [n, ...['_boden', '_gras', '_hinten', '_vorn', '_hinten_boden', '_hinten_gras', '_vorn_gras'].map((e) => n + e)];
+  const t = tierArt(d); if (t) l.push(t); if (d.beet) for (const i of [1, 2, 3, 4]) l.push(`${d.beet.pflanze}_${i}`);
+  return l.filter((x) => G[x]);
+}

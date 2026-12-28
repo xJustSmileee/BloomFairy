@@ -1,0 +1,83 @@
+// Aufbau des Spielstands und kleine Helfer zum Nachschlagen. Hier wird nichts verändert.
+import { LAGER, LAND, PRODUKTE, SCHLANGE, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware, type Werk } from './daten';
+
+export interface Zeit { ab: number; fertig: number }
+export interface Beet { pflanze: Pflanze; ab: number; reif: number }
+export interface Arbeit { ware: Ware; anzahl: number; ab: number; fertig: number }
+export interface Auftrag { nr: number; posten: Menge; lohn: number; ep: number; ab: number }
+/** Ein Ding auf der Farm. x, y = Ecke mit den kleinsten Werten, d = gespiegelt. Je nach Art sind nur einige Angaben gesetzt. */
+export interface Ding {
+  nr: number; typ: Typ; x: number; y: number; d?: 1; bau?: Zeit;
+  beet?: Beet | null; tiere?: (Zeit | null)[]; arbeit?: Arbeit[]; plaetze?: number;
+}
+export interface Stand {
+  version: number; saat: number; naechsteNr: number; zuletzt: number;
+  muenzen: number; splitter: number; ep: number; stufe: number;
+  lager: Menge; lagerStufe: number;
+  dinge: Ding[]; land: string[]; /** eingelagerte Dinge nach Art */ kiste: Record<string, number>;
+  auftraege: Auftrag[];
+  /** zählt alles mit: Erfolge, Statistik und Wochenaufgaben lesen hier */
+  zaehler: Record<string, number>;
+}
+
+export const platz = (s: Stand) => LAGER.start + (s.lagerStufe - 1) * LAGER.jeStufe;
+export const belegt = (s: Stand) => eintraege(s.lager).reduce((n, [w, a]) => n + (WAREN[w].ort === 'kiste' ? 0 : a), 0);
+export const hat = (s: Stand, w: Ware) => s.lager[w] ?? 0;
+export function fehlend(s: Stand, m: Menge): Menge {
+  const f: Menge = {};
+  for (const [w, n] of eintraege(m)) if (hat(s, w) < n) f[w] = n - hat(s, w);
+  return f;
+}
+export const reicht = (s: Stand, m: Menge) => Object.keys(fehlend(s, m)).length === 0;
+
+export const dingVon = (s: Stand, nr: number) => s.dinge.find((d) => d.nr === nr);
+export const alle = (s: Stand, typ: Typ) => s.dinge.filter((d) => d.typ === typ);
+export const werkDing = (s: Stand, w: Werk) => s.dinge.find((d) => objekt(d.typ)?.werk === w);
+export const fertige = (l: Arbeit[] | undefined, jetzt: number) => (l ?? []).filter((x) => x.fertig <= jetzt);
+export const plaetze = (d: Ding) => d.plaetze ?? SCHLANGE.start;
+export const imBau = (d: Ding) => !!d.bau;
+/** so viele Tiere passen in ein Gehege: am Anfang 3, mit dem Level bis zu 6 */
+export const gehegePlatz = (s: { stufe: number }, t: Tier) => Math.min(6, 3 + Math.floor(Math.max(0, s.stufe - TIERE[t].ab) / 6));
+export const tierArt = (d: Ding): Tier | undefined => objekt(d.typ)?.tier;
+/** kann der Spieler diese Ware gerade selbst herstellen? */
+export function moeglich(s: Stand, w: Ware): boolean {
+  if (WAREN[w].ab > s.stufe) return false;
+  for (const [t, i] of Object.entries(TIERE)) if (i.gibt === w) return s.dinge.some((d) => !d.bau && tierArt(d) === t && !!d.tiere?.length);
+  const p = PRODUKTE[w as Produkt]?.werk; return !p || s.dinge.some((d) => !d.bau && objekt(d.typ)?.werk === p);
+}
+
+// ---------- Platz auf der Farm ----------
+export const imLand = (land: string[], x: number, y: number, b: number) => {
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x + b > LAND.groesse || y + b > LAND.groesse) return false;
+  const p = LAND.parzelle;
+  for (let i = Math.floor(x / p); i <= Math.floor((x + b - 1) / p); i++) for (let j = Math.floor(y / p); j <= Math.floor((y + b - 1) / p); j++) if (!land.includes(`${i},${j}`)) return false;
+  return true;
+};
+
+export const frei = (s: Stand, x: number, y: number, b: number, ausser = -1) => imLand(s.land, x, y, b)
+  && !s.dinge.some((d) => { const c = kantenlaengeVon(d.typ); return d.nr !== ausser && d.x < x + b && x < d.x + c && d.y < y + b && y < d.y + c; });
+/** nächster freier Platz rund um einen Wunschpunkt */
+export function freierPlatz(s: Stand, b: number, wx = 30, wy = 6): { x: number; y: number } | null {
+  let gut: { x: number; y: number } | null = null, weit = Infinity;
+  for (let x = 0; x <= LAND.groesse - b; x++) for (let y = 0; y <= LAND.groesse - b; y++) {
+    const w = (x + b / 2 - wx) ** 2 + (y + b / 2 - wy) ** 2;
+    if (w < weit && frei(s, x, y, b)) { gut = { x, y }; weit = w; }
+  }
+  return gut;
+}
+
+/** 0 = frisch gesät ... 1 = reif */
+export const anteil = (x: { ab: number }, ende: number, jetzt: number) => ende <= x.ab ? 1 : Math.min(1, Math.max(0, (jetzt - x.ab) / (ende - x.ab)));
+export const wuchs = (b: Beet, jetzt: number): 1 | 2 | 3 | 4 => {
+  const t = anteil(b, b.reif, jetzt);
+  return t >= 1 ? 4 : t >= 0.62 ? 3 : t >= 0.28 ? 2 : 1;
+};
+
+/** ein neues Ding mit allem, was seine Art braucht */
+export function neuesDing(nr: number, typ: Typ, x: number, y: number): Ding {
+  const o = objekt(typ), d: Ding = { nr, typ, x, y };
+  if (o?.gruppe === 'feld') d.beet = null;
+  if (o?.werk) d.arbeit = [];
+  if (o?.tier) d.tiere = [];
+  return d;
+}

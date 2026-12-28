@@ -1,5 +1,5 @@
 // Verbindet Regeln, Speichern und Anzeige. Alles, was im Spiel passiert, läuft über spiel.tu().
-import { lesen, neuerStand, tu, type Aktion, type Ergebnis, type Stand } from './regeln/kern';
+import { lesen, neuerStand, tu, zeitHeilen, type Aktion, type Ergebnis, type Stand } from './regeln/kern';
 const PLATZ = 'maerchenfarm.stand';
 type Hoerer = (aktion: Aktion | null, e: Ergebnis | null) => void;
 const start = Date.now();
@@ -11,8 +11,12 @@ export const ort = frage.has('probe') ? PLATZ + '.probe' : PLATZ;
 function laden(): Stand {
   let text: string | null = null;
   try { text = localStorage.getItem(ort); } catch { /* privater Modus */ }
-  const s = lesen(text);
-  if (s) return s;
+  const s = lesen(text, Date.now());
+  if (s) {
+    const alt = (JSON.parse(text!) as { version: number }).version;
+    if (alt !== s.version) try { localStorage.setItem(`${ort}.version${alt}`, text!); } catch { /* egal */ } // Sicherheitskopie vor der Umwandlung
+    return zeitHeilen(s, Date.now());
+  }
   if (text) try { localStorage.setItem(ort + '.defekt', text); } catch { /* egal */ } // nie einfach wegwerfen
   return neuerStand(Date.now());
 }

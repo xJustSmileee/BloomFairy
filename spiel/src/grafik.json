@@ -862,5 +862,257 @@
    2048
   ],
   "platzhalter": true
+ },
+ "boden_2": {
+  "anker": [
+   256.0,
+   160.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   87,
+   0,
+   437,
+   318
+  ],
+  "platzhalter": true
+ },
+ "gras_2": {
+  "anker": [
+   256.0,
+   160.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   93,
+   157,
+   430,
+   249
+  ],
+  "platzhalter": true
+ },
+ "boden_3": {
+  "anker": [
+   384.0,
+   224.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   0,
+   0,
+   663,
+   447
+  ],
+  "platzhalter": true
+ },
+ "gras_3": {
+  "anker": [
+   384.0,
+   224.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   112,
+   218,
+   644,
+   361
+  ],
+  "platzhalter": true
+ },
+ "baustelle_2": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   85,
+   196,
+   404,
+   473
+  ],
+  "platzhalter": true
+ },
+ "baustelle_3": {
+  "anker": [
+   320.0,
+   340.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   76,
+   93,
+   564,
+   466
+  ],
+  "platzhalter": true
+ },
+ "s_drehen": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   26,
+   33,
+   230,
+   223
+  ],
+  "platzhalter": true
+ },
+ "s_geschenk": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   16,
+   22,
+   240,
+   233
+  ],
+  "platzhalter": true
+ },
+ "s_haken": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   36,
+   52,
+   219,
+   203
+  ],
+  "platzhalter": true
+ },
+ "s_hammer": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   46,
+   246,
+   210
+  ],
+  "platzhalter": true
+ },
+ "s_kreuz": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   45,
+   45,
+   211,
+   211
+  ],
+  "platzhalter": true
+ },
+ "s_laden": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   21,
+   10,
+   235,
+   246
+  ],
+  "platzhalter": true
+ },
+ "s_schuppen": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   21,
+   246,
+   234
+  ],
+  "platzhalter": true
+ },
+ "s_splitter": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   58,
+   23,
+   198,
+   232
+  ],
+  "platzhalter": true
  }
 }
