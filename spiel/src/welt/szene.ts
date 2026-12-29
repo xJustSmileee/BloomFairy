@@ -1,139 +1,223 @@
 import Phaser from 'phaser';
-import liste from '../grafik.json';
-import { fertige, hat, stufe } from '../regeln/kern';
-import { ordnen } from '../regeln/reihenfolge';
-import { HUEHNER, type Ware, type Werk } from '../regeln/daten';
+import { BAEUME, HAUSTIERE, LAND, TIERE, WAREN, kantenlaengeVon, objekt, type Typ, type Ware } from '../regeln/daten';
+import { dingVon, fertige, frei, hat, tierArt, type Ding } from '../regeln/kern';
+import { ordnen, type Flaeche } from '../regeln/reihenfolge';
+import { landFrei } from '../regeln/teile/land';
+import { klang } from '../klang';
 import { spiel } from '../spiel';
 import { ui } from '../ui/ui';
-import { bild, DINGE, feldAn, flaeche, RAND, type Ding } from './karte';
+import { ansicht, bilderFuer, type Ansicht, type GehegeAnsicht, type HaustierAnsicht } from './ansichten';
+import { Baumodus } from './baumodus';
+import { G, datei, gib, type Bild } from './grafik';
+import { bild, feldAn, flaeche, grenze, mitte, rahmen, waldrand, wildnis, wuerfel, type Zier } from './karte';
 import { Kamera } from './kamera';
+import { Leben } from './leben';
+import { Rand } from './rand';
 
-type Bild = Phaser.GameObjects.Image;
-const G = liste as Record<string, { anker: number[]; groesse: number[]; mass: number; sichtbar: number[] }>;
-interface Huhn { im: Bild; schatten: Bild; ei: Bild; x: number; y: number; zx: number; zy: number; ruhe: number; t: number; links: boolean }
-const EIER = [[-.35, -.95], [.35, -.75], [.95, -.45]];
-
+const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'busch', 'fels', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'strasse', 'steg', 'wagen'];
 export class Farm extends Phaser.Scene {
-  kamera!: Kamera;
-  private tiefe = new Map<string, number>(); private koerper = new Map<string, Bild[]>(); private pflanzen: { im: Bild; st: number; art: string }[] = [];
-  private huehner: Huhn[] = []; private blasen = new Map<string, { b: Bild; s: Bild; ware: string }>(); private fertigBilder: Record<Werk, Bild[]> = { muehle: [], baeckerei: [] };
-  private wach = 0; private rauch = 0; private dpr = 1; private letztesFeld = -1;
+  kamera!: Kamera; bau!: Baumodus; rand!: Rand; leben!: Leben;
+  ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>();
+  private wald = new Map<string, Bild[]>(); private winde: Bild[] = []; private ordnung: { f: Flaeche; t: number }[] = []; private land = ''; private zaun: Bild[] = []; private nebel = new Map<string, Bild[]>();
+  private wach = 0; private dpr = 1; private letztesFeld = -1;
   constructor() { super('farm'); }
 
-  preload() { for (const n of Object.keys(G)) this.load.image(n, `grafik/${n}.webp`); this.load.on('progress', (p: number) => ui.laden(p)); }
-  /** Bild mit seinem Anker auf einen Punkt setzen */
-  private setze(name: string, x: number, y: number, tiefe: number, mass = 1): Bild {
-    const g = G[name]; return this.add.image(x, y, name).setOrigin(g.anker[0] / g.groesse[0], g.anker[1] / g.groesse[1]).setScale(g.mass * mass).setDepth(tiefe);
+  preload() {
+    for (const n of new Set([...KERN, ...spiel.stand.dinge.flatMap(bilderFuer)])) if (G[n]) this.load.image(n, datei(n));
+    this.load.on('progress', (p: number) => ui.laden(p));
   }
   create() {
-    const w = G.wiese, bw = RAND.x * 2 + 700, bh = RAND.y * 2 + 500;
-    this.add.tileSprite(0, 0, bw / w.mass, bh / w.mass, 'wiese').setScale(w.mass).setDepth(-10);
-    ordnen(DINGE.filter((d) => d.art !== 'feld').map(flaeche)).forEach((f, i) => this.tiefe.set(f.id, 100 + i * 10));
-    // Felder liegen flach am Boden, ihre Pflanzen reihen sich zwischen die Gebäude ein
-    ordnen(DINGE.map(flaeche)).reduce((t, f) => { const e = this.tiefe.get(f.id); if (e) return e; this.tiefe.set(f.id, t + .01); return t + .01; }, 99);
-    for (const d of DINGE) this.stelle(d);
-    const g = this.ding('gehege');
-    for (let i = 0; i < HUEHNER.anzahl; i++) {
-      const x = -.6 + i * .7, y = -.35 - i * .25, p = bild(g.x + EIER[i][0], g.y + EIER[i][1]);
-      this.huehner.push({ im: this.setze('huhn', 0, 0, 0, .8), schatten: this.add.image(0, 0, 'schatten').setScale(.3).setAlpha(.8), ei: this.setze('s_ei', p.x, p.y - 7, 0, .36).setVisible(false), x, y, zx: x, zy: y, ruhe: 500 + i * 900, t: i, links: i === 1 });
-    }
-    this.kamera = new Kamera(this.game.canvas, this.ziel());
+    this.load.off('progress');
+    const leer = this.textures.createCanvas('leer', 4, 4); leer?.refresh();
+    // Wiese aus einzelnen Kacheln: ein einziges großes Kachelbild würde den Grafikspeicher sprengen
+    const w = G.wiese, k = w.groesse[0] * w.mass;
+    for (let x = -900; x < 5500; x += k) for (let y = -1700; y < 1750; y += k) this.add.image(x, y, 'wiese').setOrigin(0).setScale(w.mass * 1.0006).setDepth(-10);
+    for (const z of waldrand()) { const vorn = z.x > LAND.groesse || z.y < 0, p = bild(z.x, z.y); this.zier(z, (vorn ? 30000 : 10) + (p.y + 2000) * .01); }
+    const m = bild(30, 6);
+    this.kamera = new Kamera(this.game.canvas, this.ziel(), m.x, m.y - 35); this.bau = new Baumodus(this); this.rand = new Rand(this); this.leben = new Leben(this);
     this.scale.on('resize', () => this.messen()); this.messen();
-    spiel.beiAenderung((a, e) => { if (a && e?.ok) this.wecken(); });
-    ui.bereit(this);
+    spiel.beiAenderung((a, e) => { if (a && e?.ok) { this.abgleich(); this.wecken(); } });
+    this.abgleich(); ui.bereit(this);
   }
   private messen() { this.dpr = this.scale.width / innerWidth; }
-  ding = (id: string) => DINGE.find((d) => d.id === id)!;
-  private stelle(d: Ding) {
-    const p = bild(d.x, d.y), t = this.tiefe.get(d.id)!;
-    if (d.art === 'feld') { this.setze('feld', p.x, p.y, 2 + d.nr! * .01); this.pflanzen[d.nr!] = { im: this.setze('weizen_1', p.x, p.y, t).setVisible(false), st: 0, art: '' }; return; }
-    const teile = [this.setze(d.bild, p.x, p.y, t, d.gross ?? 1)];
-    if (G[d.bild + '_boden']) { this.setze(d.bild + '_boden', p.x, p.y, 1); this.setze(d.bild + '_gras', p.x, p.y, t + 1); }
-    else if (d.art !== 'gehege') this.add.image(p.x + 5, p.y + 1, 'schatten').setScale((d.art === 'deko' ? .5 * d.gross! : d.b * .98)).setDepth(1).setAlpha(.85);
-    if (d.art === 'gehege') { teile.push(this.setze('gehege_vorn', p.x, p.y, t + 9)); this.setze('gehege_vorn_gras', p.x, p.y, t + 9.5); }
-    if (d.art === 'deko' && d.bild !== 'fels') teile[0].setData('wind', (p.x * .013 + p.y * .007) % 6);
-    this.koerper.set(d.id, teile);
+  private zier(z: Zier, tiefe: number, farbe = 0xffffff): Bild[] {
+    const p = bild(z.x, z.y), im = gib(this.add.image(p.x, p.y, 'leer'), z.bild, z.gross).setDepth(tiefe).setTint(farbe);
+    if (z.bild !== 'fels') { im.setData('wind', (p.x * .013 + p.y * .007) % 6); this.winde.push(im); }
+    return [im, this.add.image(p.x + 5, p.y + 1, 'schatten').setScale(.5 * z.gross).setDepth(1).setAlpha(.85)];
   }
-  federn(id: string) {
+
+  // ---------- Spielstand und Bild abgleichen ----------
+  /** legt neue Dinge an, räumt verschwundene weg und sortiert neu, wenn sich etwas verändert hat */
+  abgleich() {
+    const s = spiel.stand, form = (d: Ding) => `${d.typ},${d.x},${d.y},${d.d ?? 0},${d.bau ? 1 : 0}`, da = new Set<number>(); let anders = false;
+    for (const d of s.dinge) {
+      da.add(d.nr); const v = this.ansichten.get(d.nr), f = form(d);
+      if (v && this.formen.get(d.nr) === f) { v.d = d; continue; }
+      v?.weg(); this.ansichten.delete(d.nr); this.formen.set(d.nr, f); anders = true;
+    }
+    for (const [nr, v] of this.ansichten) if (!da.has(nr)) { v.weg(); this.ansichten.delete(nr); this.formen.delete(nr); anders = true; }
+    const land = s.land.join('|'), neuLand = land !== this.land; if (land !== this.land) { this.land = land; this.kamera.rahmen(rahmen(s.land)); anders = true; }
+    if (anders) this.sortieren(neuLand);
+  }
+  private sortieren(anders = false) {
+    const s = spiel.stand, p = LAND.parzelle, n = LAND.groesse / p, l = s.dinge.map(flaeche), fremd: string[] = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!s.land.includes(`${i},${j}`)) { fremd.push(`${i},${j}`); l.push({ id: `${i},${j}`, x0: i * p, x1: i * p + p, y0: j * p, y1: j * p + p }); }
+    const o = ordnen(l), t = new Map(o.map((f, i) => [f.id, 100 + i * 10])); this.ordnung = o.map((f, i) => ({ f, t: 100 + i * 10 }));
+    for (const [k, b] of this.wald) if (!fremd.includes(k)) { for (const im of b) im.destroy(); for (const n of this.nebel.get(k) ?? []) this.tweens.add({ targets: n, alpha: 0, scale: n.scale * 1.7, duration: 1400, onComplete: () => n.destroy() }); this.nebel.delete(k); this.winde = this.winde.filter((q) => q.active); this.wald.delete(k); }
+    for (const k of fremd) {
+      const z = wildnis(k), [i, j] = k.split(',').map(Number); if (!this.wald.has(k)) { this.wald.set(k, z.flatMap((q) => this.zier(q, 0, 0xc3d3cf))); this.nebel.set(k, this.nebelschwaden(i, j, k)); }
+      const b = this.wald.get(k)!; z.forEach((q, a) => b[a * 2].setDepth(t.get(k)! + 5 + ((q.x - i * p) - (q.y - j * p)) * .7));
+    }
+    if (this.zaun.length === 0 || anders) {
+      for (const im of this.zaun) im.destroy(); this.zaun = grenze(s.land).map((q) => { const m = bild(q.x, q.y); return gib(this.add.image(m.x, m.y, 'leer'), 'zaun', 1.02, q.laengs).setData('vorn', q.vorn); });
+      for (const k of fremd) if (landFrei(s, k)) { const [i, j] = k.split(',').map(Number), m = bild((i + .5) * p, (j + .5) * p); this.zaun.push(gib(this.add.image(m.x, m.y, 'leer'), 'verkauf', 1.25).setData('schild', 1)); }
+    }
+    this.raster.clear();
+    for (const d of s.dinge) {
+      const tief = t.get('d' + d.nr)!, v = this.ansichten.get(d.nr);
+      if (!v) this.ansichten.set(d.nr, ansicht(this, d, tief)); else if (v.t !== tief) v.umhaengen(tief);
+      if (d.beet !== undefined) this.raster.set(`${d.x},${d.y}`, d.nr);
+    }
+    this.zaunTiefe(); this.leben.leuchten();
+  }
+  /** Zaun und Schilder richten sich nach dem, was davor und dahinter steht */
+  private zaunTiefe() { for (const im of this.zaun) { const f = feldAn(im.x, im.y); const v = (im.getData('vorn') as number[] | null) ?? [0, 0]; f.x += v[0] * .009; f.y += v[1] * .009; im.setDepth(im.getData('schild') ? this.tiefeBei(f.x, f.y) + .1 : this.tiefeBei(f.x, f.y, .008)); } }
+  private nebelschwaden(i: number, j: number, k: string): Bild[] {
+    const p = LAND.parzelle, r = wuerfel(500 + i * 11 + j * 71); return Array.from({ length: 5 }, (_, n) => { const m = bild((i + .5 + (n % 2 ? .3 : -.3) * (n > 2 ? -1 : 1) * Number(n > 0)) * p, (j + .5 + (n % 3 - 1) * .3) * p); return this.add.image(m.x, m.y - 30, 'wolke').setScale(7 + r() * 2, 4 + r()).setAlpha(.17).setTint(0xeaf4ff).setDepth(29000).setData('x', m.x).setData('w', r() * 6).setName(k); });
+  }
+  /** Tiefe für eine Figur, die an diesem Punkt steht (in Feldern) */
+  tiefeBei(x: number, y: number, r = .05) {
+    const q = { id: '', x0: x - r, x1: x + r, y0: y - r, y1: y + r }; let t = 60;
+    for (const o of this.ordnung) if (o.t > t && q.x1 > o.f.x0 && q.y0 < o.f.y1) t = o.t; // steht darauf oder davor
+    return t + 9.8;
+  }
+  neuesLand(k: string) { const p = LAND.parzelle, [i, j] = k.split(',').map(Number), m = bild((i + .5) * p, (j + .5) * p); this.kamera.hin(m.x, m.y); for (let a = 0; a < 6; a++) { const q = bild((i + Math.random()) * p, (j + Math.random()) * p); this.time.delayedCall(150 + a * 130, () => this.funken(q.x, q.y - 20, 12)); } }
+  punkt = (nr: number) => { const d = dingVon(spiel.stand, nr); return d ? mitte(d) : { x: this.kamera.x, y: this.kamera.y }; };
+
+  // ---------- kleine Effekte ----------
+  federn(nr: number) {
     this.wecken();
-    for (const im of this.koerper.get(id) ?? []) {
+    for (const im of this.ansichten.get(nr)?.koerper ?? []) {
       if (im.getData('federt')) continue;
-      const x = im.scaleX, y = im.scaleY; im.setData('federt', true);
-      this.tweens.chain({ targets: im, tweens: [{ scaleX: x * 1.045, scaleY: y * .94, duration: 80 }, { scaleX: x * .98, scaleY: y * 1.035, duration: 100 }, { scaleX: x, scaleY: y, duration: 220, ease: 'Back.Out' }], onComplete: () => { im.setScale(x, y).setData('federt', false); } });
+      const x = im.getData('mx') as number, y = im.getData('my') as number; im.setData('federt', true);
+      this.tweens.chain({ targets: im, tweens: [{ scaleX: x * 1.045, scaleY: y * .94, duration: 80 }, { scaleX: x * .98, scaleY: y * 1.035, duration: 100 }, { scaleX: x, scaleY: y, duration: 220, ease: 'Back.Out' }], onComplete: () => { if (im.active) im.setScale(x, y).setData('federt', false); } });
     }
   }
   funken(x: number, y: number, n = 7) {
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.28, s = this.add.image(x, y, 'funke').setDepth(5000).setScale(.2 + Math.random() * .4).setBlendMode('ADD');
+      const a = Math.random() * 6.28, s = this.add.image(x, y, 'funke').setDepth(50000).setScale(.2 + Math.random() * .4).setBlendMode('ADD');
       this.tweens.add({ targets: s, x: x + Math.cos(a) * (20 + Math.random() * 40), y: y + Math.sin(a) * 24 - 20 - Math.random() * 25, alpha: 0, angle: 90, duration: 450 + Math.random() * 350, ease: 'Quad.Out', onComplete: () => s.destroy() });
     }
+  }
+  woelkchen(x: number, y: number, tiefe: number, mass = 1.1) {
+    const r = this.add.image(x + Math.random() * 8 - 4, y, 'wolke').setDepth(tiefe).setScale(.35).setAlpha(.75);
+    this.tweens.add({ targets: r, y: y - 60 - Math.random() * 25, x: r.x + 14 + Math.random() * 18, scale: mass, alpha: 0, duration: 1900, onComplete: () => r.destroy() });
   }
   wecken() { this.wach = performance.now(); }
 
   // ---------- Fingerbedienung ----------
-  feldBei(x: number, y: number): number {
-    const p = feldAn(x, y); return DINGE.find((d) => d.art === 'feld' && Math.abs(d.x - p.x) < .54 && Math.abs(d.y - p.y) < .54)?.nr ?? -1;
-  }
-  feldPunkt(nr: number) { const d = this.ding('feld' + nr); return bild(d.x, d.y); }
-  private reif = (nr: number) => { const b = spiel.stand.felder[nr]; return !!b && b.reif <= spiel.jetzt(); };
-  /** vorderstes Gebäude unter dem Finger */
-  private gebaeudeBei(x: number, y: number): Ding | undefined {
-    const t = DINGE.filter((d) => d.art !== 'feld' && d.art !== 'deko' && this.trifft(d, x, y));
-    return t.sort((a, b) => this.tiefe.get(b.id)! - this.tiefe.get(a.id)!)[0];
-  }
-  private trifft(d: Ding, x: number, y: number) {
-    const p = bild(d.x, d.y), f = feldAn(x, y);
-    if (Math.abs(f.x - d.x) < d.b / 2 && Math.abs(f.y - d.y) < d.b / 2) return true;
-    if (d.art === 'gehege') return Math.abs(x - p.x) < 74 && y > p.y - 240 && y < p.y; // Eierhaus samt Blase
-    const g = G[d.bild], [l, o, r, u] = g.sichtbar, s = g.mass, b = (r - l) * s * .1;
-    return x > p.x + (l - g.anker[0]) * s + b && x < p.x + (r - g.anker[0]) * s - b && y > p.y + (o - g.anker[1]) * s + 6 && y < p.y + (u - g.anker[1]) * s;
+  feldBei(x: number, y: number): number { const p = feldAn(x, y); return this.raster.get(`${Math.floor(p.x)},${Math.floor(p.y)}`) ?? -1; }
+  private reif = (nr: number) => { const b = dingVon(spiel.stand, nr)?.beet; return !!b && b.reif <= spiel.jetzt(); };
+  /** vorderstes Ding unter dem Finger */
+  dingBei(x: number, y: number): Ding | undefined {
+    let gut: Ansicht | undefined; for (const v of this.ansichten.values()) if ((!gut || v.t > gut.t) && v.trifft(x, y)) gut = v;
+    return gut?.d;
   }
   private ernten(nr: number) {
     if (nr < 0 || nr === this.letztesFeld || !this.reif(nr)) return;
     this.letztesFeld = nr;
-    const e = spiel.tu({ art: 'ernten', feld: nr }), p = this.feldPunkt(nr);
-    if (e.ok) { this.funken(p.x, p.y - 20); ui.fliegen(e.plus, p.x, p.y - 20); }
+    const e = spiel.tu({ art: 'ernten', ding: nr }), p = this.punkt(nr);
+    if (e.ok) { this.funken(p.x, p.y - 20); ui.fliegen(e.plus, p.x, p.y - 20, 0, e.ep); }
+  }
+  private voll = (d: Ding) => !!d.baum && d.baum.rest > 0 && d.baum.reif <= spiel.jetzt();
+  private pfluecken(d: Ding) {
+    if (d.nr === this.letztesFeld) return; this.letztesFeld = d.nr; const p = mitte(d), e = spiel.tu({ art: 'pfluecken', ding: d.nr });
+    if (e.ok) { this.federn(d.nr); this.funken(p.x, p.y - 70, 9); ui.fliegen(e.plus, p.x, p.y - 70, 0, e.ep); }
   }
   private ziel() {
     return {
       beruehrt: () => this.wecken(),
       greifen: (x: number, y: number) => {
-        ui.zu(); this.letztesFeld = -1; const g = this.gebaeudeBei(x, y), nr = this.feldBei(x, y);
+        ui.zu(); this.letztesFeld = -1; if (this.bau.an) return this.bau.greifen(x, y);
+        const g = this.dingBei(x, y), nr = this.feldBei(x, y);
+        if (g && this.voll(g)) { this.pfluecken(g); return true; }
         if (nr < 0 || g || !this.reif(nr)) return false;
         this.ernten(nr); return true;
       },
-      wischen: (x: number, y: number) => this.ernten(this.feldBei(x, y)),
-      loslassen: () => { this.letztesFeld = -1; },
+      wischen: (x: number, y: number) => { if (this.bau.an) this.bau.ziehen(x, y); else { this.ernten(this.feldBei(x, y)); const g = this.dingBei(x, y); if (g && this.voll(g)) this.pfluecken(g); } },
+      loslassen: () => { this.letztesFeld = -1; this.bau.loslassen(); },
+      halten: (x: number, y: number) => {
+        if (this.bau.an) return false;
+        const nr = this.feldBei(x, y), d = this.dingBei(x, y) ?? (nr >= 0 ? dingVon(spiel.stand, nr) : undefined);
+        if (!d || objekt(d.typ)?.hindernis) return false;
+        this.bau.start(); this.bau.nimm(d.nr); return this.bau.greifen(x, y);
+      },
       tippen: (x: number, y: number) => {
-        const g = this.gebaeudeBei(x, y), nr = this.feldBei(x, y);
-        if (nr >= 0 && !g) { const p = this.feldPunkt(nr); spiel.stand.felder[nr] ? ui.zeit(nr, p.x, p.y - 34) : ui.saat(nr, p.x, p.y); return; }
-        if (!g) return;
-        this.federn(g.id);
-        if (g.art === 'gehege') this.gehege(g); else if (g.art === 'muehle' || g.art === 'baeckerei') this.werk(g.art);
-        else if (g.art === 'speicher') ui.lager(); else if (g.art === 'tafel') ui.tafel();
+        if (this.bau.an) { this.bau.tippen(x, y); return; }
+        if (this.rand.tippen(x, y)) return;
+        const d = this.dingBei(x, y), nr = this.feldBei(x, y);
+        if (nr >= 0 && !d) { const p = this.punkt(nr); dingVon(spiel.stand, nr)?.beet ? ui.zeit(nr, p.x, p.y - 34) : ui.saat(nr, p.x, p.y); return; }
+        if (d) { this.federn(d.nr); this.antippen(d); return; }
+        const f = feldAn(x, y), p = LAND.parzelle, l = `${Math.floor(f.x / p)},${Math.floor(f.y / p)}`; if (f.x >= 0 && f.y >= 0 && f.x < LAND.groesse && f.y < LAND.groesse && !spiel.stand.land.includes(l)) landFrei(spiel.stand, l) ? ui.landKaufen(l) : ui.melden('Kaufe zuerst das Land daneben.');
       },
     };
   }
-  private werk(w: Werk) {
-    if (!fertige(spiel.stand.werke[w], spiel.jetzt()).length) { ui.werk(w); return; }
-    const e = spiel.tu({ art: 'abholen', werk: w }), p = bild(this.ding(w).x, this.ding(w).y);
-    if (e.ok) { this.funken(p.x, p.y + 30, 10); ui.fliegen(e.plus, p.x, p.y + 20); }
+  private antippen(d: Ding) {
+    const p = mitte(d);
+    if (d.bau) {
+      if (d.bau.fertig > spiel.jetzt()) { ui.baustelle(d.nr, p.x, p.y - 60); return; }
+      const e = spiel.tu({ art: 'richtfest', ding: d.nr }); if (e.ok) { this.funken(p.x, p.y - 60, 26); ui.fliegen({}, p.x, p.y - 60, 0, e.ep); ui.melden(`${objekt(d.typ)!.name} ist fertig!`); } return;
+    }
+    if (objekt(d.typ)?.hindernis) { ui.hindernis(d.nr, p.x, p.y - (d.typ === 'wildbaum' ? 100 : 50)); return; }
+    if (d.baum) { d.baum.rest > 0 ? ui.wartezeit(d.nr, WAREN[BAEUME[objekt(d.typ)!.baum!].frucht as Ware].name, (q) => q.baum && { ab: q.baum.ab, fertig: q.baum.reif }, p.x, p.y - 100) : ui.verdorrt(d.nr, p.x, p.y - 100); return; }
+    if (d.honig !== undefined) { this.honig(d); return; }
+    if (objekt(d.typ)?.gruppe === 'deko') { if (!objekt(d.typ)!.weg) { this.funken(p.x, p.y - 34, 6); klang.spiele(d.typ === 'brunnen' ? 'wasser' : 'herz'); } return; }
+    if (objekt(d.typ)?.haustier) { this.haustier(d); return; }
+    if (tierArt(d)) this.gehege(d); else if (d.arbeit) this.werk(d);
+    else if (d.typ === 'haus') ui.lager('lager'); else if (d.typ === 'kornspeicher') ui.lager('ernte'); else if (d.typ === 'tafel') ui.tafel(); else if (d.typ === 'marktstand') ui.markt(); else if (d.typ === 'mine') ui.mine(d.nr); else if (d.typ === 'botenbaum') this.botin(d);
   }
-  private gehege(g: Ding) {
-    const s = spiel.stand, jetzt = spiel.jetzt(), reif = s.huehner.flatMap((h, i) => (h && h.fertig <= jetzt ? [i] : []));
+  private botin(d: Ding) {
+    const p = mitte(d), b = spiel.stand.botin, j = spiel.jetzt();
+    if (b.weg && b.weg.fertig > j) { ui.wartezeit(d.nr, 'Botin Fenja ist unterwegs', () => spiel.stand.botin.weg, p.x, p.y - 130); return; }
+    if (b.weg) { const e = spiel.tu({ art: 'botinHolen' }); if (e.ok) { this.funken(p.x, p.y - 30, 12); ui.fliegen(e.plus, p.x, p.y - 30); } return; }
+    if (b.ruhe && b.ruhe.fertig > j) { ui.wartezeit(d.nr, 'Botin Fenja ruht sich aus', () => spiel.stand.botin.ruhe, p.x, p.y - 130); return; }
+    ui.botin();
+  }
+  private honig(d: Ding) {
+    const p = mitte(d); if (d.honig && d.honig.fertig > spiel.jetzt()) { ui.wartezeit(d.nr, 'Honig', (q) => q.honig, p.x, p.y - 90); return; }
+    const e = spiel.tu({ art: 'honig', ding: d.nr }); if (e.ok) { this.funken(p.x, p.y - 50, 8); if (e.ep) ui.fliegen(e.plus, p.x, p.y - 50, 0, e.ep); }
+  }
+  private haustier(d: Ding) {
+    const i = HAUSTIERE[objekt(d.typ)!.haustier!], v = this.ansichten.get(d.nr) as HaustierAnsicht, h = v.herz(); if (d.ruhe && d.ruhe.fertig > spiel.jetzt()) { ui.wartezeit(d.nr, `${i.name} ist satt`, (q) => q.ruhe, h.x, h.y - 40); return; }
+    const e = spiel.tu({ art: 'verwoehnen', ding: d.nr }); if (e.ok) { ui.fliegen({}, h.x, h.y, 0, e.ep); this.funken(h.x, h.y, 14); ui.minus(i.futter as Ware, i.menge, h.x, h.y - 20); ui.melden(`${i.name} freut sich!`); }
+  }
+  private werk(d: Ding) {
+    if (!fertige(d.arbeit, spiel.jetzt()).length) { ui.werk(d.nr); return; }
+    const e = spiel.tu({ art: 'abholen', ding: d.nr }), p = mitte(d);
+    if (e.ok) { this.funken(p.x, p.y + 30, 10); ui.fliegen(e.plus, p.x, p.y + 20, 0, e.ep); }
+  }
+  private gehege(d: Ding) {
+    const v = this.ansichten.get(d.nr) as GehegeAnsicht, jetzt = spiel.jetzt(), t = d.tiere ?? [], art = TIERE[tierArt(d)!], p = mitte(d);
+    const reif = t.flatMap((h, i) => (h && h.fertig <= jetzt ? [i] : []));
     if (reif.length) {
-      for (const i of reif) { const h = this.huehner[i], e = spiel.tu({ art: 'ei', huhn: i }); if (!e.ok) return; this.funken(h.ei.x, h.ei.y); ui.fliegen(e.plus, h.ei.x, h.ei.y, i * 90); }
+      for (const [n, i] of reif.entries()) { const g = v.gabePunkt(i), e = spiel.tu({ art: 'einsammeln', ding: d.nr, tier: i }); if (!e.ok) return; this.funken(g.x, g.y); ui.fliegen(e.plus, g.x, g.y, n * 90, e.ep); }
       return;
     }
-    const hungrig = s.huehner.flatMap((h, i) => (h ? [] : [i])), p = bild(g.x, g.y);
-    if (!hungrig.length) { ui.zeitGehege(p.x, p.y - 60); return; }
+    const hungrig = t.flatMap((h, i) => (h ? [] : [i])), futter = art.futter as Ware;
+    if (!hungrig.length) { ui.gehege(d.nr); return; }
     let satt = 0;
     for (const i of hungrig) {
-      if (satt && !hat(spiel.stand, 'futter')) break;
-      if (!spiel.tu({ art: 'fuettern', huhn: i }).ok) break;
-      satt++; const h = this.huehner[i]; this.tweens.add({ targets: h, t: h.t + 14, duration: 900 }); this.funken(h.im.x, h.im.y - 20, 4);
+      if (satt && !hat(spiel.stand, futter)) break;
+      if (!spiel.tu({ art: 'fuettern', ding: d.nr, tier: i }).ok) break;
+      satt++; v.freude(i); const q = v.tierPunkt(i); this.funken(q.x, q.y, 4);
     }
-    if (satt) ui.minus('futter', satt, p.x, p.y - 30);
+    if (satt) ui.minus(futter, satt, p.x, p.y - 30);
+  }
+  /** freier Platz, möglichst dort, wo der Spieler gerade hinschaut */
+  platzNahe(typ: Typ, x = this.kamera.x, y = this.kamera.y): { x: number; y: number } | null {
+    const p = feldAn(x, y), b = kantenlaengeVon(typ); let gut: { x: number; y: number } | null = null, weit = Infinity;
+    for (let i = 0; i <= LAND.groesse - b; i++) for (let j = 0; j <= LAND.groesse - b; j++) { const w = (i + b / 2 - p.x) ** 2 + (j + b / 2 - p.y) ** 2; if (w < weit && frei(spiel.stand, i, j, b)) { weit = w; gut = { x: i, y: j }; } }
+    return gut;
   }
 
   // ---------- jeder Bildschritt ----------
@@ -144,58 +228,9 @@ export class Farm extends Phaser.Scene {
     if (loop.fpsLimit !== soll) { loop.fpsLimit = soll; loop.hasFpsLimit = true; loop._limitRate = 1000 / soll; }
     const c = this.cameras.main; c.setZoom(this.kamera.zoom * this.dpr); c.centerOn(this.kamera.x, this.kamera.y);
     const s = spiel.stand, jetzt = spiel.jetzt();
-    this.pflanzen.forEach((p, i) => {
-      const b = s.felder[i], st = b ? stufe(b, jetzt) : 0;
-      if (st !== p.st || (b?.pflanze ?? '') !== p.art) {
-        p.st = st; p.art = b?.pflanze ?? ''; p.im.setVisible(!!b);
-        if (b) { const n = `${b.pflanze}_${st}`, m = G[n].mass; p.im.setTexture(n).setScale(m, m * .6); this.tweens.add({ targets: p.im, scaleY: m, duration: 380, ease: 'Back.Out' }); }
-      }
-      p.im.rotation = st > 1 ? Math.sin(zeit / 900 + i) * .012 * st : 0;
-    });
-    for (const l of this.koerper.values()) { const w = l[0].getData('wind'); if (w !== undefined) l[0].rotation = Math.sin(zeit / 1500 + w) * .009; }
-    this.huehnerLaufen(zeit, dt, jetzt);
-    for (const w of ['muehle', 'baeckerei'] as const) this.werkstatt(w, zeit, dt, jetzt);
-    const da = s.huehner.some((h) => h && h.fertig <= jetzt), leer = s.huehner.some((h) => !h);
-    this.blase('gehege', da ? 's_ei' : leer ? 's_futter' : '', zeit, 186);
-    this.blase('tafel', s.auftraege.some((a) => a.ab <= jetzt && Object.entries(a.posten).every(([w, n]) => hat(s, w as Ware) >= n!)) ? 's_muenze' : '', zeit, 120);
-    ui.schritt();
-  }
-  private blase(id: string, ware: string, zeit: number, hoch: number) {
-    let b = this.blasen.get(id); const d = this.ding(id), p = bild(d.x, d.y);
-    if (!b) { b = { b: this.setze('blase', p.x, p.y - hoch, 4000), s: this.setze('s_muenze', p.x, p.y - hoch, 4001, .58), ware: '?' }; this.blasen.set(id, b); }
-    if (b.ware !== ware) { b.ware = ware; b.b.setVisible(!!ware); b.s.setVisible(!!ware); if (ware) b.s.setTexture(ware); }
-    const y = p.y - hoch + Math.sin(zeit / 420) * 3; b.b.y = y; b.s.y = y - 35;
-  }
-  private werkstatt(w: Werk, zeit: number, dt: number, jetzt: number) {
-    const l = spiel.stand.werke[w], fertig = fertige(l, jetzt), d = this.ding(w), p = bild(d.x, d.y), t = this.tiefe.get(w)!;
-    // Fertiges liegt sichtbar vor dem Gebäude
-    fertig.forEach((x, i) => {
-      let im = this.fertigBilder[w][i];
-      if (!im) { im = this.fertigBilder[w][i] = this.setze('s_brot', p.x + 24 + i * 33, p.y + 62 - i * 14, t + 2 + i * .1, .62); im.setData('ware', ''); }
-      if (im.getData('ware') !== x.ware) { im.setTexture('s_' + x.ware).setData('ware', x.ware).setVisible(true).setScale(0); this.tweens.add({ targets: im, scale: .62 * .25, duration: 350, ease: 'Back.Out' }); }
-      im.y = p.y + 58 - i * 14 - Math.abs(Math.sin(zeit / 380 + i * .5)) * 5;
-    });
-    this.fertigBilder[w].slice(fertig.length).forEach((im) => im.setVisible(false).setData('ware', ''));
-    if (l.length <= fertig.length) return;
-    // bei der Arbeit: sanftes Schnaufen und Dampf oder Mehlstaub
-    const im = this.koerper.get(w)![0], m = G[w].mass;
-    if (!im.getData('federt')) im.setScale(m * (1 - Math.sin(zeit / 260) * .005), m * (1 + Math.sin(zeit / 260) * .009));
-    if ((this.rauch += dt) < 260) return;
-    this.rauch = 0; const [x, y] = w === 'baeckerei' ? [p.x + 77, p.y - 168] : [p.x + 10, p.y - 40];
-    const r = this.add.image(x + Math.random() * 8 - 4, y, 'wolke').setDepth(t + 3).setScale(.35).setAlpha(.75);
-    this.tweens.add({ targets: r, y: y - 60 - Math.random() * 25, x: r.x + 14 + Math.random() * 18, scale: 1.1, alpha: 0, duration: 1900, onComplete: () => r.destroy() });
-  }
-  private huehnerLaufen(zeit: number, dt: number, jetzt: number) {
-    const g = this.ding('gehege'), t0 = this.tiefe.get('gehege')!, m = G.huhn.mass * .8;
-    this.huehner.forEach((h, i) => {
-      const dx = h.zx - h.x, dy = h.zy - h.y, weg = Math.hypot(dx, dy); let huepf = 0, neig = 0;
-      if (weg > .03) { const v = Math.min(weg, dt * .00055); h.x += dx / weg * v; h.y += dy / weg * v; h.t += dt * .013; huepf = Math.abs(Math.sin(h.t)) * 5; neig = Math.sin(h.t) * .05; if (Math.abs(dx + dy) > .02) h.links = dx + dy < 0; }
-      else if ((h.ruhe -= dt) < 0) { h.ruhe = 900 + Math.random() * 3200; h.zx = -.95 + Math.random() * 1.9; h.zy = -1.05 + Math.random() * .85; }
-      else if ((zeit / 1000 + i * 1.7) % 4 < .9) neig = Math.sin(zeit / 90) * .10 + .16 * (h.links ? -1 : 1); // picken
-      const p = bild(g.x + h.x, g.y + h.y); h.im.setPosition(p.x, p.y - huepf).setRotation(neig).setScale(h.links ? -m : m, m).setDepth(t0 + 4 + (h.x - h.y) * .5);
-      h.schatten.setPosition(p.x, p.y).setDepth(t0 + 1);
-      const b = spiel.stand.huehner[i], da = !!b && b.fertig <= jetzt;
-      if (da !== h.ei.visible) { h.ei.setVisible(da).setDepth(t0 + 4 + (EIER[i][0] - EIER[i][1]) * .5).setScale(0); if (da) this.tweens.add({ targets: h.ei, scale: .09, duration: 350, ease: 'Back.Out' }); }
-    });
+    for (const v of this.ansichten.values()) if (v.da) v.schritt(zeit, dt, jetzt, s);
+    for (const im of this.winde) im.rotation = Math.sin(zeit / 1500 + (im.getData('wind') as number)) * .009;
+    for (const l of this.nebel.values()) for (const n of l) n.x = (n.getData('x') as number) + Math.sin(zeit / 5200 + (n.getData('w') as number)) * 26;
+    this.rand.schritt(zeit, dt, jetzt, s); this.leben.schritt(zeit, dt); this.bau.schritt(zeit); ui.schritt();
   }
 }

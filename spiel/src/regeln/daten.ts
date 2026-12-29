@@ -1,35 +1,29 @@
-// ALLE Zahlen des Spiels an einer Stelle. Zeiten in Sekunden.
-export type Ware = 'weizen' | 'karotte' | 'ei' | 'mehl' | 'futter' | 'brot' | 'kuchen';
-export type Pflanze = 'weizen' | 'karotte';
-export type Werk = 'muehle' | 'baeckerei';
-export type Menge = Partial<Record<Ware, number>>;
+// Alle Zahlen des Spiels: die großen Listen liegen im Ordner daten, der Rest steht hier. Zeiten in Sekunden.
+import type { Menge } from './daten/waren';
+export * from './daten/waren';
+export { PFLANZEN, type PflanzeInfo } from './daten/pflanzen';
+export { PRODUKTE, WERKE, SCHLANGE, MEISTER, rezepte, type Werk, type ProduktInfo } from './daten/werke';
+export * from './daten/tiere';
+export * from './daten/baeume';
+export * from './daten/material';
+export * from './daten/stufen';
+export * from './daten/objekte';
+export * from './daten/land';
+export * from './daten/handel';
+export * from './daten/belohnungen';
+export * from './daten/helfer';
+export * from './daten/deko';
+export * from './daten/aufgaben';
+export * from './daten/fische';
 
-export const WAREN: Record<Ware, { name: string; einzahl?: string; wert: number }> = {
-  weizen: { name: 'Weizen', wert: 2 },
-  karotte: { name: 'Möhren', einzahl: 'Möhre', wert: 5 },
-  ei: { name: 'Eier', einzahl: 'Ei', wert: 11 },
-  mehl: { name: 'Mehl', wert: 8 },
-  futter: { name: 'Hühnerfutter', wert: 0 },
-  brot: { name: 'Brot', wert: 22 },
-  kuchen: { name: 'Möhrenkuchen', wert: 48 },
-};
-export const PFLANZEN: Record<Pflanze, { dauer: number; ernte: number; saat: number }> = {
-  weizen: { dauer: 25, ernte: 3, saat: 0 }, // Weizen ist immer kostenlos, so steckt man nie fest
-  karotte: { dauer: 60, ernte: 2, saat: 2 },
-};
-export interface Rezept { ware: Ware; anzahl: number; braucht: Menge; dauer: number }
-export const WERKE: Record<Werk, { name: string; plaetze: number; rezepte: Rezept[] }> = {
-  muehle: { name: 'Zauberbaum-Mühle', plaetze: 4, rezepte: [
-    { ware: 'mehl', anzahl: 1, braucht: { weizen: 3 }, dauer: 15 },
-    { ware: 'futter', anzahl: 3, braucht: { weizen: 2, karotte: 1 }, dauer: 20 },
-  ] },
-  baeckerei: { name: 'Brioche-Bäckerei', plaetze: 4, rezepte: [
-    { ware: 'brot', anzahl: 1, braucht: { mehl: 2 }, dauer: 30 },
-    { ware: 'kuchen', anzahl: 1, braucht: { mehl: 1, karotte: 2, ei: 1 }, dauer: 60 },
-  ] },
-};
-export const HUEHNER = { anzahl: 3, dauer: 45 };
-export const FELDER = 6;
-export const LAGER = { start: 50, jeStufe: 25, kosten: (stufe: number) => 120 * stufe };
-export const TAFEL = { plaetze: 3, neuNachLiefern: 4, neuNachAblehnen: 12 };
-export const START: { muenzen: number; lager: Menge } = { muenzen: 20, lager: { weizen: 4, karotte: 2, futter: 3 } };
+/** Kornspeicher und Lagerhaus wachsen getrennt. stueck = so viel braucht man von jedem der drei Baumaterialien */
+export const LAGER = { start: 50, jeStufe: 25, stueck: (stufe: number) => Math.min(15, stufe) };
+export type Speicher = 'ernte' | 'lager';
+export const TAFEL = { plaetze: (stufe: number) => Math.min(9, 3 + Math.floor(stufe / 2)), neuNachLiefern: 4, neuNachAblehnen: (stufe: number) => Math.min(300, 6 + 6 * stufe), /** so oft liegt ein seltenes Extra bei */ extra: .16 };
+/** Der Schneckenkarren bringt eine Bestellung weg und kommt mit dem Lohn zurück. */
+export const KARREN = { dauer: (stufe: number) => Math.min(120, 6 + 3 * stufe) };
+/** Lieferschiff: bleibt eine Weile am Steg, will Kisten gefüllt haben und kommt später wieder. */
+export const SCHIFF = { ab: 12, bleibt: 14 * 3600, pause: 3 * 3600, sorten: 3, jeSorte: 3, /** Anteil vom Warenwert je Kiste und als Bonus für alle */ kiste: .75, bonus: .7, splitter: 2, material: 2 };
+export const START: { muenzen: number; splitter: number; lager: Menge } = { muenzen: 20, splitter: 5, lager: { weizen: 4, karotte: 2, futter: 3 } };
+export const SPLITTER = { /** ein Sternensplitter überspringt so viele Sekunden */ sekunden: 480 };
+export * from './daten/neu';

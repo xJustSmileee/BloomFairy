@@ -7,12 +7,19 @@ export function hinter(a: Flaeche, b: Flaeche): boolean {
   const ja = a.x1 <= b.x0 + E || a.y0 >= b.y1 - E, nein = b.x1 <= a.x0 + E || b.y0 >= a.y1 - E;
   return ja && !nein;
 }
-/** von hinten nach vorn sortiert */
+/** von hinten nach vorn sortiert. Jedes Paar wird nur einmal verglichen, so bleibt es auch bei großen Farmen schnell. */
 export function ordnen(l: Flaeche[]): Flaeche[] {
-  const rest = [...l].sort((a, b) => tiefe(a) - tiefe(b) || (a.id < b.id ? -1 : 1)), aus: Flaeche[] = [];
-  while (rest.length) {
-    const i = Math.max(0, rest.findIndex((f) => !rest.some((g) => g !== f && hinter(g, f))));
-    aus.push(...rest.splice(i, 1));
+  const f = [...l].sort((a, b) => tiefe(a) - tiefe(b) || (a.id < b.id ? -1 : 1)), n = f.length;
+  const warten = new Array<number>(n).fill(0), davor: number[][] = f.map(() => []), fertig = new Array<boolean>(n).fill(false), aus: Flaeche[] = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    if (hinter(f[i], f[j])) { davor[i].push(j); warten[j]++; } else if (hinter(f[j], f[i])) { davor[j].push(i); warten[i]++; }
+  }
+  let erstes = 0;
+  while (aus.length < n) {
+    while (fertig[erstes]) erstes++;
+    let i = erstes; while (i < n && (fertig[i] || warten[i] > 0)) i++;
+    if (i === n) i = erstes; // Ringschluss kann nur bei überlappenden Flächen vorkommen
+    fertig[i] = true; aus.push(f[i]); for (const j of davor[i]) warten[j]--;
   }
   return aus;
 }
