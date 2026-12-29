@@ -43,11 +43,11 @@ Nach jedem Paket: Tests, Typprüfung, Build, im Browser in Handygröße ansehen,
 Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spielern. Dafür braucht es einen Server und die Freigabe des Nutzers.
 
 ## Zum Schluss: ganzer Code auf Fehler prüfen
-- [ ] Regeln: Zufallsbots spielen viele simulierte Tage in jedem Levelbereich, niemand bleibt stecken, keine negativen Mengen, keine doppelten Belohnungen, Zeit rückwärts und lange Pausen.
-- [ ] Umwandlung aller alten Spielstände, kaputte Stände, voller Speicher.
-- [ ] Wirtschaft: Fortschritt pro Level und Verdienst prüfen, keine Endlosgewinne durch Kaufen und Verkaufen.
-- [ ] Anzeige: jedes Menü in 932 x 430 und kleiner, nichts überlappt, keine Konsolenfehler, Zeichenreihenfolge, Speicherverbrauch und Bildrate mit großer Farm.
-- [ ] Gefundene Fehler beheben und mit einem Test absichern. Ergebnis unten eintragen, auch was nicht getestet werden konnte.
+- [x] Regeln: Zufallsbots spielen viele simulierte Tage in jedem Levelbereich, niemand bleibt stecken, keine negativen Mengen, keine doppelten Belohnungen, Zeit rückwärts und lange Pausen.
+- [x] Umwandlung aller alten Spielstände, kaputte Stände, voller Speicher.
+- [x] Wirtschaft: Fortschritt pro Level und Verdienst prüfen, keine Endlosgewinne durch Kaufen und Verkaufen.
+- [x] Anzeige: jedes Menü in 932 x 430 und kleiner, nichts überlappt, keine Konsolenfehler, Zeichenreihenfolge, Speicherverbrauch und Bildrate mit großer Farm.
+- [x] Gefundene Fehler beheben und mit einem Test absichern. Ergebnis unten eintragen, auch was nicht getestet werden konnte.
 
 ## Protokoll
 (pro Paket eine Zeile: Datum, was drin ist, was offen ist)
@@ -69,3 +69,8 @@ Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spiel
 - 2026-12-28, Paket 16: Ein Farmtag dauert 24 Minuten mit Abendrot, Nacht, leuchtenden Laternen und Glühwürmchen. Sonne, Wolken, Regen oder Schnee, Blätter je nach Jahreszeit, Schmetterlinge, schlafende Tiere. Alle Geräusche und die leise Musik entstehen im Programm. Einstellungen für Ton, Musik, Tag und Nacht, Wetter. Offen: Klang nur technisch geprüft (kein Übersteuern), nicht mit Ohren und nicht auf dem iPhone.
 - 2026-12-28, Paket 17: Marlene begleitet neue Spieler mit kurzen Sätzen und einem Pfeil durch Säen, Ernten, Mahlen, Liefern, Füttern und Einkaufen (überspringt Bekanntes, abschaltbar), dazu Hinweise beim Aufstieg und 15 Hilfekarten unter „Farm“. Fünf Wochenaufgaben ab Level 4, Fertiges wird immer gutgeschrieben. Vier Jahreszeitenfeste mit je acht Preisen und eigener Deko, Gesammeltes verfällt nie.
 - 2026-12-28, Paket 18: Angelsee mit Fischer Ole hinter der Straße, ab Level 13. Köder wachsen nach, beim Biss zieht man im grünen Bereich. Acht Fische, Fischbuch mit Rekorden, zwei Fischgerichte, zwei neue Erfolge. Spielstand Version 8. Offen: ob das Tempo beim Ziehen mit dem Finger angenehm ist, muss auf dem iPhone probiert werden.
+- 2026-12-29, Schlussprüfung Regeln: Alle Spielregeln noch einmal gelesen. Neue Dauertests: wildes Tippen mit unsinnigen Angaben und Zeitsprüngen, simulierte Tage ab Level 1, 15, 30 und 48, doppelte Belohnungen. Gefunden und behoben: Bestellungen für Waren, deren Zutaten man noch gar nicht herstellen kann (Butter ohne Mondkuh), Absturz beim Graben mit beschädigtem Spielstand, ungültige Namen bei Saat und Rezepten.
+- 2026-12-29, Schlussprüfung Spielstände: Einzelne kaputte Stellen werden jetzt repariert, statt die ganze Farm zu verwerfen. Zusätzlich gibt es eine Sicherung vom letzten guten Stand. Wird die Uhr mitten im Spiel zurückgestellt, wandern die Wartezeiten sofort mit. Kann das Handy nicht speichern, kommt eine Warnung.
+- 2026-12-29, Schlussprüfung Wirtschaft: Ein fleißiger Testspieler (fünfmal eine Viertelstunde am Tag) ist nach einem Tag etwa Level 11, nach einer Woche 22, nach zwei Wochen 26. Land in späten Leveln wurde günstiger. Einkaufen kostet immer mehr, als ein Verkauf bringt.
+- 2026-12-29, Schlussprüfung Anzeige: Jedes Menü und jede Seite in 932 x 430, 844 x 390 und 667 x 375 geprüft. Zu hohe Fenster werden jetzt automatisch verkleinert, lange Wörter getrennt, die Kopfleiste überlappt auf kleinen Handys nicht mehr. Bauleiste blieb stehen, wenn beim Weiterbauen kein Platz mehr war: behoben. Große Farm mit 576 Dingen: 0,5 Tausendstelsekunden Rechenzeit je Bild, rund 290 MB Bildspeicher, nach 25 Runden Menüs öffnen und Umbauen kein Anwachsen. Gebaute Fassung läuft ohne Fehler.
+- Nicht prüfbar in der Cloud: echtes iPhone (Bildrate, Fingergefühl, Safari), Klang mit Ohren, wirklich vergangene Tage. Gebäude und Figuren aus der Cloud sind Platzhalter, siehe `spiel/GRAFIKLISTE.md`.

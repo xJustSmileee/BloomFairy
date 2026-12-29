@@ -1,5 +1,5 @@
 // Aufbau des Spielstands und kleine Helfer zum Nachschlagen. Hier wird nichts verändert.
-import { BAEUME, BIENEN, FISCHE, LAGER, LAND, MATERIAL, MEISTER, PFLANZEN, PRODUKTE, SCHLANGE, SCHOEN, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type AufgabenArt, type Fisch, type Menge, type Pflanze, type Produkt, type Saison, type Speicher, type Tier, type Typ, type Ware, type Werk } from './daten';
+import { BAEUME, BIENEN, FISCHE, LAGER, LAND, MATERIAL, MEISTER, MINE, PFLANZEN, PRODUKTE, SCHLANGE, SCHOEN, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type AufgabenArt, type Fisch, type Menge, type Pflanze, type Produkt, type Saison, type Speicher, type Tier, type Typ, type Ware, type Werk } from './daten';
 
 export interface Zeit { ab: number; fertig: number }
 export interface Beet { pflanze: Pflanze; ab: number; reif: number }
@@ -73,14 +73,18 @@ export const imBau = (d: Ding) => !!d.bau;
 export const gehegePlatz = (s: { stufe: number }, t: Tier) => Math.min(6, 3 + Math.floor(Math.max(0, s.stufe - TIERE[t].ab) / 6));
 export const objektVon = (d: Ding) => objekt(d.typ);
 export const tierArt = (d: Ding): Tier | undefined => objekt(d.typ)?.tier;
-/** kann der Spieler diese Ware gerade selbst herstellen? */
-export function moeglich(s: Stand, w: Ware): boolean {
-  if (WAREN[w].ab > s.stufe) return false;
-  for (const [t, i] of Object.entries(TIERE)) if (i.gibt === w) return s.dinge.some((d) => !d.bau && tierArt(d) === t && !!d.tiere?.length);
-  for (const [b, i] of Object.entries(BAEUME)) if (i.frucht === w) return s.dinge.some((d) => d.typ === b && d.baum!.rest > 0);
-  if (w in FISCHE) return !!s.see.buch[w as Fisch]; if ((w === 'grillfisch' && !s.see.buch.silberling) || (w === 'fischsuppe' && !s.see.buch.moorbarsch)) return false;
-  if (w === 'honig') return s.dinge.some((d) => d.honig !== undefined);
-  const p = PRODUKTE[w as Produkt]?.werk; if ((p === 'schmelze' || p === 'goldschmied') && !gebaut(s, 'mine')) return false; return !p || s.dinge.some((d) => !d.bau && objekt(d.typ)?.werk === p);
+const TIER_VON = Object.fromEntries(Object.entries(TIERE).map(([t, i]) => [i.gibt, t])), BAUM_VON = Object.fromEntries(Object.entries(BAEUME).map(([b, i]) => [i.frucht, b])), ERZE = new Set<string>(MINE.funde.map((f) => f.ware));
+/** Kann der Spieler diese Ware gerade selbst herstellen, mit allen Zutaten? gemerkt = schon beantwortete Waren, wenn man viele auf einmal fragt. */
+export function moeglich(s: Stand, w: Ware, gemerkt = new Map<Ware, boolean>()): boolean {
+  const alt = gemerkt.get(w); if (alt !== undefined) return alt; let ja = WAREN[w].ab <= s.stufe; const p = PRODUKTE[w as Produkt];
+  if (!ja) ja = false;
+  else if (p) ja = s.dinge.some((d) => !d.bau && objekt(d.typ)?.werk === p.werk) && eintraege(p.braucht as Menge).every(([z]) => moeglich(s, z, gemerkt));
+  else if (TIER_VON[w]) ja = s.dinge.some((d) => !d.bau && tierArt(d) === TIER_VON[w] && !!d.tiere?.length);
+  else if (BAUM_VON[w]) ja = s.dinge.some((d) => d.typ === BAUM_VON[w] && d.baum!.rest > 0);
+  else if (w in FISCHE) ja = !!s.see.buch[w as Fisch];
+  else if (ERZE.has(w)) ja = gebaut(s, 'mine');
+  else if (w === 'honig') ja = s.dinge.some((d) => d.honig !== undefined);
+  gemerkt.set(w, ja); return ja;
 }
 
 // ---------- Platz auf der Farm ----------

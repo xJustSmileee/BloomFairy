@@ -15,7 +15,7 @@ function neueZeitung(s: Stand): Anzeige[] {
 }
 export const markt: Regeln<MarktAktion> = {
   anbieten(k, a) {
-    if (!gebaut(k.s, 'marktstand') || !WAREN[a.ware] || !verkaeuflich(a.ware) || !Number.isInteger(a.menge) || a.menge < 1 || a.menge > MARKT.menge || !Number.isInteger(a.preis)) return 'ungueltig';
+    if (!gebaut(k.s, 'marktstand') || !Object.hasOwn(WAREN, a.ware) || !verkaeuflich(a.ware) || !Number.isInteger(a.menge) || a.menge < 1 || a.menge > MARKT.menge || !Number.isInteger(a.preis)) return 'ungueltig';
     const p = preisSpanne(a.ware, a.menge); if (a.preis < p.von || a.preis > p.bis) return 'ungueltig';
     if (k.s.markt.angebote.length >= k.s.markt.plaetze) return 'schlangeVoll';
     const nein = k.raus({ [a.ware]: a.menge }); if (nein) return nein;

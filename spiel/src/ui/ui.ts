@@ -29,7 +29,7 @@ import { werkFenster } from './fenster/werk';
 type Gut = Extract<Ergebnis, { ok: true }>;
 
 class Ui {
-  farm!: Farm; private fenster: Fenster | null = null; private bild = ''; private takt = 0; private meldeZeit = 0; private aufstiege: number[] = []; private seite = new Map<string, number>();
+  farm!: Farm; private fenster: Fenster | null = null; private bild = ''; private takt = 0; private meldeZeit = 0; private aufstiege: number[] = []; private gewarnt = false; private seite = new Map<string, number>();
   private chip: { ende: () => number; ab: number; text: string; x: number; y: number; bis: number; ding?: number; mehr?: string } | null = null;
   private marlene = new Einfuehrung(); private hinweis = ''; private ziehen: { p: Pflanze; id: number; x: number; y: number; weit: boolean; feld: number; gesaet: number; rolle: number } | null = null;
 
@@ -45,7 +45,7 @@ class Ui {
     $('#fenster').addEventListener('click', (e) => this.klick(e)); $('#fenster').addEventListener('scroll', (e) => this.geblaettert(e.target as HTMLElement), true);
     $('#bauleiste').addEventListener('click', (e) => this.bauKlick(e)); $('#chip').addEventListener('click', (e) => this.chipKlick(e));
     $('#ui').addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button')) klang.spiele('tipp'); }, true); klang.start();
-    this.saatZiehen();
+    this.saatZiehen(); addEventListener('resize', () => { this.passen(); this.zeichnen(true); });
     spiel.beiAenderung((a, e) => { if (a && e) this.geaendert(a, e); });
     this.kopf();
   }
@@ -66,6 +66,7 @@ class Ui {
     if (!e.ok) { this.nein(a, e); return; }
     this.kopf(); if (e.muenzen) this.huepfen('#muenzen'); if (e.splitter) this.huepfen('#splitter'); if (e.ep) this.huepfen('#stufe');
     if (!['materialHolen', 'zeitungKaufen'].includes(a.art)) { const f = eintraege(e.plus).filter(([w]) => WAREN[w].ort === 'kiste'); if (f.length) this.melden(`Gefunden: ${f.map(([w]) => WAREN[w].name).join(', ')}`); }
+    if (a.art === 'uhr' && e.ep > 0) this.melden('Deine geschafften Wochenaufgaben wurden gutgeschrieben.'); if (spiel.speicherFehler && !this.gewarnt) { this.gewarnt = true; this.melden('Achtung: Dein Handy lässt das Speichern gerade nicht zu.'); }
     if (e.aufstieg.length) this.aufstiege.push(...e.aufstieg);
     this.zeichnen(true);
   }
@@ -210,7 +211,12 @@ class Ui {
     this.bild = marke; const e = $('#fenster'); e.className = 'f-' + f.id;
     e.innerHTML = `<h2>${f.titel}</h2>${f.id === 'aufstieg' ? '' : '<button class="x" data-tu="zu" aria-label="Schließen"></button>'}${f.html()}`;
     e.querySelectorAll<HTMLElement>('.wischen').forEach((w) => { w.scrollLeft = (this.seite.get(w.dataset.w!) ?? 0) * w.clientWidth; this.geblaettert(w); });
-    this.balken(); f.gezeichnet?.(e);
+    this.passen(); this.balken(); f.gezeichnet?.(e);
+  }
+  /** Fenster so weit verkleinern, dass es ganz auf den Bildschirm passt */
+  private passen() {
+    const s = $('#schleier'), f = $('#fenster'), z = Math.min(1, innerHeight / 430, innerWidth / 860); s.style.setProperty('--z', String(z)); if (!this.fenster) return;
+    const hoch = f.offsetHeight + 50; if (hoch > innerHeight / z) s.style.setProperty('--z', String(innerHeight / hoch));
   }
   private geblaettert(w: HTMLElement) {
     if (!w.classList?.contains('wischen') || !w.clientWidth) return; const n = Math.round(w.scrollLeft / w.clientWidth), max = w.children.length - 1; this.seite.set(w.dataset.w!, n);
@@ -242,7 +248,7 @@ class Ui {
     if (this.marlene.an) this.zeigeHilfe();
     if (this.meldeZeit && t > this.meldeZeit) { this.meldeZeit = 0; $('#meldung').classList.remove('da'); $('#hilfe').classList.remove('leise'); }
     if (this.aufstiege.length && !this.fenster && !this.ziehen && !this.farm.bau.an) { const l = this.aufstiege; this.aufstiege = []; this.oeffnen(aufstiegFenster(l)); }
-    if (t - this.takt > 250) { this.takt = t; if (uhrFaellig(spiel.stand, spiel.jetzt())) spiel.tu({ art: 'uhr' }); this.zeichnen(); this.balken(); this.anzahl('#freude', freudeZahl(spiel.stand, spiel.jetzt())); }
+    if (t - this.takt > 250) { this.takt = t; if (uhrFaellig(spiel.stand, spiel.jetzt()) || spiel.stand.zuletzt - spiel.jetzt() > 60_000) spiel.tu({ art: 'uhr' }); this.zeichnen(); this.balken(); this.anzahl('#freude', freudeZahl(spiel.stand, spiel.jetzt())); }
   }
 }
 export const ui = new Ui();

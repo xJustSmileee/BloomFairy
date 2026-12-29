@@ -3,7 +3,7 @@ import type { Material } from './material';
 export const LAND = { groesse: 36, parzelle: 6, start: ['4,0', '5,0', '4,1', '5,1'] };
 /** Kosten der nächsten Parzelle. n = so viele hat man schon dazugekauft */
 export const landLevel = (n: number) => Math.min(48, 4 + Math.round(n * 1.35));
-export const landPreis = (n: number) => Math.round(150 * (n + 1) ** 1.75 / 10) * 10;
+export const landPreis = (n: number) => Math.round(150 * (n + 1) ** 1.6 / 10) * 10;
 export const landMaterial = (n: number) => Math.min(9, 1 + Math.floor(n * .45));
 /** Was auf wildem Land steht. Es wird mit Werkzeug weggeräumt. */
 export interface HindernisInfo { name: string; b: number; werkzeug: Material; ep: number; tun: string }

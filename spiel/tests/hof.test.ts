@@ -1,7 +1,7 @@
 // Pflanzen, Bäume, Tiere, Bienen, Haustiere, Werkstätten
 import { describe, expect, it } from 'vitest';
-import { BAEUME, BELEBEN, BIENEN, HAUSTIERE, MEISTER, PFLANZEN, PRODUKTE, SCHLANGE, TIERE, WAREN, WERKE, type BaumArt, type Haustier, type Pflanze, type Produkt, type Typ, type Ware, type Werk } from '../src/regeln/daten';
-import { blumen, freierPlatz, moeglich, objektVon, plaetze, sterne, tu, type Stand } from '../src/regeln/kern';
+import { BAEUME, BELEBEN, BIENEN, HAUSTIERE, MEISTER, OBJEKTE, PFLANZEN, PRODUKTE, SCHLANGE, TIERE, WAREN, WERKE, type BaumArt, type Haustier, type Pflanze, type Produkt, type Typ, type Ware, type Werk } from '../src/regeln/daten';
+import { blumen, freierPlatz, moeglich, neuesDing, objektVon, plaetze, sterne, tu, type Stand } from '../src/regeln/kern';
 import { alle, eins, grund, H, ja, reich, S, T } from './hilfe';
 import datei from '../src/grafik.json';
 const G = datei as Record<string, unknown>;
@@ -75,7 +75,11 @@ describe('Werkstatt ausbauen', () => {
   });
   it('jedes Rezept lässt sich in seiner Werkstatt herstellen', () => {
     const s = reich(60); s.land = Array.from({ length: 36 }, (_, i) => `${i % 6},${Math.floor(i / 6)}`); let q = s; const wo = new Map<string, number>(); for (const w of Object.keys(WERKE) as Werk[]) { const da = q.dinge.find((d) => objektVon(d)?.werk === w); if (da) wo.set(w, da.nr); else { const a = dazu(q, w as Typ); q = a.s; wo.set(w, a.nr); } }
-    q.lagerStufe = 50; q.see.buch = { silberling: { n: 1, cm: 9 }, moorbarsch: { n: 1, cm: 20 } }; q.dinge.push({ nr: 9999, typ: 'mine', x: 0, y: 0, ruhe: null }); for (const [k, r] of Object.entries(PRODUKTE)) { const z = structuredClone(q); z.lager = { ...r.braucht } as never; const n = ja(z, { art: 'herstellen', ding: wo.get(r.werk)!, ware: k as Produkt }).stand; expect(ja(n, { art: 'abholen', ding: wo.get(r.werk)! }, T + r.dauer * S).stand.lager[k as Produkt], k).toBe(r.anzahl); expect(moeglich(q, k as Ware)).toBe(true); }
+    q.lagerStufe = 50; q.see.buch = { silberling: { n: 1, cm: 9 }, moorbarsch: { n: 1, cm: 20 } }; q.dinge.push({ nr: 9999, typ: 'mine', x: 0, y: 0, ruhe: null }); for (const [t, o] of Object.entries(OBJEKTE)) if (o.tier || o.baum || t === 'bienenstock') q.dinge.push({ ...neuesDing(q.naechsteNr++, t as Typ, 0, 0), ...(o.tier && { tiere: [null] }) }); for (const [k, r] of Object.entries(PRODUKTE)) { const z = structuredClone(q); z.lager = { ...r.braucht } as never; const n = ja(z, { art: 'herstellen', ding: wo.get(r.werk)!, ware: k as Produkt }).stand; expect(ja(n, { art: 'abholen', ding: wo.get(r.werk)! }, T + r.dauer * S).stand.lager[k as Produkt], k).toBe(r.anzahl); expect(moeglich(q, k as Ware)).toBe(true); }
+  });
+  it('bestellt wird nur, was man samt allen Zutaten selbst machen kann', () => {
+    const s = dazu(reich(8), 'molkerei').s; expect(moeglich(s, 'butter')).toBe(false); s.dinge.push({ nr: 9001, typ: 'gehege_mondkuh', x: 0, y: 0, tiere: [null] }); expect(moeglich(s, 'butter')).toBe(true); // ohne Mondkuh keine Butter
+    const k = reich(8), b = { nr: 9002, typ: 'apfelbaum' as const, x: 0, y: 0, baum: { ab: 0, reif: 0, rest: 1 } }; k.dinge.push(b); expect(moeglich(k, 'apfel')).toBe(true); b.baum.rest = 0; expect(moeglich(k, 'apfel')).toBe(false);
   });
   it('alle Pflanzen wachsen und geben ihre Ernte', () => { for (const p of Object.keys(PFLANZEN) as Pflanze[]) { let s = reich(40); s.lager = {}; const f = alle(s, 'feld')[0]; f.beet = null; s = ja(s, { art: 'saeen', ding: f.nr, pflanze: p }).stand; const e = tu(s, { art: 'ernten', ding: f.nr }, T + PFLANZEN[p].dauer * S); expect(e.ok && e.stand.lager[p], p).toBe(PFLANZEN[p].ernte); } });
 });

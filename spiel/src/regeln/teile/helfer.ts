@@ -12,7 +12,7 @@ export const helfer: Regeln<HelferAktion> = {
     if (!a.hacke && d.ruhe && d.ruhe.fertig > k.jetzt) return 'nichtFertig';
     const n = ganz(k.s, ...((a.hacke ? MINE.hacke : MINE.hand) as [number, number])); if (!k.passt('kohle', n)) return 'lagerVoll';
     if (a.hacke) { const nein = k.raus({ [MATERIAL.mine.dinge[0]]: 1 }); if (nein) return nein; } else d.ruhe = { ab: k.jetzt, fertig: k.jetzt + MINE.pause * 1000 };
-    const l = MINE.funde.filter((f) => f.ab <= k.s.stufe), summe = l.reduce((q, f) => q + f.gewicht, 0);
+    const da = MINE.funde.filter((f) => f.ab <= k.s.stufe), l = da.length ? da : MINE.funde.slice(0, 1), summe = l.reduce((q, f) => q + f.gewicht, 0);
     for (let i = 0; i < n; i++) { let r = zufall(k.s) * summe; const w = (l.find((f) => (r -= f.gewicht) < 0) ?? l[0]).ware as Ware; k.rein(w, 1); k.lerne(Math.ceil(epFuer(w) / 2)); }
     k.zaehle('graben');
   },

@@ -6,7 +6,7 @@ export type FeldAktion = { art: 'saeen'; ding: number; pflanze: Pflanze } | { ar
 export const felder: Regeln<FeldAktion> = {
   saeen({ s, jetzt }, a) {
     const p = PFLANZEN[a.pflanze], d = dingVon(s, a.ding);
-    if (!p || d?.beet === undefined) return 'ungueltig';
+    if (!p || !Object.hasOwn(PFLANZEN, a.pflanze) || d?.beet === undefined) return 'ungueltig';
     if (p.ab > s.stufe) return 'stufeZuNiedrig';
     if (d.beet) return 'belegt';
     if (s.muenzen < p.saat) return 'zuWenigMuenzen';

@@ -11,13 +11,15 @@ export const ort = frage.has('probe') ? PLATZ + '.probe' : PLATZ;
 function laden(): Stand {
   let text: string | null = null;
   try { text = localStorage.getItem(ort); } catch { /* privater Modus */ }
-  const s = lesen(text, Date.now());
+  let s = lesen(text, Date.now());
+  if (s) try { localStorage.setItem(ort + '.sicher', text!); } catch { /* egal */ } // letzter guter Stand, falls einmal etwas kaputtgeht
   if (s) {
     const alt = (JSON.parse(text!) as { version: number }).version;
     if (alt !== s.version) try { localStorage.setItem(`${ort}.version${alt}`, text!); } catch { /* egal */ } // Sicherheitskopie vor der Umwandlung
     return zeitHeilen(s, Date.now());
   }
   if (text) try { localStorage.setItem(ort + '.defekt', text); } catch { /* egal */ } // nie einfach wegwerfen
+  if (text) try { s = lesen(localStorage.getItem(ort + '.sicher'), Date.now()); if (s) return zeitHeilen(s, Date.now()); } catch { /* egal */ }
   return neuerStand(Date.now());
 }
 class Spiel {
@@ -26,11 +28,13 @@ class Spiel {
   jetzt = () => start + (Date.now() - start) * tempo;
   beiAenderung(h: Hoerer) { this.hoerer.push(h); }
   tu(a: Aktion): Ergebnis {
-    const e = tu(this.stand, a, this.jetzt());
+    const e = tu(this.stand = zeitHeilen(this.stand, this.jetzt()), a, this.jetzt()); // auch wenn die Uhr mitten im Spiel zurückgestellt wird
     if (e.ok) { this.stand = e.stand; this.speichern(); }
     for (const h of this.hoerer) h(a, e);
     return e;
   }
-  speichern() { try { localStorage.setItem(ort, JSON.stringify(this.stand)); } catch { /* voll oder gesperrt */ } }
+  /** true: der Browser lässt das Speichern gerade nicht zu */ speicherFehler = false;
+  speichern() { try { localStorage.setItem(ort, JSON.stringify(this.stand)); this.speicherFehler = false; } catch { this.speicherFehler = true; } }
 }
 export const spiel = new Spiel();
+void navigator.storage?.persist?.().catch(() => false); // bittet den Browser, den Spielstand nicht von selbst zu löschen

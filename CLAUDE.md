@@ -35,11 +35,12 @@ Der vollständige Auftrag mit allen Regeln steht in `files/NEUSTART_PROMPT.md`. 
 - Kleine Dinge (1 Feld): Rohmodell doppelt so groß bauen, damit Platz für Details ist, und mit eigener `<name>_spiel.json` einpassen (1 Feld, `fuss_ab`, `fuss_hoch`).
 - ChatGPT malte die ganze Giebelseite zu flach (19 statt 26,6 Grad). Lösung: in `kanten.json` eine Korrektur über die volle Bildhöhe (y -2001 bis 3001, starr 3000), dann wandert alles am Boden richtig mit.
 - Schritt 2 (spielbarer Kern) läuft in `spiel/` (Teil des Repos BloomFairy). Freigabe des Nutzers steht aus. Danach Schritt 3: Level, Shop, Verschieben, Land.
+- Alle 18 Pakete aus `BAUPLAN.md` samt Schlussprüfung sind in der Cloud gebaut (2026-12-29), Freigabe steht aus. Neue Bilder daraus sind Platzhalter, Prompts in `spiel/GRAFIKLISTE.md`, gebaut mit `grafik/platzhalter2.py`.
 
 ## Spiel (`spiel/`)
 - Node.js liegt in `C:/Program Files/nodejs` (in Git Bash erst in den PATH nehmen). Starten: Vorschau `farm` aus `.claude/launch.json`, Port 5199. Prüfen: `npm test`, `npm run typen`, `npm run build`.
 - Beim Entwickeln: `?probe` = eigener Test-Spielstand (immer benutzen, damit der Stand des Nutzers heil bleibt), `?zeit=6` = schnellere Zeit, `?schaerfe=2.5` = Handyschärfe. Im Browser hilft `window.farm`.
-- `src/regeln/daten.ts`: alle Zahlen. `src/regeln/kern.ts`: `tu(stand, aktion, jetzt)`, reine Regeln ohne Anzeige, später vom Server nachprüfbar. `src/regeln/reihenfolge.ts`: Zeichenreihenfolge nach Grundfläche. `src/welt/karte.ts`: wo was steht. `src/ui/ui.ts`: Menüs.
+- `src/regeln/daten.ts`: alle Zahlen. `src/regeln/daten/` und `src/regeln/teile/`: Listen und Regeln je Thema. `src/regeln/kern.ts`: `tu(stand, aktion, jetzt)`, reine Regeln ohne Anzeige, später vom Server nachprüfbar. `src/regeln/reihenfolge.ts`: Zeichenreihenfolge nach Grundfläche. `src/welt/karte.ts`: wo was steht. `src/ui/ui.ts`: Menüs.
 - Spielstand hat eine Versionsnummer (`VERSION`). Bei Änderungen am Aufbau umwandeln, nie wegwerfen.
 - Grafiken: `grafik/platzhalter.py` baut Platzhalter, `grafik/fuers_spiel.py spiel` wandelt alles um (Kennung bleibt gleich), `grafik/grafikliste.py` schreibt `spiel/GRAFIKLISTE.md` mit den Prompts.
 - Bilder zum Spiegeln mit negativem Maßstab umdrehen, nicht mit `flipX` (sonst springen sie neben ihren Anker).

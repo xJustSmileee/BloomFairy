@@ -41,7 +41,7 @@ const DATEN = {
 } satisfies Record<string, ObjektInfo>;
 export const OBJEKTE: Record<keyof typeof DATEN, ObjektInfo> = DATEN;
 export type Typ = keyof typeof OBJEKTE;
-export const objekt = (t: string) => (OBJEKTE as Record<string, ObjektInfo>)[t] as ObjektInfo | undefined;
+export const objekt = (t: string): ObjektInfo | undefined => Object.hasOwn(OBJEKTE, t) ? (OBJEKTE as Record<string, ObjektInfo>)[t] : undefined;
 export const kantenlaengeVon = (typ: string) => objekt(typ)?.b ?? 1;
 
 /** So steht die Farm am Anfang (Ecke mit dem kleinsten x und y) */

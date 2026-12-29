@@ -8,7 +8,7 @@ export type WerkAktion = { art: 'herstellen'; ding: number; ware: Produkt } | { 
 export const werke: Regeln<WerkAktion> = {
   herstellen(k, a) {
     const d = dingVon(k.s, a.ding), r = PRODUKTE[a.ware];
-    if (!d?.arbeit || !r || objekt(d.typ)?.werk !== r.werk) return 'ungueltig';
+    if (!d?.arbeit || !r || !Object.hasOwn(PRODUKTE, a.ware) || objekt(d.typ)?.werk !== r.werk) return 'ungueltig';
     if (d.bau) return 'imBau';
     if (r.ab > k.s.stufe) return 'stufeZuNiedrig';
     if (d.arbeit.length >= plaetze(d)) return 'schlangeVoll';
