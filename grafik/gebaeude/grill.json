@@ -1,0 +1,15 @@
+{
+ "bilder": {
+  "grill": "grill.png"
+ },
+ "boden": true,
+ "feld": {
+  "grill": {
+   "gross": 1.08,
+   "scher": [
+    695,
+    20
+   ]
+  }
+ }
+}

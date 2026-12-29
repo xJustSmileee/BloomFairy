@@ -1,0 +1,22 @@
+{
+ "bogen": "obst_3.png",
+ "zeilen": [
+  [
+   "himbeerbusch_1",
+   "himbeerbusch_2"
+  ],
+  [
+   "blaubeerbusch_1",
+   "blaubeerbusch_2"
+  ],
+  [
+   "haselstrauch_1",
+   "haselstrauch_2"
+  ]
+ ],
+ "hoch": {
+  "himbeerbusch_1": 74,
+  "blaubeerbusch_1": 74,
+  "haselstrauch_1": 76
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "bogen": "haustiere_2.png",
+ "zeilen": [
+  "fuchs",
+  "einhorn"
+ ],
+ "spalten": [
+  "",
+  "_sitzt",
+  "_schlaeft",
+  "korb_{}"
+ ],
+ "hoch": 58,
+ "fein": 4,
+ "fuss": {
+  "fuchs": [
+   250,
+   378
+  ],
+  "einhorn": [
+   255,
+   372
+  ],
+  "korb_fuchs": [
+   201,
+   318
+  ],
+  "korb_einhorn": [
+   211,
+   346
+  ]
+ }
+}

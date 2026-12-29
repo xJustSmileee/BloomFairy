@@ -1,0 +1,13 @@
+{
+ "bogen": "verdorrt.png",
+ "zeilen": [
+  [
+   "baum_tot",
+   "busch_tot"
+  ]
+ ],
+ "hoch": {
+  "baum_tot": 112,
+  "busch_tot": 66
+ }
+}

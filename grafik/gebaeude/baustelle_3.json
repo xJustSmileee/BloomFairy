@@ -1,0 +1,9 @@
+{
+ "bilder": {
+  "baustelle_3": "baustelle_3.png"
+ },
+ "boden": true,
+ "feld": {
+  "baustelle_3": {}
+ }
+}

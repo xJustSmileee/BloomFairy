@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "kornspeicher": "kornspeicher.png"
+ },
+ "boden": true,
+ "feld": {
+  "kornspeicher": {
+   "gross": 1.05
+  }
+ }
+}

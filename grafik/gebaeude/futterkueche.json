@@ -1,0 +1,16 @@
+{
+ "bilder": {
+  "futterkueche": "futterkueche.png"
+ },
+ "boden": true,
+ "feld": {
+  "futterkueche": {
+   "gross": 1.1,
+   "dy": 12,
+   "scher": [
+    545,
+    17
+   ]
+  }
+ }
+}

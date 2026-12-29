@@ -1,0 +1,13 @@
+{
+ "bilder": {
+  "zuckermuehle": "zuckermuehle.png"
+ },
+ "boden": true,
+ "feld": {
+  "zuckermuehle": {
+   "gross": 1.12,
+   "dx": 36,
+   "dy": 4
+  }
+ }
+}

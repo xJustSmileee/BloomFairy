@@ -1,0 +1,32 @@
+{
+ "bogen": "tier_raupe.png",
+ "zeilen": [
+  "raupe_1",
+  "raupe_2",
+  "raupe_3"
+ ],
+ "spalten": [
+  "",
+  "_pickt",
+  "_schlaeft"
+ ],
+ "hoch": 46,
+ "fein": 4,
+ "auch": {
+  "raupe": "raupe_1"
+ },
+ "fuss": {
+  "raupe_1": [
+   215,
+   303
+  ],
+  "raupe_2": [
+   216,
+   312
+  ],
+  "raupe_3": [
+   219,
+   315
+  ]
+ }
+}

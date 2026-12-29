@@ -35,3 +35,16 @@ Tierbögen (3 Reihen = Charaktere _1.._3, 3 Spalten = Laufen, Fressen (_pickt), 
 Haustiere (4 Spalten = Laufen, Sitzen, Schlafen, leeres Körbchen): haustiere_1 (katze, hund, mondhase), haustiere_2 (fuchs, einhorn)
 Leute (4 Spalten = vorn stehend, vorn gehend, hinten stehend, hinten gehend): leute_1 (besucher_1 Hanno, besucher_2 Lisbet, besucher_3 Wilma), leute_2 (besucher_4 Tarek, besucher_5 Pip, besucher_6 Bertram), leute_3 (botin, fischer, marlene)
 Stand 2026-12-29, 16:20: Bild 1 bis 38 heruntergeladen und im Spiel. Originale liegen in grafik/bogen_*, baeume, buesche, menue, felder, wiese_neu, tier_*. Weiter mit Bild 39 aus AUFTRAEGE_OFFEN.md.
+Zweite Malrunde (2026-12-29, ab 17:46), heruntergeladen (farm_bilder_2.zip, 34 Bilder) und im Spiel (Reihenfolge = Malreihenfolge):
+- 39 tier_raupe, 40 haustiere_1 , 41 haustiere_2, 42 leute_1, 43 leute_2, 44 leute_3
+- Obst (links nur Laub, rechts reif): 45 obst_1 Apfel / Kirsche, 46 obst_2 Zitrone / Kakao, 47 obst_3 Himbeere / Blaubeere / Haselnuss
+- 48 verdorrt: Baum, Busch
+- Bögen über 3D-Vorlagen (Lage je Bild in grafik/vorlagen/<name>.json):
+  49 deko_1: weg_stein weg_holz / weg_blumen zaun; 50 deko_2: hecke bank / torbogen truhe; 51 deko_3: beet_rosen beet_tulpen / beet_veilchen pilze (drei Varianten, benutzt ist die reichste, die anderen liegen als _b und _c daneben)
+  52 deko_4: laterne vogelhaus / windrad maibaum; 53 deko_5: zwerg vogelscheuche / schneemann sonnenschirm; 54 deko_6: ballon botenbaum / bienenstock verkauf
+  55 wild: tuempel, schilf; 56 wasser: schiff steg / ruderboot angelhuette; 57 karren: wagen, wagen_h
+- Gehege einzeln (3 x 3): 58 gehege_mondkuh, 59 gehege_schwein, 60 gehege_schaf, 61 gehege_ziege, 62 gehege_raupe
+- 63 baustelle_2, 64 baustelle_3 (zwei Varianten in der Sammlung, gewählt ist die mit Bretterstapel UND Eimer)
+- Gebäude einzeln (2 x 2): 65 kornspeicher, 66 futterkueche, 67 molkerei, 68 zuckermuehle, 69 grill
+Stand 2026-12-29, 18:37: Kontingent leer bis 22:47. Weiter mit Bild 70 saftpresse.
+Die nächste ZIP braucht nur noch die Bilder ab 70 saftpresse.

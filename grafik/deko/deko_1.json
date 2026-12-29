@@ -1,0 +1,18 @@
+{
+ "bogen": "deko_1.png",
+ "vorlage": "deko_1",
+ "feld": {
+  "weg_stein": {
+   "flach": true
+  },
+  "weg_holz": {
+   "flach": true
+  },
+  "weg_blumen": {
+   "flach": true
+  },
+  "zaun": {
+   "gross": 1.06
+  }
+ }
+}

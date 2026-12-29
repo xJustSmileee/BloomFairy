@@ -1,0 +1,12 @@
+{
+ "bilder": {
+  "molkerei": "molkerei.png"
+ },
+ "boden": true,
+ "feld": {
+  "molkerei": {
+   "gross": 1.1,
+   "dy": 8
+  }
+ }
+}

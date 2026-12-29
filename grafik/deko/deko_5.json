@@ -1,0 +1,15 @@
+{
+ "bogen": "deko_5.png",
+ "vorlage": "deko_5",
+ "feld": {
+  "zwerg": {
+   "gross": 1.15
+  },
+  "schneemann": {
+   "gross": 1.12
+  },
+  "vogelscheuche": {
+   "gross": 1.1
+  }
+ }
+}

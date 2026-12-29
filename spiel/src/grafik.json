@@ -937,39 +937,39 @@
  },
  "baustelle_2": {
   "anker": [
-   256,
-   395
-  ],
-  "groesse": [
-   512,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   85,
-   196,
-   404,
-   473
-  ],
-  "platzhalter": true
- },
- "baustelle_3": {
-  "anker": [
-   320,
-   340
+   349,
+   384
   ],
   "groesse": [
    1024,
-   512
+   1024
   ],
-  "mass": 0.66667,
+  "mass": 0.33333,
   "sichtbar": [
-   76,
-   93,
-   564,
-   466
+   2,
+   2,
+   650,
+   539
   ],
-  "platzhalter": true
+  "platzhalter": false
+ },
+ "baustelle_3": {
+  "anker": [
+   493,
+   488
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   983,
+   737
+  ],
+  "platzhalter": false
  },
  "s_drehen": {
   "anker": [
@@ -2647,134 +2647,80 @@
  },
  "apfelbaum_1": {
   "anker": [
-   256,
-   540
+   263.5,
+   485.0
   ],
   "groesse": [
    512,
-   1024
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   135,
-   202,
-   367,
-   563
+   82,
+   128,
+   429,
+   503
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "apfelbaum_2": {
   "anker": [
-   256,
-   540
+   264.5,
+   485.0
   ],
   "groesse": [
    512,
-   1024
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   135,
-   202,
-   367,
-   563
+   82,
+   129,
+   429,
+   507
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "baum_tot": {
   "anker": [
-   256,
-   540
+   231.5,
+   485.0
   ],
   "groesse": [
    512,
-   1024
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   151,
-   241,
-   367,
-   562
+   104,
+   164,
+   408,
+   503
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "bienenstock": {
   "anker": [
-   256,
-   340
+   115,
+   184
   ],
   "groesse": [
-   512,
-   512
+   256,
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   151,
-   150,
-   343,
-   380
+   2,
+   2,
+   209,
+   226
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "blaubeerbusch_1": {
   "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   160,
-   414,
-   335,
-   579
-  ],
-  "platzhalter": true
- },
- "blaubeerbusch_2": {
-  "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   160,
-   414,
-   335,
-   579
-  ],
-  "platzhalter": true
- },
- "busch_tot": {
-  "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   181,
-   408,
-   334,
-   548
-  ],
-  "platzhalter": true
- },
- "einhorn": {
-  "anker": [
-   192,
-   300
+   244.5,
+   485.0
   ],
   "groesse": [
    512,
@@ -2782,12 +2728,66 @@
   ],
   "mass": 0.33333,
   "sichtbar": [
-   107,
-   113,
-   282,
-   325
+   142,
+   278,
+   369,
+   503
   ],
-  "platzhalter": true
+  "platzhalter": false
+ },
+ "blaubeerbusch_2": {
+  "anker": [
+   244.5,
+   485.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   142,
+   278,
+   369,
+   504
+  ],
+  "platzhalter": false
+ },
+ "busch_tot": {
+  "anker": [
+   256.0,
+   229.0
+  ],
+  "groesse": [
+   512,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   146,
+   46,
+   366,
+   250
+  ],
+  "platzhalter": false
+ },
+ "einhorn": {
+  "anker": [
+   145.94,
+   211.99
+  ],
+  "groesse": [
+   512,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   285,
+   227
+  ],
+  "platzhalter": false
  },
  "eis": {
   "anker": [
@@ -2809,8 +2809,332 @@
  },
  "fuchs": {
   "anker": [
-   192,
-   300
+   143.12,
+   215.37
+  ],
+  "groesse": [
+   512,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   283,
+   234
+  ],
+  "platzhalter": false
+ },
+ "futterkueche": {
+  "anker": [
+   328,
+   467
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   693,
+   610
+  ],
+  "platzhalter": false
+ },
+ "gehege_mondkuh_hinten": {
+  "anker": [
+   481.7,
+   511.4
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   959,
+   646
+  ],
+  "platzhalter": false
+ },
+ "gehege_mondkuh_vorn": {
+  "anker": [
+   486.2,
+   106.4
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   970,
+   353
+  ],
+  "platzhalter": false
+ },
+ "gehege_raupe_hinten": {
+  "anker": [
+   463.7,
+   456.5
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   926,
+   586
+  ],
+  "platzhalter": false
+ },
+ "gehege_raupe_vorn": {
+  "anker": [
+   486.2,
+   92.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   970,
+   339
+  ],
+  "platzhalter": false
+ },
+ "gehege_schaf_hinten": {
+  "anker": [
+   493.4,
+   508.7
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   987,
+   638
+  ],
+  "platzhalter": false
+ },
+ "gehege_schaf_vorn": {
+  "anker": [
+   506.0,
+   106.4
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   1011,
+   351
+  ],
+  "platzhalter": false
+ },
+ "gehege_schwein_hinten": {
+  "anker": [
+   474.5,
+   462.8
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   946,
+   599
+  ],
+  "platzhalter": false
+ },
+ "gehege_schwein_vorn": {
+  "anker": [
+   487.1,
+   106.4
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   971,
+   352
+  ],
+  "platzhalter": false
+ },
+ "gehege_ziege_hinten": {
+  "anker": [
+   477.2,
+   469.1
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   953,
+   600
+  ],
+  "platzhalter": false
+ },
+ "gehege_ziege_vorn": {
+  "anker": [
+   505.1,
+   106.4
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   1010,
+   353
+  ],
+  "platzhalter": false
+ },
+ "grill": {
+  "anker": [
+   311,
+   497
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   652,
+   659
+  ],
+  "platzhalter": false
+ },
+ "haselstrauch_1": {
+  "anker": [
+   250.0,
+   485.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   143,
+   272,
+   368,
+   504
+  ],
+  "platzhalter": false
+ },
+ "haselstrauch_2": {
+  "anker": [
+   251.0,
+   485.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   143,
+   272,
+   369,
+   503
+  ],
+  "platzhalter": false
+ },
+ "himbeerbusch_1": {
+  "anker": [
+   252.0,
+   485.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   143,
+   278,
+   369,
+   505
+  ],
+  "platzhalter": false
+ },
+ "himbeerbusch_2": {
+  "anker": [
+   252.0,
+   485.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   143,
+   278,
+   369,
+   506
+  ],
+  "platzhalter": false
+ },
+ "hund": {
+  "anker": [
+   112.94,
+   216.04
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   217,
+   231
+  ],
+  "platzhalter": false
+ },
+ "kakaobaum_1": {
+  "anker": [
+   238.0,
+   485.0
   ],
   "groesse": [
    512,
@@ -2819,358 +3143,16 @@
   "mass": 0.33333,
   "sichtbar": [
    84,
-   135,
-   269,
-   322
+   140,
+   427,
+   502
   ],
-  "platzhalter": true
- },
- "futterkueche": {
-  "anker": [
-   256,
-   395
-  ],
-  "groesse": [
-   512,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   97,
-   200,
-   434,
-   462
-  ],
-  "platzhalter": true
- },
- "gehege_mondkuh_hinten": {
-  "anker": [
-   320,
-   340
-  ],
-  "groesse": [
-   1024,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   50,
-   78,
-   590,
-   429
-  ],
-  "platzhalter": true
- },
- "gehege_mondkuh_vorn": {
-  "anker": [
-   320,
-   340
-  ],
-  "groesse": [
-   1024,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   50,
-   290,
-   590,
-   478
-  ],
-  "platzhalter": true
- },
- "gehege_raupe_hinten": {
-  "anker": [
-   320,
-   340
-  ],
-  "groesse": [
-   1024,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   50,
-   136,
-   590,
-   429
-  ],
-  "platzhalter": true
- },
- "gehege_raupe_vorn": {
-  "anker": [
-   320,
-   340
-  ],
-  "groesse": [
-   1024,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   50,
-   290,
-   590,
-   478
-  ],
-  "platzhalter": true
- },
- "gehege_schaf_hinten": {
-  "anker": [
-   320,
-   340
-  ],
-  "groesse": [
-   1024,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   39,
-   123,
-   601,
-   429
-  ],
-  "platzhalter": true
- },
- "gehege_schaf_vorn": {
-  "anker": [
-   320,
-   340
-  ],
-  "groesse": [
-   1024,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   39,
-   296,
-   601,
-   477
-  ],
-  "platzhalter": true
- },
- "gehege_schwein_hinten": {
-  "anker": [
-   320,
-   340
-  ],
-  "groesse": [
-   1024,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   50,
-   144,
-   590,
-   429
-  ],
-  "platzhalter": true
- },
- "gehege_schwein_vorn": {
-  "anker": [
-   320,
-   340
-  ],
-  "groesse": [
-   1024,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   50,
-   290,
-   590,
-   478
-  ],
-  "platzhalter": true
- },
- "gehege_ziege_hinten": {
-  "anker": [
-   320,
-   340
-  ],
-  "groesse": [
-   1024,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   39,
-   130,
-   601,
-   429
-  ],
-  "platzhalter": true
- },
- "gehege_ziege_vorn": {
-  "anker": [
-   320,
-   340
-  ],
-  "groesse": [
-   1024,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   39,
-   303,
-   601,
-   478
-  ],
-  "platzhalter": true
- },
- "grill": {
-  "anker": [
-   256,
-   395
-  ],
-  "groesse": [
-   512,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   111,
-   172,
-   416,
-   477
-  ],
-  "platzhalter": true
- },
- "haselstrauch_1": {
-  "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   160,
-   414,
-   335,
-   579
-  ],
-  "platzhalter": true
- },
- "haselstrauch_2": {
-  "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   160,
-   414,
-   335,
-   579
-  ],
-  "platzhalter": true
- },
- "himbeerbusch_1": {
-  "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   160,
-   414,
-   335,
-   579
-  ],
-  "platzhalter": true
- },
- "himbeerbusch_2": {
-  "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   160,
-   414,
-   335,
-   579
-  ],
-  "platzhalter": true
- },
- "hund": {
-  "anker": [
-   192,
-   300
-  ],
-  "groesse": [
-   512,
-   512
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   129,
-   160,
-   275,
-   323
-  ],
-  "platzhalter": true
- },
- "kakaobaum_1": {
-  "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   133,
-   235,
-   388,
-   563
-  ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "kakaobaum_2": {
   "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   132,
-   235,
-   389,
-   563
-  ],
-  "platzhalter": true
- },
- "katze": {
-  "anker": [
-   192,
-   300
+   238.0,
+   485.0
   ],
   "groesse": [
    512,
@@ -3178,12 +3160,30 @@
   ],
   "mass": 0.33333,
   "sichtbar": [
-   125,
-   137,
-   269,
-   322
+   84,
+   141,
+   427,
+   503
   ],
-  "platzhalter": true
+  "platzhalter": false
+ },
+ "katze": {
+  "anker": [
+   109.67,
+   204.3
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   211,
+   218
+  ],
+  "platzhalter": false
  },
  "kerzen": {
   "anker": [
@@ -3205,39 +3205,39 @@
  },
  "kirschbaum_1": {
   "anker": [
-   256,
-   540
+   251.5,
+   485.0
   ],
   "groesse": [
    512,
-   1024
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   133,
-   235,
-   388,
-   563
+   74,
+   146,
+   437,
+   500
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "kirschbaum_2": {
   "anker": [
-   256,
-   540
+   253.0,
+   485.0
   ],
   "groesse": [
    512,
-   1024
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   132,
-   235,
-   390,
-   563
+   74,
+   147,
+   438,
+   502
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "konditorei": {
   "anker": [
@@ -3259,93 +3259,93 @@
  },
  "korb_einhorn": {
   "anker": [
-   192,
-   220
+   121.1,
+   197.31
   ],
   "groesse": [
-   512,
-   512
+   256,
+   256
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   83,
-   130,
-   302,
-   262
+   2,
+   2,
+   240,
+   237
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "korb_fuchs": {
   "anker": [
-   192,
-   220
+   115.46,
+   181.5
   ],
   "groesse": [
-   512,
-   512
+   256,
+   256
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   83,
-   130,
-   302,
-   262
+   2,
+   2,
+   229,
+   220
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "korb_hund": {
   "anker": [
-   192,
-   220
+   109.67,
+   175.58
   ],
   "groesse": [
-   512,
-   512
+   256,
+   256
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   83,
-   130,
-   302,
-   262
+   2,
+   2,
+   217,
+   211
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "korb_katze": {
   "anker": [
-   192,
-   220
+   110.33,
+   168.4
   ],
   "groesse": [
-   512,
-   512
+   256,
+   256
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   83,
-   130,
-   302,
-   262
+   2,
+   2,
+   218,
+   202
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "korb_mondhase": {
   "anker": [
-   192,
-   220
+   110.33,
+   179.5
   ],
   "groesse": [
-   512,
-   512
+   256,
+   256
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   83,
-   130,
-   302,
-   262
+   2,
+   2,
+   219,
+   215
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "marmelade": {
   "anker": [
@@ -3367,39 +3367,39 @@
  },
  "molkerei": {
   "anker": [
-   256,
-   395
+   306,
+   509
   ],
   "groesse": [
-   512,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   118,
-   167,
-   418,
-   472
-  ],
-  "platzhalter": true
- },
- "mondhase": {
-  "anker": [
-   192,
-   300
-  ],
-  "groesse": [
-   512,
-   512
+   1024,
+   1024
   ],
   "mass": 0.33333,
   "sichtbar": [
-   140,
-   149,
-   262,
-   319
+   2,
+   2,
+   656,
+   669
   ],
-  "platzhalter": true
+  "platzhalter": false
+ },
+ "mondhase": {
+  "anker": [
+   106.41,
+   214.08
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   205,
+   229
+  ],
+  "platzhalter": false
  },
  "mondkuh": {
   "anker": [
@@ -3439,21 +3439,21 @@
  },
  "raupe": {
   "anker": [
-   192,
-   300
+   123.72,
+   173.54
   ],
   "groesse": [
-   512,
-   512
+   256,
+   256
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   116,
-   207,
-   292,
-   331
+   2,
+   2,
+   248,
+   186
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "s_apfel": {
   "anker": [
@@ -5005,75 +5005,75 @@
  },
  "zitronenbaum_1": {
   "anker": [
-   256,
-   540
+   247.5,
+   485.0
   ],
   "groesse": [
    512,
-   1024
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   178,
-   170,
-   330,
-   563
+   100,
+   128,
+   411,
+   505
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "zitronenbaum_2": {
   "anker": [
-   256,
-   540
+   245.0,
+   485.0
   ],
   "groesse": [
    512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   101,
+   127,
+   410,
+   504
+  ],
+  "platzhalter": false
+ },
+ "zuckermuehle": {
+  "anker": [
+   301,
+   500
+  ],
+  "groesse": [
+   1024,
    1024
   ],
   "mass": 0.33333,
   "sichtbar": [
-   177,
-   170,
-   330,
-   563
+   2,
+   2,
+   591,
+   637
   ],
-  "platzhalter": true
- },
- "zuckermuehle": {
-  "anker": [
-   256,
-   395
-  ],
-  "groesse": [
-   512,
-   512
-  ],
-  "mass": 0.66667,
-  "sichtbar": [
-   106,
-   169,
-   365,
-   463
-  ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "kornspeicher": {
   "anker": [
-   256,
-   395
+   267,
+   566
   ],
   "groesse": [
-   512,
-   512
+   1024,
+   1024
   ],
-  "mass": 0.66667,
+  "mass": 0.33333,
   "sichtbar": [
-   126,
-   138,
-   412,
-   468
+   2,
+   2,
+   581,
+   709
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "s_axt": {
   "anker": [
@@ -5365,8 +5365,8 @@
  },
  "angelhuette": {
   "anker": [
-   512,
-   700
+   260,
+   377
   ],
   "groesse": [
    1024,
@@ -5374,233 +5374,215 @@
   ],
   "mass": 0.33333,
   "sichtbar": [
-   250,
-   340,
-   774,
-   850
+   2,
+   2,
+   519,
+   530
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "ballon": {
   "anker": [
-   256,
-   540
+   143,
+   365
   ],
   "groesse": [
    512,
-   1024
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   119,
-   176,
-   393,
-   564
+   2,
+   2,
+   284,
+   391
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "bank": {
   "anker": [
-   256,
-   540
+   112,
+   163
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   156,
-   367,
-   366,
-   583
+   2,
+   2,
+   232,
+   208
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "beet_rosen": {
   "anker": [
-   256,
-   540
+   139,
+   126
   ],
   "groesse": [
    512,
-   1024
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   122,
-   418,
-   391,
-   609
+   2,
+   2,
+   276,
+   197
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "beet_tulpen": {
   "anker": [
-   256,
-   540
+   139,
+   126
   ],
   "groesse": [
    512,
-   1024
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   122,
-   418,
-   391,
-   609
+   2,
+   2,
+   277,
+   198
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "beet_veilchen": {
   "anker": [
-   256,
-   540
+   137,
+   129
   ],
   "groesse": [
    512,
-   1024
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   122,
-   418,
-   391,
-   609
+   2,
+   2,
+   272,
+   201
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_1": {
   "anker": [
-   192,
-   420
+   117.23,
+   303.08
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   112,
-   225,
-   271,
-   439
+   2,
+   2,
+   203,
+   314
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_2": {
   "anker": [
-   192,
-   420
+   109.74,
+   319.94
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   137,
-   238,
-   252,
-   439
+   2,
+   2,
+   184,
+   331
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_3": {
   "anker": [
-   192,
-   420
+   113.07,
+   348.04
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   215,
-   252,
-   439
+   2,
+   2,
+   183,
+   361
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_4": {
   "anker": [
-   192,
-   420
+   100.34,
+   310.8
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   233,
-   252,
-   439
+   2,
+   2,
+   180,
+   322
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_5": {
   "anker": [
-   192,
-   420
+   104.24,
+   271.64
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   169,
-   252,
-   439
+   2,
+   2,
+   159,
+   281
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_6": {
   "anker": [
-   192,
-   420
+   112.44,
+   317.58
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   230,
-   252,
-   439
+   2,
+   2,
+   203,
+   329
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "botenbaum": {
   "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   129,
-   202,
-   383,
-   599
-  ],
-  "platzhalter": true
- },
- "botin": {
-  "anker": [
-   192,
-   420
+   134,
+   336
   ],
   "groesse": [
    512,
@@ -5608,12 +5590,30 @@
   ],
   "mass": 0.33333,
   "sichtbar": [
-   139,
-   233,
-   252,
-   439
+   2,
+   2,
+   266,
+   397
   ],
-  "platzhalter": true
+  "platzhalter": false
+ },
+ "botin": {
+  "anker": [
+   129.85,
+   310.8
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   205,
+   322
+  ],
+  "platzhalter": false
  },
  "brunnen": {
   "anker": [
@@ -5635,21 +5635,21 @@
  },
  "fischer": {
   "anker": [
-   192,
-   420
+   116.02,
+   293.48
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   230,
-   252,
-   439
+   2,
+   2,
+   193,
+   304
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "goldschmied": {
   "anker": [
@@ -5671,39 +5671,39 @@
  },
  "hecke": {
   "anker": [
-   256,
-   540
+   122,
+   141
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   139,
-   403,
-   373,
-   602
+   2,
+   2,
+   241,
+   206
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "laterne": {
   "anker": [
-   256,
-   540
+   64,
+   227
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   222,
-   334,
-   295,
-   562
+   2,
+   2,
+   132,
+   251
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "marktstand": {
   "anker": [
@@ -5725,21 +5725,21 @@
  },
  "marlene": {
   "anker": [
-   192,
-   420
+   124.62,
+   333.89
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   223,
-   252,
-   439
+   2,
+   2,
+   192,
+   346
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "mine": {
   "anker": [
@@ -5779,39 +5779,39 @@
  },
  "pilze": {
   "anker": [
-   256,
-   540
+   94,
+   138
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   173,
-   393,
-   323,
-   569
+   2,
+   2,
+   170,
+   169
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "ruderboot": {
   "anker": [
-   512,
-   700
+   138,
+   120
   ],
   "groesse": [
-   1024,
-   1024
+   512,
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   375,
-   590,
-   647,
-   762
+   2,
+   2,
+   272,
+   184
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "s_angel": {
   "anker": [
@@ -6463,39 +6463,39 @@
  },
  "schiff": {
   "anker": [
-   512,
-   700
+   204,
+   458
   ],
   "groesse": [
-   1024,
+   512,
    1024
   ],
   "mass": 0.33333,
   "sichtbar": [
-   301,
-   272,
-   732,
-   792
+   2,
+   2,
+   416,
+   551
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "schilf": {
   "anker": [
-   256,
-   540
+   99,
+   175
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   161,
-   368,
-   351,
-   567
+   2,
+   2,
+   194,
+   205
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "schmelze": {
   "anker": [
@@ -6517,237 +6517,237 @@
  },
  "steg": {
   "anker": [
-   512,
-   700
+   267,
+   226
   ],
   "groesse": [
    1024,
-   1024
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   246,
-   485,
-   780,
-   866
+   2,
+   2,
+   535,
+   393
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "torbogen": {
   "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
    141,
-   221,
-   371,
-   602
-  ],
-  "platzhalter": true
- },
- "truhe": {
-  "anker": [
-   256,
-   540
-  ],
-  "groesse": [
-   512,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   157,
-   408,
-   355,
-   583
-  ],
-  "platzhalter": true
- },
- "tuempel": {
-  "anker": [
-   256,
-   395
+   317
   ],
   "groesse": [
    512,
    512
   ],
-  "mass": 0.66667,
+  "mass": 0.33333,
   "sichtbar": [
-   124,
-   272,
-   388,
-   464
+   2,
+   2,
+   280,
+   382
   ],
-  "platzhalter": true
+  "platzhalter": false
+ },
+ "truhe": {
+  "anker": [
+   109,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   216,
+   173
+  ],
+  "platzhalter": false
+ },
+ "tuempel": {
+  "anker": [
+   255,
+   260
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   507,
+   396
+  ],
+  "platzhalter": false
  },
  "verkauf": {
   "anker": [
-   256,
-   540
+   127,
+   215
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   135,
-   324,
-   376,
-   593
+   2,
+   2,
+   252,
+   271
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "vogelhaus": {
   "anker": [
-   256,
-   540
+   83,
+   271
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   181,
-   261,
-   331,
-   551
+   2,
+   2,
+   163,
+   284
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "wagen": {
   "anker": [
-   512,
-   700
+   223,
+   222
   ],
   "groesse": [
-   1024,
-   1024
+   512,
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   287,
-   492,
-   698,
-   761
+   2,
+   2,
+   405,
+   285
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "weg_blumen": {
   "anker": [
-   256,
-   540
+   181,
+   102
   ],
   "groesse": [
    512,
-   1024
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   80,
-   448,
-   432,
-   633
+   2,
+   2,
+   359,
+   202
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "weg_holz": {
   "anker": [
-   256,
-   540
+   188,
+   109
   ],
   "groesse": [
    512,
-   1024
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   73,
-   443,
-   439,
-   639
+   2,
+   2,
+   373,
+   209
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "weg_stein": {
   "anker": [
-   256,
-   540
+   180,
+   103
   ],
   "groesse": [
    512,
-   1024
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   80,
-   448,
-   432,
-   633
+   2,
+   2,
+   359,
+   203
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "windrad": {
   "anker": [
-   256,
-   540
+   83,
+   299
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   174,
-   262,
-   338,
-   550
+   2,
+   2,
+   162,
+   312
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "zaun": {
   "anker": [
-   256,
-   540
+   117,
+   159
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   144,
-   407,
-   356,
-   583
+   2,
+   2,
+   219,
+   203
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "zwerg": {
   "anker": [
-   256,
-   540
+   71,
+   177
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   256
   ],
   "mass": 0.33333,
   "sichtbar": [
-   206,
-   364,
-   306,
-   575
+   2,
+   2,
+   140,
+   215
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "fluss": {
   "anker": [
@@ -6805,134 +6805,152 @@
  },
  "besucher_1_h": {
   "anker": [
-   192,
-   420
+   92.69,
+   304.74
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   112,
-   225,
-   271,
-   437
+   2,
+   2,
+   183,
+   316
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_2_h": {
   "anker": [
-   192,
-   420
+   89.78,
+   320.77
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   137,
-   242,
-   252,
-   437
+   2,
+   2,
+   178,
+   332
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_3_h": {
   "anker": [
-   192,
-   420
+   79.79,
+   348.04
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   227,
-   252,
-   437
+   2,
+   2,
+   158,
+   361
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_4_h": {
   "anker": [
-   192,
-   420
+   76.93,
+   310.02
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   233,
-   252,
-   437
+   2,
+   2,
+   152,
+   321
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_5_h": {
   "anker": [
-   192,
-   420
+   74.2,
+   266.17
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   184,
-   252,
-   437
+   2,
+   2,
+   146,
+   276
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "besucher_6_h": {
   "anker": [
-   192,
-   420
+   81.61,
+   319.14
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   230,
-   252,
-   437
+   2,
+   2,
+   161,
+   331
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "botin_h": {
   "anker": [
-   192,
-   420
+   90.6,
+   310.8
   ],
   "groesse": [
-   512,
+   256,
    512
   ],
-  "mass": 0.33333,
+  "mass": 0.25,
   "sichtbar": [
-   139,
-   233,
-   252,
-   437
+   2,
+   2,
+   179,
+   322
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "fischer_h": {
   "anker": [
-   192,
-   420
+   85.74,
+   288.25
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   169,
+   299
+  ],
+  "platzhalter": false
+ },
+ "wagen_h": {
+  "anker": [
+   245,
+   232
   ],
   "groesse": [
    512,
@@ -6940,48 +6958,30 @@
   ],
   "mass": 0.33333,
   "sichtbar": [
-   139,
-   230,
-   252,
-   437
+   2,
+   2,
+   455,
+   336
   ],
-  "platzhalter": true
- },
- "wagen_h": {
-  "anker": [
-   512,
-   700
-  ],
-  "groesse": [
-   1024,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   287,
-   448,
-   703,
-   801
-  ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "maibaum": {
   "anker": [
-   256,
-   540
+   104,
+   371
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   175,
-   170,
-   337,
-   574
+   2,
+   2,
+   205,
+   408
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "s_blatt": {
   "anker": [
@@ -7075,57 +7075,57 @@
  },
  "schneemann": {
   "anker": [
-   256,
-   540
+   92,
+   256
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   187,
-   287,
-   325,
-   556
+   2,
+   2,
+   181,
+   275
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "sonnenschirm": {
   "anker": [
-   256,
-   540
+   120,
+   279
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   141,
-   266,
-   378,
-   606
+   2,
+   2,
+   244,
+   348
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "vogelscheuche": {
   "anker": [
-   256,
-   540
+   82,
+   255
   ],
   "groesse": [
-   512,
-   1024
+   256,
+   512
   ],
   "mass": 0.33333,
   "sichtbar": [
-   199,
-   283,
-   366,
-   557
+   2,
+   2,
+   214,
+   274
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "s_fischsuppe": {
   "anker": [
@@ -9250,5 +9250,1211 @@
    565
   ],
   "platzhalter": true
+ },
+ "raupe_1": {
+  "anker": [
+   123.72,
+   173.54
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   248,
+   186
+  ],
+  "platzhalter": false
+ },
+ "raupe_1_pickt": {
+  "anker": [
+   103.06,
+   195.98
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   204,
+   202
+  ],
+  "platzhalter": false
+ },
+ "raupe_1_schlaeft": {
+  "anker": [
+   115.23,
+   151.82
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   228,
+   158
+  ],
+  "platzhalter": false
+ },
+ "raupe_2": {
+  "anker": [
+   124.29,
+   178.64
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   249,
+   192
+  ],
+  "platzhalter": false
+ },
+ "raupe_2_pickt": {
+  "anker": [
+   103.34,
+   199.74
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   205,
+   206
+  ],
+  "platzhalter": false
+ },
+ "raupe_2_schlaeft": {
+  "anker": [
+   116.36,
+   154.45
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   231,
+   161
+  ],
+  "platzhalter": false
+ },
+ "raupe_3": {
+  "anker": [
+   125.99,
+   180.34
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   252,
+   193
+  ],
+  "platzhalter": false
+ },
+ "raupe_3_pickt": {
+  "anker": [
+   103.91,
+   203.08
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   206,
+   210
+  ],
+  "platzhalter": false
+ },
+ "raupe_3_schlaeft": {
+  "anker": [
+   115.51,
+   154.96
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   229,
+   162
+  ],
+  "platzhalter": false
+ },
+ "katze_sitzt": {
+  "anker": [
+   86.18,
+   213.05
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   170,
+   221
+  ],
+  "platzhalter": false
+ },
+ "katze_schlaeft": {
+  "anker": [
+   100.54,
+   164.11
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   199,
+   172
+  ],
+  "platzhalter": false
+ },
+ "hund_sitzt": {
+  "anker": [
+   89.77,
+   207.37
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   178,
+   215
+  ],
+  "platzhalter": false
+ },
+ "hund_schlaeft": {
+  "anker": [
+   105.43,
+   155.82
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   209,
+   164
+  ],
+  "platzhalter": false
+ },
+ "mondhase_sitzt": {
+  "anker": [
+   91.08,
+   208.75
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   180,
+   217
+  ],
+  "platzhalter": false
+ },
+ "mondhase_schlaeft": {
+  "anker": [
+   100.86,
+   153.28
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   200,
+   161
+  ],
+  "platzhalter": false
+ },
+ "fuchs_sitzt": {
+  "anker": [
+   110.38,
+   215.72
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   219,
+   224
+  ],
+  "platzhalter": false
+ },
+ "fuchs_schlaeft": {
+  "anker": [
+   121.1,
+   194.27
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   240,
+   202
+  ],
+  "platzhalter": false
+ },
+ "einhorn_sitzt": {
+  "anker": [
+   114.9,
+   227.83
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   228,
+   236
+  ],
+  "platzhalter": false
+ },
+ "einhorn_schlaeft": {
+  "anker": [
+   126.47,
+   185.49
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   251,
+   193
+  ],
+  "platzhalter": false
+ },
+ "besucher_1_geht": {
+  "anker": [
+   102.26,
+   307.24
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   203,
+   318
+  ],
+  "platzhalter": false
+ },
+ "besucher_1_h_geht": {
+  "anker": [
+   89.36,
+   311.4
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   177,
+   322
+  ],
+  "platzhalter": false
+ },
+ "besucher_2_geht": {
+  "anker": [
+   104.34,
+   320.77
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   207,
+   332
+  ],
+  "platzhalter": false
+ },
+ "besucher_2_h_geht": {
+  "anker": [
+   106.0,
+   320.77
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   210,
+   332
+  ],
+  "platzhalter": false
+ },
+ "besucher_3_geht": {
+  "anker": [
+   101.84,
+   358.86
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   202,
+   371
+  ],
+  "platzhalter": false
+ },
+ "besucher_3_h_geht": {
+  "anker": [
+   90.19,
+   347.21
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   178,
+   360
+  ],
+  "platzhalter": false
+ },
+ "besucher_4_geht": {
+  "anker": [
+   89.41,
+   308.46
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   177,
+   320
+  ],
+  "platzhalter": false
+ },
+ "besucher_4_h_geht": {
+  "anker": [
+   81.61,
+   316.26
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   161,
+   327
+  ],
+  "platzhalter": false
+ },
+ "besucher_5_geht": {
+  "anker": [
+   90.59,
+   259.93
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   179,
+   270
+  ],
+  "platzhalter": false
+ },
+ "besucher_5_h_geht": {
+  "anker": [
+   76.54,
+   269.29
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   151,
+   279
+  ],
+  "platzhalter": false
+ },
+ "besucher_6_geht": {
+  "anker": [
+   101.51,
+   329.29
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   201,
+   341
+  ],
+  "platzhalter": false
+ },
+ "besucher_6_h_geht": {
+  "anker": [
+   97.61,
+   326.94
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   193,
+   338
+  ],
+  "platzhalter": false
+ },
+ "botin_geht": {
+  "anker": [
+   104.06,
+   303.32
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   206,
+   315
+  ],
+  "platzhalter": false
+ },
+ "botin_h_geht": {
+  "anker": [
+   96.21,
+   308.56
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   190,
+   320
+  ],
+  "platzhalter": false
+ },
+ "fischer_geht": {
+  "anker": [
+   96.58,
+   290.49
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   191,
+   301
+  ],
+  "platzhalter": false
+ },
+ "fischer_h_geht": {
+  "anker": [
+   86.86,
+   296.47
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   172,
+   307
+  ],
+  "platzhalter": false
+ },
+ "marlene_geht": {
+  "anker": [
+   100.32,
+   333.89
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   199,
+   346
+  ],
+  "platzhalter": false
+ },
+ "marlene_h": {
+  "anker": [
+   79.76,
+   332.39
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   158,
+   344
+  ],
+  "platzhalter": false
+ },
+ "marlene_h_geht": {
+  "anker": [
+   89.1,
+   329.4
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   2,
+   2,
+   176,
+   341
+  ],
+  "platzhalter": false
+ },
+ "baustelle_2_boden": {
+  "anker": [
+   258.0,
+   397.0
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   2,
+   2,
+   512,
+   514
+  ],
+  "platzhalter": false
+ },
+ "baustelle_2_gras": {
+  "anker": [
+   232,
+   4
+  ],
+  "groesse": [
+   1024,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   545,
+   165
+  ],
+  "platzhalter": false
+ },
+ "baustelle_3_boden": {
+  "anker": [
+   322.0,
+   342.0
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   2,
+   2,
+   642,
+   514
+  ],
+  "platzhalter": false
+ },
+ "baustelle_3_gras": {
+  "anker": [
+   496,
+   35
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   1006,
+   291
+  ],
+  "platzhalter": false
+ },
+ "futterkueche_boden": {
+  "anker": [
+   258.0,
+   397.0
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   2,
+   2,
+   512,
+   511
+  ],
+  "platzhalter": false
+ },
+ "futterkueche_gras": {
+  "anker": [
+   336,
+   5
+  ],
+  "groesse": [
+   1024,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   699,
+   152
+  ],
+  "platzhalter": false
+ },
+ "gehege_mondkuh_hinten_boden": {
+  "anker": [
+   290.0,
+   308.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.74074,
+  "sichtbar": [
+   2,
+   2,
+   578,
+   463
+  ],
+  "platzhalter": false
+ },
+ "gehege_mondkuh_hinten_gras": {
+  "anker": [
+   349.4,
+   101.9
+  ],
+  "groesse": [
+   1024,
+   256
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   690,
+   232
+  ],
+  "platzhalter": false
+ },
+ "gehege_mondkuh_vorn_gras": {
+  "anker": [
+   351.2,
+   29.9
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   844,
+   281
+  ],
+  "platzhalter": false
+ },
+ "gehege_raupe_hinten_boden": {
+  "anker": [
+   290.0,
+   308.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.74074,
+  "sichtbar": [
+   2,
+   2,
+   578,
+   463
+  ],
+  "platzhalter": false
+ },
+ "gehege_raupe_hinten_gras": {
+  "anker": [
+   354.8,
+   207.2
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   737,
+   288
+  ],
+  "platzhalter": false
+ },
+ "gehege_raupe_vorn_gras": {
+  "anker": [
+   492.5,
+   44.3
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   984,
+   294
+  ],
+  "platzhalter": false
+ },
+ "gehege_schaf_hinten_boden": {
+  "anker": [
+   290.0,
+   308.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.74074,
+  "sichtbar": [
+   2,
+   2,
+   578,
+   463
+  ],
+  "platzhalter": false
+ },
+ "gehege_schaf_hinten_gras": {
+  "anker": [
+   270.2,
+   85.7
+  ],
+  "groesse": [
+   1024,
+   128
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   637,
+   119
+  ],
+  "platzhalter": false
+ },
+ "gehege_schaf_vorn_gras": {
+  "anker": [
+   509.6,
+   20.9
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   1000,
+   268
+  ],
+  "platzhalter": false
+ },
+ "gehege_schwein_hinten_boden": {
+  "anker": [
+   290.0,
+   308.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.74074,
+  "sichtbar": [
+   2,
+   2,
+   578,
+   463
+  ],
+  "platzhalter": false
+ },
+ "gehege_schwein_hinten_gras": {
+  "anker": [
+   284.6,
+   127.1
+  ],
+  "groesse": [
+   1024,
+   256
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   672,
+   240
+  ],
+  "platzhalter": false
+ },
+ "gehege_schwein_vorn_gras": {
+  "anker": [
+   398.9,
+   24.5
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   896,
+   276
+  ],
+  "platzhalter": false
+ },
+ "gehege_ziege_hinten_boden": {
+  "anker": [
+   290.0,
+   308.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.74074,
+  "sichtbar": [
+   2,
+   2,
+   578,
+   463
+  ],
+  "platzhalter": false
+ },
+ "gehege_ziege_hinten_gras": {
+  "anker": [
+   383.6,
+   119.0
+  ],
+  "groesse": [
+   1024,
+   256
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   772,
+   184
+  ],
+  "platzhalter": false
+ },
+ "gehege_ziege_vorn_gras": {
+  "anker": [
+   479.0,
+   64.1
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.37037,
+  "sichtbar": [
+   2,
+   2,
+   983,
+   313
+  ],
+  "platzhalter": false
+ },
+ "grill_boden": {
+  "anker": [
+   258.0,
+   397.0
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   2,
+   2,
+   512,
+   512
+  ],
+  "platzhalter": false
+ },
+ "grill_gras": {
+  "anker": [
+   296,
+   19
+  ],
+  "groesse": [
+   1024,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   634,
+   184
+  ],
+  "platzhalter": false
+ },
+ "kornspeicher_boden": {
+  "anker": [
+   258.0,
+   397.0
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   2,
+   2,
+   512,
+   511
+  ],
+  "platzhalter": false
+ },
+ "kornspeicher_gras": {
+  "anker": [
+   280,
+   37
+  ],
+  "groesse": [
+   1024,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   612,
+   185
+  ],
+  "platzhalter": false
+ },
+ "molkerei_boden": {
+  "anker": [
+   258.0,
+   397.0
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   2,
+   2,
+   512,
+   514
+  ],
+  "platzhalter": false
+ },
+ "molkerei_gras": {
+  "anker": [
+   315,
+   22
+  ],
+  "groesse": [
+   512,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   499,
+   188
+  ],
+  "platzhalter": false
+ },
+ "zuckermuehle_boden": {
+  "anker": [
+   258.0,
+   397.0
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   2,
+   2,
+   512,
+   511
+  ],
+  "platzhalter": false
+ },
+ "zuckermuehle_gras": {
+  "anker": [
+   315,
+   24
+  ],
+  "groesse": [
+   1024,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   619,
+   167
+  ],
+  "platzhalter": false
  }
 }

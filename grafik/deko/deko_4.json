@@ -1,0 +1,12 @@
+{
+ "bogen": "deko_4.png",
+ "vorlage": "deko_4",
+ "feld": {
+  "laterne": {
+   "gross": 1.35
+  },
+  "maibaum": {
+   "gross": 1.1
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "bogen": "obst_2.png",
+ "zeilen": [
+  [
+   "zitronenbaum_1",
+   "zitronenbaum_2"
+  ],
+  [
+   "kakaobaum_1",
+   "kakaobaum_2"
+  ]
+ ],
+ "hoch": {
+  "zitronenbaum_1": 124,
+  "kakaobaum_1": 120
+ }
+}

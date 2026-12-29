@@ -1,0 +1,42 @@
+{
+ "bogen": "haustiere_1.png",
+ "zeilen": [
+  "katze",
+  "hund",
+  "mondhase"
+ ],
+ "spalten": [
+  "",
+  "_sitzt",
+  "_schlaeft",
+  "korb_{}"
+ ],
+ "hoch": 54,
+ "fein": 4,
+ "fuss": {
+  "katze": [
+   165,
+   310
+  ],
+  "hund": [
+   170,
+   328
+  ],
+  "mondhase": [
+   160,
+   325
+  ],
+  "korb_katze": [
+   166,
+   255
+  ],
+  "korb_hund": [
+   165,
+   266
+  ],
+  "korb_mondhase": [
+   166,
+   272
+  ]
+ }
+}

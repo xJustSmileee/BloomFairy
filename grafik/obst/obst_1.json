@@ -1,0 +1,17 @@
+{
+ "bogen": "obst_1.png",
+ "zeilen": [
+  [
+   "apfelbaum_1",
+   "apfelbaum_2"
+  ],
+  [
+   "kirschbaum_1",
+   "kirschbaum_2"
+  ]
+ ],
+ "hoch": {
+  "apfelbaum_1": 124,
+  "kirschbaum_1": 118
+ }
+}
