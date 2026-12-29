@@ -11,6 +11,8 @@ import { $, aufzaehlen, dauer, haus, icon, zahl } from './bausteine';
 import { Einfuehrung, type Zeig } from './einfuehrung';
 import type { Fenster, Punkt } from './fenster';
 import { feldTempo } from '../regeln/teile/felder';
+import { beimStart } from '../app/app';
+import { appFenster } from './fenster/app';
 import { dorfFenster, dorfZahl } from './fenster/dorf';
 import { besuchFenster } from './fenster/besuch';
 import { botinFenster } from './fenster/botin';
@@ -53,7 +55,7 @@ class Ui {
     this.kopf();
   }
   laden(p: number) { const b = document.querySelector<HTMLElement>('#start .balken i'); if (b) b.style.width = `${p * 100}%`; }
-  bereit(f: Farm) { this.farm = f; $('#start').classList.add('weg'); setTimeout(() => $('#start').remove(), 600); this.zeigeHilfe(); }
+  bereit(f: Farm) { this.farm = f; $('#start').classList.add('weg'); setTimeout(() => $('#start').remove(), 600); this.zeigeHilfe(); beimStart(() => this.oeffnen(appFenster())); }
 
   // ---------- Kopfleiste, Meldungen, fliegende Waren ----------
   private kopf() {

@@ -8,7 +8,7 @@ Der vollständige Auftrag mit allen Regeln steht in `files/NEUSTART_PROMPT.md`. 
 - Das alte Projekt `xJustSmileee/fairy-bloom` nur lesen, nie ändern.
 
 ## Zwei Arbeitsorte (seit 2026-12-28)
-- Alles liegt im privaten Repo `xJustSmileee/BloomFairy`. Repo bleibt privat, nichts wird veröffentlicht.
+- Alles liegt im Repo `xJustSmileee/BloomFairy`. Seit 2026-12-29 auf Wunsch des Nutzers öffentlich, damit der Testlink geht. Sonst nichts ohne Erlaubnis veröffentlichen.
 - **Cloud-Sitzung:** baut Features nach `BAUPLAN.md`, ohne auf Freigabe zu warten, bis der Nutzer „Stop“ sagt. Neue Grafiken dort nur als Platzhalter.
 - **PC:** hier entstehen die gemalten Grafiken (Blender, ChatGPT im Browser). Vorher den neuesten Stand aus dem Repo holen.
 - Befehle mit `r.sh`, Blender und Windows-Pfaden gelten nur am PC. In der Cloud: `cd spiel && npm ci && npm test && npm run build`.
@@ -58,6 +58,8 @@ Der vollständige Auftrag mit allen Regeln steht in `files/NEUSTART_PROMPT.md`. 
 - Node.js liegt in `C:/Program Files/nodejs` (in Git Bash erst in den PATH nehmen). Starten: Vorschau `farm` aus `.claude/launch.json`, Port 5199. Prüfen: `npm test`, `npm run typen`, `npm run build`.
 - Einführung: Schritte und Sätze in `src/ui/schritte.ts` (reine Logik, `tests/einfuehrung.test.ts` spielt sie durch), Hand und Anzeige in `einfuehrung.ts` und `ui.ts` (`zeigeHilfe`). Regeln: sofort ernten, eine Sache auf einmal, kurze Sätze, nichts sperren, beim Warten etwas zu tun geben, Hand zeigt auch in Fenstern. Neues bei späteren Leveln steht dort in `NEUES`.
 - Beim Entwickeln: `?probe` = eigener Test-Spielstand (immer benutzen, damit der Stand des Nutzers heil bleibt), `?zeit=6` = schnellere Zeit, `?schaerfe=2.5` = Handyschärfe. Im Browser hilft `window.farm`.
+- **Online zum Testen (Nutzer, 2026-12-29):** `https://xjustsmileee.github.io/BloomFairy/` über GitHub Pages vom Zweig `gh-pages` (nur der Inhalt von `spiel/dist` und `.nojekyll`). Das Repo ist dafür auf Wunsch des Nutzers öffentlich, also nie Privates hineinschreiben. Der Link aktualisiert sich nicht von selbst: bauen, `dist` auf `gh-pages` hochladen, nur wenn der Nutzer es will. Später soll das Spiel in den App Store.
+- **Web-App (2026-12-29):** `npm run build` legt in `spiel/dist` die fertige App ab, sie läuft unter jeder https-Adresse, auch im Unterordner. `src/app/dienst.js` hält alle Dateien für das Spielen ohne Internet bereit, die Liste setzt `vite.config.js` ein. Neue Fassungen werden übernommen, sobald das Spiel im Hintergrund ist. Anleitung fürs iPhone in `ui/fenster/app.ts`, erscheint einmal beim ersten Start (beim Entwickeln mit `?apple`). Fertige App testen: Vorschau `app`, Port 5198. Safari und die App auf dem Startbildschirm haben getrennte Spielstände, eine neue Adresse auch.
 - `src/regeln/daten.ts`: alle Zahlen. `src/regeln/daten/` und `src/regeln/teile/`: Listen und Regeln je Thema. `src/regeln/kern.ts`: `tu(stand, aktion, jetzt)`, reine Regeln ohne Anzeige, später vom Server nachprüfbar. `src/regeln/reihenfolge.ts`: Zeichenreihenfolge nach Grundfläche. `src/welt/karte.ts`: wo was steht. `src/ui/ui.ts`: Menüs.
 - Spielstand hat eine Versionsnummer (`VERSION`). Bei Änderungen am Aufbau umwandeln, nie wegwerfen.
 - Grafiken: `grafik/platzhalter.py` baut Platzhalter, `grafik/platzhalter_ins_spiel.py` und `grafik/figuren.py` bringen Einzelnes ins Spiel (Kennung bleibt gleich). `grafik/fuers_spiel.py` nicht mehr ganz laufen lassen, es würde die Bilder aus der Cloud aus der Liste werfen, `grafik/grafikliste.py` schreibt `spiel/GRAFIKLISTE.md` mit den Prompts.

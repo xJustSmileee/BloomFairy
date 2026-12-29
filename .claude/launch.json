@@ -1,1 +1,2 @@
-{ "version": "0.0.1", "configurations": [{ "name": "farm", "runtimeExecutable": "C:/Program Files/nodejs/node.exe", "runtimeArgs": ["spiel/node_modules/vite/bin/vite.js", "spiel", "--port", "5199", "--strictPort"], "port": 5199 }] }
+{ "version": "0.0.1", "configurations": [{ "name": "farm", "runtimeExecutable": "C:/Program Files/nodejs/node.exe", "runtimeArgs": ["spiel/node_modules/vite/bin/vite.js", "spiel", "--port", "5199", "--strictPort"], "port": 5199 },
+  { "name": "app", "runtimeExecutable": "C:/Program Files/nodejs/node.exe", "runtimeArgs": ["spiel/node_modules/vite/bin/vite.js", "preview", "spiel", "--port", "5198", "--strictPort"], "port": 5198 }] }

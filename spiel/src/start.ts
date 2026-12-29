@@ -3,6 +3,7 @@ import './ui/stil.css';
 import './ui/rahmen.css';
 import { ui } from './ui/ui';
 import { spiel } from './spiel';
+import { dienstStarten } from './app/app';
 import { Farm } from './welt/szene';
 const dpr = Math.min(2.5, (import.meta.env.DEV && Number(new URLSearchParams(location.search).get('schaerfe'))) || devicePixelRatio || 1); // schärfer bringt auf dem Handy kaum etwas, kostet aber viel Akku
 const mass = () => ({ w: Math.round(innerWidth * dpr), h: Math.round(innerHeight * dpr) });
@@ -20,3 +21,4 @@ if (import.meta.env.DEV) Object.assign(window, { farm: { spiel, szene: farm, ui,
 // gemalte Menüteile schon beim Start holen, damit beim ersten Öffnen nichts aufblitzt
 const teile = Object.values(import.meta.glob('./ui/bilder/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>).map((u) => { const b = new Image(); b.src = u; return b; });
 Object.assign(window, { menueteile: teile });
+dienstStarten();
