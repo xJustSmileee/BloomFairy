@@ -385,3 +385,127 @@ PICTURE 87, name it see.png. One small round lake seen slightly from above (isom
 ```
 PICTURE 88, name it fruehling_bis_winter.png. Four small seasonal ground decorations for the meadow, 2 columns and 2 rows, seen slightly from above: a patch of spring blossoms; a patch of summer daisies and clover; a little pile of autumn leaves; a small soft patch of snow with a snowdrop. No soil disc.
 ```
+
+## 89. hand
+```
+PICTURE 89, name it hand.png. One single pointing hand as a tutorial pointer for the game: a cute chubby cream-white fabric glove seen from the back, index finger stretched out and pointing straight up, the other fingers softly curled, short violet cuff with a golden trim and a tiny flower. Hand upright, fingertip at the top, fills most of the picture height. Transparent background, no shadow on the ground, no text.
+```
+(ersetzt den selbst gezeichneten Platzhalter spiel/src/ui/bilder/hand.svg, Fingerspitze muss bei 34 % Breite und 6 % Höhe liegen, sonst #zeiger in stil.css anpassen)
+
+# Dorf Lindenwinkel (Freunde, Dorfbau, Sammlung, Zaubertränke)
+Symbole: `s_<name>` in dieser Reihenfolge, zeilenweise von links nach rechts.
+
+## 90. funde_1
+```
+PICTURE 90, name it funde_1.png. Same icon rules as the item icon sheets before: a clear grid of 5 columns and 2 rows, one single object per cell, all about the same size, wide empty space between them, nothing touches or is cut off, transparent background, no text, no frame, no shadow on the ground. Rich hand-painted details, readable even when very small.
+Row 1 (finds from the field): hufeisen = an old silver horseshoe with a pink gem and tiny flowers; tonkrug = a small cracked clay jug with a cream stripe; zinnknopf = a big shiny pewter button with four holes; holzpferd = a carved wooden rocking horse with a cream mane; goldtaler = an ancient gold coin with an embossed snail, no letters.
+Row 2 (finds from the forest): eulenfeder = a brown banded owl feather; tannenzapfen = a pine cone made of silver; schneckenhaus = a rainbow snail shell; bernstein = a glowing amber with a little bee inside; goldeichel = a golden acorn with a green leaf.
+```
+
+## 91. funde_2
+```
+PICTURE 91, name it funde_2.png. Same icon rules as the item icon sheets before: a clear grid of 5 columns and 2 rows, one single object per cell, all about the same size, wide empty space between them, nothing touches or is cut off, transparent background, no text, no frame, no shadow on the ground. Rich hand-painted details, readable even when very small.
+Row 1 (finds from the sky): traumfaenger = a violet dream catcher with feathers and a pink bead; windspiel = a wind chime with a wooden disc and silver tubes; papierdrachen = a colourful paper kite with a ribbon tail; wolkenglas = a jar with a small raining cloud inside; sternschnuppe = a shooting star with a pastel tail.
+Row 2 (finds from the lake): flaschenpost = a turquoise bottle with a rolled letter and cork; muschel = a pink fan shell with a pearl; schluessel = an old rusty key with an orange gem; nixenkamm = a turquoise mermaid comb with three pearls; perle = a glowing white moon pearl in a light blue open shell.
+```
+
+## 92. funde_3
+```
+PICTURE 92, name it funde_3.png. Same icon rules as the item icon sheets before: a clear grid of 5 columns and 1 rows, one single object per cell, all about the same size, wide empty space between them, nothing touches or is cut off, transparent background, no text, no frame, no shadow on the ground. Rich hand-painted details, readable even when very small.
+One row (finds from the mountain): farnstein = a grey stone with a green fossil fern; ammonit = a golden brown ammonite; grubenlampe = an old brass miner lamp with warm light; kristallei = a violet crystal egg in a small pink holder; drachenzahn = a big cream dragon tooth in a golden setting.
+```
+
+## 93. traenke
+```
+PICTURE 93, name it traenke.png. Same icon rules as the item icon sheets before: a clear grid of 4 columns and 2 rows, one single object per cell, all about the same size, wide empty space between them, nothing touches or is cut off, transparent background, no text, no frame, no shadow on the ground. Rich hand-painted details, readable even when very small.
+Row 1: trank_sonne = a round yellow potion bottle with a cork and an orange sun; trank_fleiss = a round orange potion bottle with a white lightning bolt; trank_freundschaft = a round pink potion bottle with a red heart; trank_stern = a round dark blue potion bottle with a golden star.
+Row 2: trank_glueck = a round green potion bottle with a four-leaf clover; staub = a small violet pouch with a golden cord, sparkling star dust and little stars rising from it; dorf = three tiny fairy-tale village houses with violet, pink and orange roofs between round bushes; last cell stays empty.
+```
+
+## 94. dorflinde
+Hochladen: `grafik/platzhalter/dorflinde.png`
+```
+PICTURE 94, name it dorflinde.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: an old linden tree with a round wooden bench around the trunk, covering 2 x 2 tiles.
+DETAILS TO ADD: golden blossoms, two small lanterns in the branches, carved hearts in the bark, a forgotten book on the bench, bees
+```
+
+## 95. backofen
+Hochladen: `grafik/platzhalter/backofen.png`
+```
+PICTURE 95, name it backofen.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: a round cream-coloured clay bread oven with a chimney, covering 1 x 1 tile.
+DETAILS TO ADD: glowing fire, a wooden bread peel, two fresh loaves, a flour sack, moss between the stones
+```
+
+## 96. wegweiser
+Hochladen: `grafik/platzhalter/wegweiser.png`
+```
+PICTURE 96, name it wegweiser.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: a wooden signpost with three coloured arrow boards, no letters, covering 1 x 1 tile.
+DETAILS TO ADD: tiny painted symbols (carrot, wave, star), a blue bird on top, flowers at the post
+```
+
+## 97. staffelei
+Hochladen: `grafik/platzhalter/staffelei.png`
+```
+PICTURE 97, name it staffelei.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: a painter's easel with a small landscape painting, covering 1 x 1 tile.
+DETAILS TO ADD: paint pots, brushes in a jar, colour splashes on the grass
+```
+
+## 98. heuwagen
+Hochladen: `grafik/platzhalter/heuwagen.png`
+```
+PICTURE 98, name it heuwagen.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: a small wooden cart full of hay, covering 1 x 1 tile.
+DETAILS TO ADD: golden wheel hubs, a pitchfork, a sleeping hedgehog in the hay, a blue ribbon
+```
+
+## 99. fernrohr
+Hochladen: `grafik/platzhalter/fernrohr.png`
+```
+PICTURE 99, name it fernrohr.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: a violet telescope with golden rings on a wooden tripod, covering 1 x 1 tile.
+DETAILS TO ADD: tiny stars engraved, a rolled star map, a small cushion
+```
+
+## 100. fund_acker
+Hochladen: `grafik/platzhalter/fund_acker.png`
+```
+PICTURE 100, name it fund_acker.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: a mossy tree stump with a big silver lucky horseshoe on top, covering 1 x 1 tile.
+DETAILS TO ADD: mushrooms, clover, a ladybird, a small pink gem
+```
+
+## 101. fund_wald
+Hochladen: `grafik/platzhalter/fund_wald.png`
+```
+PICTURE 101, name it fund_wald.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: a hollow old tree trunk with green twigs and an owl looking out of the hole, covering 1 x 1 tile.
+DETAILS TO ADD: a golden acorn, silver pine cones, moss, a tiny door
+```
+
+## 102. fund_himmel
+Hochladen: `grafik/platzhalter/fund_himmel.png`
+```
+PICTURE 102, name it fund_himmel.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: a mossy tree stump with a large violet dream catcher on top, covering 1 x 1 tile.
+DETAILS TO ADD: feathers, beads, small glowing stars, flowers
+```
+
+## 103. fund_see
+Hochladen: `grafik/platzhalter/fund_see.png`
+```
+PICTURE 103, name it fund_see.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: a round stone fountain with a pink shell and a big pearl, covering 1 x 1 tile.
+DETAILS TO ADD: clear water, water lily, small snails, a turquoise comb at the edge
+```
+
+## 104. fund_berg
+Hochladen: `grafik/platzhalter/fund_berg.png`
+```
+PICTURE 104, name it fund_berg.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
+THE OBJECT: a nest of branches with a big violet dragon egg with golden dots, covering 1 x 1 tile.
+DETAILS TO ADD: light blue and pink crystals, a tiny crack with warm light, soft moss
+```

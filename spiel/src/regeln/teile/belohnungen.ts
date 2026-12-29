@@ -5,7 +5,7 @@ export type FreudeAktion = { art: 'geschenkHolen' } | { art: 'radDrehen' } | { a
 export const material = (s: Stand) => Object.values(MATERIAL).filter((g) => g.ab <= s.stufe).flatMap((g) => g.dinge);
 /** einen Preis gutschreiben */
 export function beschenke(k: Kontext, p: Preis) {
-  if (p.muenzen) k.s.muenzen += p.muenzen; if (p.splitter) k.s.splitter += p.splitter; if (p.ep) k.lerne(p.ep); if (p.deko) k.s.kiste[p.deko] = (k.s.kiste[p.deko] ?? 0) + 1;
+  if (p.muenzen) k.s.muenzen += p.muenzen; if (p.splitter) k.s.splitter += p.splitter; if (p.staub) k.s.staub += p.staub; if (p.ep) k.lerne(p.ep); if (p.deko) k.s.kiste[p.deko] = (k.s.kiste[p.deko] ?? 0) + 1;
   for (let i = 0; i < (p.material ?? 0); i++) k.rein(waehle(k.s, material(k.s)), 1);
 }
 /** so viele Sterne sind erreicht, abgeholt oder nicht */
@@ -23,7 +23,7 @@ export const belohnungen: Regeln<FreudeAktion> = {
   truheOeffnen(k) {
     if (k.s.truhe.ort === null) return 'ungueltig'; const r = zufall(k.s);
     beschenke(k, r < .45 ? { muenzen: 20 + ganz(k.s, 5, 15) * k.s.stufe } : r < .85 ? { material: ganz(k.s, 1, 2) } : { splitter: ganz(k.s, 1, 2) });
-    k.s.truhe = { ab: k.jetzt + ganz(k.s, TRUHE.pause[0] * 60, TRUHE.pause[1] * 60) * 60_000, ort: null }; k.zaehle('truhen');
+    k.s.truhe = { ab: k.jetzt + ganz(k.s, TRUHE.pause[0] * 60, TRUHE.pause[1] * 60) * 60_000, ort: null }; k.zaehle('truhen'); k.fund('himmel', 'truhe');
   },
   erfolgHolen(k, a) {
     if (!Object.hasOwn(ERFOLGE, a.id)) return 'ungueltig'; const n = k.s.erfolge[a.id] ?? 0; if (erfolgStufe(k.s, a.id) <= n) return 'nichtFertig';

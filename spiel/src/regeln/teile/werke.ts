@@ -1,8 +1,10 @@
 // Waren herstellen: Aufträge laufen nacheinander, auch wenn das Spiel zu ist.
 import { MEISTER, PRODUKTE, SCHLANGE, epFuer, objekt, type Menge, type Produkt } from '../daten';
 import type { Regeln } from '../kontext';
-import { dingVon, plaetze, sterne } from '../stand';
+import { dingVon, plaetze, sterne, vorteil, type Ding, type Stand } from '../stand';
 import { splitterFuer } from './bauen';
+/** so lange dauert eine Ware hier gerade, in Sekunden */
+export const werkDauer = (s: Stand, d: Ding, w: Produkt) => Math.max(1, Math.round(PRODUKTE[w].dauer * (1 - MEISTER.schneller[sterne(d)]) * (1 - vorteil(s, 'werke')) * (s.traenke.fleiss ? .5 : 1)));
 export type WerkAktion = { art: 'herstellen'; ding: number; ware: Produkt } | { art: 'abholen'; ding: number }
   | { art: 'platzKaufen'; ding: number } | { art: 'werkBeschleunigen'; ding: number };
 export const werke: Regeln<WerkAktion> = {
@@ -14,7 +16,7 @@ export const werke: Regeln<WerkAktion> = {
     if (d.arbeit.length >= plaetze(d)) return 'schlangeVoll';
     const nein = k.raus(r.braucht as Menge); if (nein) return nein;
     const ab = Math.max(k.jetzt, d.arbeit.at(-1)?.fertig ?? 0);
-    d.arbeit.push({ ware: a.ware, anzahl: r.anzahl, ab, fertig: ab + Math.round(r.dauer * (1 - MEISTER.schneller[sterne(d)])) * 1000 });
+    d.arbeit.push({ ware: a.ware, anzahl: r.anzahl, ab, fertig: ab + werkDauer(k.s, d, a.ware) * 1000 }); k.trank('fleiss');
   },
   abholen(k, a) { // so viel, wie ins Lager passt
     const d = dingVon(k.s, a.ding), l = d?.arbeit;

@@ -19,6 +19,7 @@ export class Farm extends Phaser.Scene {
   kamera!: Kamera; bau!: Baumodus; rand!: Rand; leben!: Leben;
   ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>();
   private wald = new Map<string, Bild[]>(); private winde: Bild[] = []; private ordnung: { f: Flaeche; t: number }[] = []; private land = ''; private zaun: Bild[] = []; private nebel = new Map<string, Bild[]>();
+  /** Fotomodus: keine Sprechblasen, Antippen tut nichts */ still = false;
   private wach = 0; private dpr = 1; private letztesFeld = -1;
   constructor() { super('farm'); }
 
@@ -93,6 +94,17 @@ export class Farm extends Phaser.Scene {
     return t + 9.8;
   }
   neuesLand(k: string) { const p = LAND.parzelle, [i, j] = k.split(',').map(Number), m = bild((i + .5) * p, (j + .5) * p); this.kamera.hin(m.x, m.y); for (let a = 0; a < 6; a++) { const q = bild((i + Math.random()) * p, (j + Math.random()) * p); this.time.delayedCall(150 + a * 130, () => this.funken(q.x, q.y - 20, 12)); } }
+  /** Bild der Farm speichern oder teilen, so wie sie gerade zu sehen ist */
+  foto() {
+    this.wecken(); this.game.renderer.snapshot((b) => {
+      const im = b as HTMLImageElement, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d')!.drawImage(im, 0, 0);
+      c.toBlob(async (q) => {
+        if (!q) { ui.melden('Das Bild hat leider nicht geklappt.'); return; } const f = new File([q], 'meine-farm.jpg', { type: 'image/jpeg' });
+        try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (x) { if ((x as Error).name === 'AbortError') return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10_000); ui.melden('Dein Bild wird gespeichert.');
+      }, 'image/jpeg', .92);
+    });
+  }
   punkt = (nr: number) => { const d = dingVon(spiel.stand, nr); return d ? mitte(d) : { x: this.kamera.x, y: this.kamera.y }; };
 
   // ---------- kleine Effekte ----------
@@ -139,22 +151,22 @@ export class Farm extends Phaser.Scene {
     return {
       beruehrt: () => this.wecken(),
       greifen: (x: number, y: number) => {
-        ui.zu(); this.letztesFeld = -1; if (this.bau.an) return this.bau.greifen(x, y);
+        if (this.still) return false; ui.zu(); this.letztesFeld = -1; if (this.bau.an) return this.bau.greifen(x, y);
         const g = this.dingBei(x, y), nr = this.feldBei(x, y);
         if (g && this.voll(g)) { this.pfluecken(g); return true; }
         if (nr < 0 || g || !this.reif(nr)) return false;
         this.ernten(nr); return true;
       },
-      wischen: (x: number, y: number) => { if (this.bau.an) this.bau.ziehen(x, y); else { this.ernten(this.feldBei(x, y)); const g = this.dingBei(x, y); if (g && this.voll(g)) this.pfluecken(g); } },
+      wischen: (x: number, y: number) => { if (this.still) return; if (this.bau.an) this.bau.ziehen(x, y); else { this.ernten(this.feldBei(x, y)); const g = this.dingBei(x, y); if (g && this.voll(g)) this.pfluecken(g); } },
       loslassen: () => { this.letztesFeld = -1; this.bau.loslassen(); },
       halten: (x: number, y: number) => {
-        if (this.bau.an) return false;
+        if (this.bau.an || this.still) return false;
         const nr = this.feldBei(x, y), d = this.dingBei(x, y) ?? (nr >= 0 ? dingVon(spiel.stand, nr) : undefined);
         if (!d || objekt(d.typ)?.hindernis) return false;
         this.bau.start(); this.bau.nimm(d.nr); return this.bau.greifen(x, y);
       },
       tippen: (x: number, y: number) => {
-        if (this.bau.an) { this.bau.tippen(x, y); return; }
+        if (this.still) return; if (this.bau.an) { this.bau.tippen(x, y); return; }
         if (this.rand.tippen(x, y)) return;
         const d = this.dingBei(x, y), nr = this.feldBei(x, y);
         if (nr >= 0 && !d) { const p = this.punkt(nr); dingVon(spiel.stand, nr)?.beet ? ui.zeit(nr, p.x, p.y - 34) : ui.saat(nr, p.x, p.y); return; }
@@ -214,10 +226,10 @@ export class Farm extends Phaser.Scene {
     }
     if (satt) ui.minus(futter, satt, p.x, p.y - 30);
   }
-  /** freier Platz, möglichst dort, wo der Spieler gerade hinschaut */
+  /** freier Platz, möglichst dort, wo der Spieler gerade hinschaut. Ein Feld schließt an vorhandene Felder an, damit ein Acker daraus wird. */
   platzNahe(typ: Typ, x = this.kamera.x, y = this.kamera.y): { x: number; y: number } | null {
-    const p = feldAn(x, y), b = kantenlaengeVon(typ); let gut: { x: number; y: number } | null = null, weit = Infinity;
-    for (let i = 0; i <= LAND.groesse - b; i++) for (let j = 0; j <= LAND.groesse - b; j++) { const w = (i + b / 2 - p.x) ** 2 + (j + b / 2 - p.y) ** 2; if (w < weit && frei(spiel.stand, i, j, b)) { weit = w; gut = { x: i, y: j }; } }
+    const p = feldAn(x, y), b = kantenlaengeVon(typ), acker = typ === 'feld' ? spiel.stand.dinge.filter((d) => d.typ === 'feld') : []; let gut: { x: number; y: number } | null = null, weit = Infinity;
+    for (let i = 0; i <= LAND.groesse - b; i++) for (let j = 0; j <= LAND.groesse - b; j++) { const w = (i + b / 2 - p.x) ** 2 + (j + b / 2 - p.y) ** 2 + (acker.length && !acker.some((d) => Math.abs(d.x - i) + Math.abs(d.y - j) === 1) ? 1e6 : 0); if (w < weit && frei(spiel.stand, i, j, b)) { weit = w; gut = { x: i, y: j }; } }
     return gut;
   }
 

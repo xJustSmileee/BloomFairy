@@ -1,5 +1,5 @@
 // Aufbau des Spielstands und kleine Helfer zum Nachschlagen. Hier wird nichts verändert.
-import { BAEUME, BIENEN, FISCHE, LAGER, LAND, MATERIAL, MEISTER, MINE, PFLANZEN, PRODUKTE, SCHLANGE, SCHOEN, TIERE, WAREN, eintraege, kantenlaengeVon, objekt, type AufgabenArt, type Fisch, type Menge, type Pflanze, type Produkt, type Saison, type Speicher, type Tier, type Typ, type Ware, type Werk } from './daten';
+import { BAEUME, BIENEN, FISCHE, FREUND, LAGER, LAND, MATERIAL, MEISTER, MINE, PFLANZEN, PRODUKTE, PROJEKTE, SCHLANGE, SCHOEN, TIERE, VORTEIL, WAREN, eintraege, kantenlaengeVon, objekt, type AufgabenArt, type Fisch, type Fundort, type Menge, type Pflanze, type Produkt, type Saison, type Speicher, type Tier, type Trank, type Typ, type Vorteil, type Ware, type Werk } from './daten';
 
 export interface Zeit { ab: number; fertig: number }
 export interface Beet { pflanze: Pflanze; ab: number; reif: number }
@@ -32,14 +32,22 @@ export interface Stand {
   geschenk: { ab: number; tag: number }; /** feld = letzter Gewinn */ rad: { ab: number; feld: number }; /** ort = hier liegt gerade eine Truhe */ truhe: { ab: number; ort: number | null }; /** so viele Sterne sind schon abgeholt */ erfolge: Record<string, number>;
   botin: { weg: (Zeit & { ware: Ware; menge: number }) | null; ruhe: Zeit | null };
   /** Name der Farm */ name: string;
-  woche: { bis: number; aufgaben: Wochenziel[]; alle?: true } | null; saison: { punkte: Partial<Record<Saison, number>>; geholt: Partial<Record<Saison, number>> };
+  woche: { bis: number; aufgaben: Wochenziel[]; alle?: true } | null; /** drei kleine Aufgaben für heute */ tage: { bis: number; aufgaben: Wochenziel[]; alle?: true } | null; saison: { punkte: Partial<Record<Saison, number>>; geholt: Partial<Record<Saison, number>> };
   /** ab = dann gibt es den nächsten Köder */ see: { koeder: number; ab: number; haken: { fisch: Fisch; cm: number } | null; buch: Partial<Record<Fisch, { n: number; cm: number }>> };
+  /** je Dorfbewohner: Freundschaft, nächstes Geschenk ab, abgeholte Herzen */ freunde: { p: number; ab: number; geholt: number }[];
+  /** fertige Projekte und was schon in den Körben liegt */ dorf: { fertig: number; gegeben: Menge };
+  /** wie oft gefunden, welche Reihen belohnt */ sammlung: { buch: Record<string, number>; geholt: Partial<Record<Fundort, 1>> };
+  /** Sternenstaub, und so viele Handgriffe wirkt jeder Trank noch */ staub: number; traenke: Partial<Record<Trank, number>>;
   /** zählt alles mit: Erfolge, Statistik und Wochenaufgaben lesen hier */
   zaehler: Record<string, number>;
 }
 
 export const speicherStufe = (s: Stand, wo: Speicher) => wo === 'ernte' ? s.speicherStufe : s.lagerStufe;
-export const platz = (s: Stand, wo: Speicher) => LAGER.start + (speicherStufe(s, wo) - 1) * LAGER.jeStufe;
+/** dauerhafte Hilfe aus einem fertigen Dorfprojekt, sonst 0 */
+export const vorteil = (s: Stand, v: Vorteil) => PROJEKTE.slice(0, s.dorf.fertig).some((p) => p.vorteil === v) ? VORTEIL[v].wert : 0;
+export const platz = (s: Stand, wo: Speicher) => LAGER.start + (speicherStufe(s, wo) - 1) * LAGER.jeStufe + vorteil(s, 'lager');
+/** so viele Herzen hat die Freundschaft mit einem Dorfbewohner */
+export const herzen = (s: Stand, wer: number) => FREUND.herzen.filter((n) => (s.freunde[wer]?.p ?? 0) >= n).length;
 export const belegt = (s: Stand, wo: Speicher) => eintraege(s.lager).reduce((n, [w, a]) => n + (WAREN[w].ort === wo ? a : 0), 0);
 /** das braucht der nächste Ausbau */
 export const ausbauMaterial = (s: Stand, wo: Speicher): Menge => Object.fromEntries(MATERIAL[wo].dinge.map((w) => [w, LAGER.stueck(speicherStufe(s, wo))]));

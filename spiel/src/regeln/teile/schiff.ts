@@ -16,7 +16,7 @@ export const schiff: Regeln<SchiffAktion> = {
   kisteFuellen(k, a) {
     const q = amSteg(k.s, k.jetzt) ? k.s.schiff!.kisten[a.i] : undefined; if (!q) return 'ungueltig'; if (q.voll) return 'belegt';
     const nein = k.raus({ [q.ware]: q.menge }); if (nein) return nein; q.voll = true;
-    k.verdiene(kisteLohn(q)); k.lerne(Math.round(epFuer(q.ware) * q.menge * .7)); k.zaehle('kisten');
+    k.verdiene(kisteLohn(q)); k.lerne(Math.round(epFuer(q.ware) * q.menge * .7)); k.zaehle('kisten'); k.fund('himmel', 'kiste');
   },
   schiffAblegen(k) {
     const f = k.s.schiff; if (!f || !amSteg(k.s, k.jetzt)) return 'ungueltig';

@@ -1,9 +1,10 @@
 // Ein fleißiger Spieler, der auf jedem Level zurechtkommt: er schaut, was fehlt, baut es an, stellt es her und kauft Neues.
-import { eintraege, HINDERNISSE, OBJEKTE, PFLANZEN, PRODUKTE, SAISONS, SEE_REGELN, TIERE, WAREN, type Menge, type Pflanze, type Produkt, type Tier, type Typ, type Ware } from '../src/regeln/daten';
+import { eintraege, FREUND, FREUNDE, FUNDORT_NAMEN, HINDERNISSE, TRAENKE, OBJEKTE, PFLANZEN, PRODUKTE, SAISONS, SEE_REGELN, TIERE, WAREN, type Menge, type Pflanze, type Produkt, type Tier, type Trank, type Typ, type Ware } from '../src/regeln/daten';
 import { ausbauMaterial, belegt, fehlend, fertige, freierPlatz, gebaut, gehegePlatz, hat, objektVon, plaetze, platz, reicht, tu, type Aktion, type Stand } from '../src/regeln/kern';
 import { anzahl, preis } from '../src/regeln/teile/bauen';
 import { landFrei } from '../src/regeln/teile/land';
-import { geschafft, saisonOffen, wocheFertig } from '../src/regeln/teile/aufgaben';
+import { herzOffen, projekt, projektVoll, reiheOffen } from '../src/regeln/teile/dorf';
+import { geschafft, saisonOffen, tageFertig, wocheFertig } from '../src/regeln/teile/aufgaben';
 import { erfolgeOffen } from '../src/regeln/teile/belohnungen';
 import { preisSpanne } from '../src/regeln/teile/markt';
 import { materialPreis } from '../src/regeln/teile/lager';
@@ -23,6 +24,7 @@ export class Bot {
     };
     for (const a of s.auftraege) for (const [w, n] of eintraege(a.posten)) will(w, n);
     for (const d of s.dinge) { const o = objektVon(d); if (o?.tier && d.tiere?.length && !d.bau) will(TIERE[o.tier].futter as Ware, d.tiere.length * 2); }
+    const pr = projekt(s); if (pr && pr.ab <= s.stufe) for (const [w, n] of pr.koerbe.flatMap((k) => eintraege(k.will))) { const r = n - (s.dorf.gegeben[w] ?? 0); if (r > 0) will(w, Math.min(r, 5)); }
     for (const w of bestellbar(s)) if (!voll[WAREN[w].ort]) will(w, PRODUKTE[w as Produkt] ? 1 : 3);
     return m;
   }
@@ -32,9 +34,10 @@ export class Bot {
       if (d.bau) { if (d.bau.fertig <= t) this.v({ art: 'richtfest', ding: d.nr }); continue; }
       if (d.beet && d.beet.reif <= t) this.v({ art: 'ernten', ding: d.nr });
       if (d.arbeit && fertige(d.arbeit, t).length) this.v({ art: 'abholen', ding: d.nr });
+      if (d.baum) { if (!d.baum.rest) this.v({ art: 'beleben', ding: d.nr }); else if (d.baum.reif <= t) this.v({ art: 'pfluecken', ding: d.nr }); } if (d.honig !== undefined && (!d.honig || d.honig.fertig <= t)) this.v({ art: 'honig', ding: d.nr });
       d.tiere?.forEach((z, i) => { if (z && z.fertig <= t) this.v({ art: 'einsammeln', ding: d.nr, tier: i }); });
     }
-    this.v({ art: 'uhr' }); this.liefern(); this.schiff(); this.handel(); this.freude(); this.aufgaben();
+    this.v({ art: 'uhr' }); this.liefern(); this.schiff(); this.handel(); this.freude(); this.aufgaben(); this.dorf();
     let w = this.bedarf();
     const futterFuer = new Set(Object.values(TIERE).map((x) => x.futter));
     for (const d of this.s.dinge) { const o = objektVon(d); if (o?.tier && !d.bau) d.tiere!.forEach((z, i) => { if (!z && hat(this.s, TIERE[o.tier as Tier].gibt as Ware) < 25 && hat(this.s, TIERE[o.tier as Tier].futter as Ware)) this.v({ art: 'fuettern', ding: d.nr, tier: i }); }); }
@@ -57,6 +60,13 @@ export class Bot {
     const m = s.dinge.find((d) => d.typ === 'mine' && !d.bau); if (m) { if (hat(this.s, 'spitzhacke')) this.v({ art: 'graben', ding: m.nr, hacke: true }); if (!m.ruhe || m.ruhe.fertig <= j) this.v({ art: 'graben', ding: m.nr }); }
     if (this.s.botin.weg && this.s.botin.weg.fertig <= j) this.v({ art: 'botinHolen' });
   }
+  /** Freunde beschenken, Körbe füllen, Reihen und Herzen abholen, brauen, was der Staub hergibt */
+  dorf() {
+    if (this.s.stufe >= FREUND.ab) FREUNDE.forEach((f, i) => { if (this.s.freunde[i].ab <= this.t) { const w = f.liebt.find((x) => hat(this.s, x) > 0) ?? bestellbar(this.s).find((x) => hat(this.s, x) > 3); if (w) this.v({ art: 'schenken', wer: i, ware: w }); } if (herzOffen(this.s, i)) this.v({ art: 'herzHolen', wer: i }); });
+    const p = projekt(this.s); if (p && p.ab <= this.s.stufe) { for (const [w, n] of p.koerbe.flatMap((k) => eintraege(k.will))) if ((this.s.dorf.gegeben[w] ?? 0) < n && hat(this.s, w)) this.v({ art: 'korbFuellen', ware: w }); if (projektVoll(this.s)) this.v({ art: 'projektFeiern' }); }
+    for (const r of FUNDORT_NAMEN) if (reiheOffen(this.s, r)) this.v({ art: 'reiheHolen', reihe: r }); for (const t of Object.keys(TRAENKE) as Trank[]) if (TRAENKE[t].ab <= this.s.stufe && this.s.staub >= TRAENKE[t].staub && !this.s.traenke[t]) this.v({ art: 'brauen', trank: t });
+    this.s.tage?.aufgaben.forEach((a, i) => { if (!a.geholt && geschafft(this.s, a) >= a.ziel) this.v({ art: 'heuteHolen', i }); }); if (tageFertig(this.s)) this.v({ art: 'tageHolen' });
+  }
   aufgaben() {
     const s = this.s; s.woche?.aufgaben.forEach((a, i) => { if (!a.geholt && geschafft(s, a) >= a.ziel) this.v({ art: 'aufgabeHolen', i }); }); if (wocheFertig(this.s)) this.v({ art: 'wocheHolen' }); for (const z of SAISONS) if (saisonOffen(this.s, z)) this.v({ art: 'saisonHolen', saison: z });
     if (s.stufe >= SEE_REGELN.ab && s.see.koeder && this.v({ art: 'auswerfen' })) this.v({ art: 'einholen', guete: (Math.floor(this.t / 1000) % 3) as 0 | 1 | 2 });
@@ -74,7 +84,7 @@ export class Bot {
     for (let i = 0; i < 36; i++) { const p = `${i % 6},${Math.floor(i / 6)}`; if (landFrei(this.s, p) && this.v({ art: 'landKaufen', p })) break; }
     for (const d of this.s.dinge) { const h = objektVon(d)?.hindernis; if (h && hat(this.s, HINDERNISSE[h].werkzeug)) this.v({ art: 'raeumen', ding: d.nr }); }
     for (const [typ, o] of Object.entries(OBJEKTE) as [Typ, (typeof OBJEKTE)[Typ]][]) {
-      if (!['feld', 'werk', 'gehege', 'haus'].includes(o.gruppe) || o.ab > this.s.stufe || anzahl(this.s, typ) >= o.max(this.s.stufe) || preis(this.s, typ) > this.s.muenzen) continue;
+      if (!['feld', 'werk', 'gehege', 'haus', 'baum', 'bienen'].includes(o.gruppe) || (['baum', 'bienen'].includes(o.gruppe) && anzahl(this.s, typ) >= 3) || o.ab > this.s.stufe || anzahl(this.s, typ) >= o.max(this.s.stufe) || preis(this.s, typ) > this.s.muenzen) continue;
       const p = freierPlatz(this.s, o.b); if (p) this.v({ art: 'kaufen', typ, ...p });
     }
     for (const d of this.s.dinge) { const o = objektVon(d); if (o?.tier && !d.bau && d.tiere!.length < gehegePlatz(this.s, o.tier)) this.v({ art: 'tierKaufen', ding: d.nr }); }

@@ -4,12 +4,13 @@ import { belohnung, epBis, STUFE_MAX, type Menge } from './daten';
 import { Kontext, type Antwort, type Grund, type Uhr } from './kontext';
 import type { Stand } from './stand';
 import { angeln, koederUhr, type AngelAktion } from './teile/angeln';
-import { aufgaben, wocheUhr, type AufgabenAktion } from './teile/aufgaben';
+import { aufgaben, tageUhr, wocheUhr, type AufgabenAktion } from './teile/aufgaben';
 import { auftraege, tafelUhr, type AuftragAktion } from './teile/auftraege';
 import { baeume, type BaumAktion } from './teile/baeume';
 import { bauen, type BauAktion } from './teile/bauen';
 import { belohnungen, truheUhr, type FreudeAktion } from './teile/belohnungen';
 import { besucher, besuchUhr, type BesuchAktion } from './teile/besucher';
+import { dorf, type DorfAktion } from './teile/dorf';
 import { felder, type FeldAktion } from './teile/felder';
 import { helfer, type HelferAktion } from './teile/helfer';
 import { land, type LandAktion } from './teile/land';
@@ -23,14 +24,14 @@ export { neuerStand, VERSION } from './anfang';
 export { lesen, zeitHeilen } from './umwandeln';
 export type { Grund } from './kontext';
 
-export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | BesuchAktion | MarktAktion | FreudeAktion | HelferAktion | AufgabenAktion | AngelAktion | { art: 'uhr' };
-const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, ...besucher, ...markt, ...belohnungen, ...helfer, ...aufgaben, ...angeln, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
-const UHREN: Uhr[] = [tafelUhr, schiffUhr, besuchUhr, zeitungUhr, truheUhr, wocheUhr, koederUhr];
+export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | BesuchAktion | MarktAktion | FreudeAktion | HelferAktion | AufgabenAktion | AngelAktion | DorfAktion | { art: 'uhr' };
+const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, ...besucher, ...markt, ...belohnungen, ...helfer, ...aufgaben, ...angeln, ...dorf, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
+const UHREN: Uhr[] = [tafelUhr, schiffUhr, besuchUhr, zeitungUhr, truheUhr, wocheUhr, tageUhr, koederUhr];
 /** true: von selbst ist etwas fällig, dann soll die Anzeige die Aktion „uhr“ schicken */
 export const uhrFaellig = (s: Stand, jetzt: number) => UHREN.some((u) => u.naechste(s, jetzt) <= jetzt);
 const uhrLauf = (k: Kontext) => { for (const u of UHREN) if (u.naechste(k.s, k.jetzt) <= k.jetzt) u.lauf(k); };
 /** aufstieg = erreichte Level, muenzen und splitter = Unterschied zu vorher (mit Belohnung) */
-export type Ergebnis = { ok: true; stand: Stand; plus: Menge; muenzen: number; splitter: number; ep: number; aufstieg: number[] } | { ok: false; grund: Grund; fehlt?: Menge };
+export type Ergebnis = { ok: true; stand: Stand; plus: Menge; muenzen: number; splitter: number; ep: number; /** Sternenstaub dazu oder weg */ staub: number; funde: { id: string; neu: boolean }[]; aufstieg: number[] } | { ok: false; grund: Grund; fehlt?: Menge };
 
 /** Kopie eines Spielstands. Er besteht nur aus Listen, Objekten und einfachen Werten, deshalb geht das viel schneller als structuredClone. */
 export function kopie<T>(o: T): T {
@@ -49,5 +50,5 @@ export function tu(alt: Stand, a: Aktion, jetzt: number): Ergebnis {
     const b = belohnung(s.stufe); s.muenzen += b.muenzen; s.splitter += b.splitter;
   }
   uhrLauf(k); s.zuletzt = Math.max(s.zuletzt, jetzt);
-  return { ok: true, stand: s, plus: k.plus, muenzen: s.muenzen - alt.muenzen, splitter: s.splitter - alt.splitter, ep: k.ep, aufstieg };
+  return { ok: true, stand: s, plus: k.plus, muenzen: s.muenzen - alt.muenzen, splitter: s.splitter - alt.splitter, ep: k.ep, staub: s.staub - alt.staub, funde: k.funde, aufstieg };
 }

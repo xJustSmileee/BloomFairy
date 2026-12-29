@@ -23,12 +23,13 @@ export function farmFenster(): Fenster {
         ['stern', zahl(s.stufe), 'Level'], ['herz', zahl(schoenheit(s)), 'Schönheit'], ['pokal', `${sterne}/${Object.keys(ERFOLGE).length * 3}`, 'Erfolgssterne'], ['landkarte', `${s.land.length}/${(LAND.groesse / LAND.parzelle) ** 2}`, 'Stücke Land'], ['hammer', zahl(s.dinge.filter((d) => ['werk', 'haus', 'gehege'].includes(objekt(d.typ)?.gruppe ?? '')).length), 'Gebäude'],
         ['weizen', zahl(z('ernte')), 'Ernten'], ['apfel', zahl(z('fruechte')), 'Mal gepflückt'], ['ei', zahl(z('tiere')), 'Tiergaben'], ['brot', zahl(z('waren')), 'Waren gemacht'], ['schnecke', zahl(z('auftraege')), 'Bestellungen'],
         ['schiff', zahl(z('kisten')), 'Schiffskisten'], ['geschenk', zahl(z('besucher')), 'Besucherwünsche'], ['laden', zahl(z('verkauft')), 'Am Stand verkauft'], ['muenze', zahl(z('muenzen')), 'Münzen verdient'], ['truhe', zahl(z('truhen')), 'Truhen gefunden']];
-      const name = schreibt ? `<input id="farmname" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${s.name}" placeholder="Name deiner Farm">${knopf('fertig', 'Fertig')}` : `<h3>${farmName()}</h3><button class="knopf ruhig" data-tu="name">Umbenennen</button>`;
+      const name = schreibt ? `<input id="farmname" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${s.name}" placeholder="Name deiner Farm">${knopf('fertig', 'Fertig')}` : `<h3>${farmName()}</h3><button class="knopf ruhig" data-tu="name">Umbenennen</button><button class="knopf ruhig" data-tu="schau">Farm ansehen</button>`;
       return kopf + `<div class="namenszeile">${name}</div>${seiten('statistik', l.map(([b, n, t]) => `<div class="wert">${icon(b)}<b>${n}</b><small>${t}</small></div>`), 10, 'fuenf')}<p class="satz mittig unten">Schöne Deko freut Besucher. Sie zahlen dir gerade ${(schoenBonus(s) * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % mehr (höchstens ${SCHOEN.bonus * 100} %).</p>`;
     },
     gezeichnet(e) { const i = e.querySelector<HTMLInputElement>('#farmname'); if (i) { i.focus(); i.onkeydown = (q) => { if (q.key === 'Enter') e.querySelector<HTMLElement>('[data-tu=fertig]')?.click(); }; } },
     klick(tu, b) {
       if (tu === 'reiter') { aktiv = b.dataset.k!; schreibt = false; }
+      if (tu === 'schau') { ui.schau(true); return; }
       if (tu === 'name') schreibt = true;
       if (tu === 'fertig') { const n = document.querySelector<HTMLInputElement>('#farmname')!.value; schreibt = false; if (n.trim()) spiel.tu({ art: 'umbenennen', name: n }); scrollTo(0, 0); }
       if (tu === 'stelle') stelle(b.dataset.k as keyof Wahl, Number(b.dataset.i));

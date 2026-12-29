@@ -14,7 +14,7 @@ export const angeln: Regeln<AngelAktion> = {
   einholen(k, a) {
     const e = k.s.see, h = e.haken; if (!h || ![0, 1, 2].includes(a.guete)) return 'ungueltig'; e.haken = null; if (!a.guete) return;
     const n = a.guete === 2 && zufall(k.s) < SEE_REGELN.doppelt ? 2 : 1, cm = a.guete === 2 ? Math.min(FISCHE[h.fisch].cm[1], Math.round(h.cm * SEE_REGELN.mehr)) : h.cm; if (!k.passt(h.fisch, n)) { e.haken = h; return 'lagerVoll'; }
-    k.rein(h.fisch, n); k.lerne(epFuer(h.fisch)); const b = e.buch[h.fisch]; if (!b) k.zaehle('fischarten'); e.buch[h.fisch] = { n: (b?.n ?? 0) + n, cm: Math.max(b?.cm ?? 0, cm) }; k.zaehle('fische', n);
+    k.rein(h.fisch, n); k.lerne(epFuer(h.fisch)); const b = e.buch[h.fisch]; if (!b) k.zaehle('fischarten'); e.buch[h.fisch] = { n: (b?.n ?? 0) + n, cm: Math.max(b?.cm ?? 0, cm) }; k.zaehle('fische', n); k.fund('see', 'angeln');
   },
   koederKaufen(k) { const e = k.s.see; if (k.s.stufe < SEE_REGELN.ab) return 'stufeZuNiedrig'; if (e.koeder >= SEE_REGELN.koeder) return 'genug'; const nein = k.splitter(1); if (nein) return nein; e.koeder += SEE_REGELN.jeSplitter; },
 };

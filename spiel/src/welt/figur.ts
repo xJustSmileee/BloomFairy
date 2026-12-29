@@ -7,9 +7,9 @@ export const randTiefe = (y: number) => 30000 + (y + 2000) * .01;
 /** Blase mit einer Ware darin */
 export class Blase {
   private b: Bild; private s: Bild; private ware = '';
-  constructor(farm: Farm) { this.b = gib(farm.add.image(0, 0, 'leer'), 'blase').setDepth(44000).setVisible(false); this.s = farm.add.image(0, 0, 'leer').setDepth(44001).setVisible(false); }
+  constructor(private farm: Farm) { this.b = gib(farm.add.image(0, 0, 'leer'), 'blase').setDepth(44000).setVisible(false); this.s = farm.add.image(0, 0, 'leer').setDepth(44001).setVisible(false); }
   zeige(ware: string, x: number, y: number, zeit: number) {
-    if (ware !== this.ware) { this.ware = ware; this.b.setVisible(!!ware); this.s.setVisible(!!ware); if (ware) gib(this.s, ware, .58); }
+    if (this.farm.still) ware = ''; if (ware !== this.ware) { this.ware = ware; this.b.setVisible(!!ware); this.s.setVisible(!!ware); if (ware) gib(this.s, ware, .58); }
     if (ware) { const q = y + Math.sin(zeit / 420) * 3; this.b.setPosition(x, q); this.s.setPosition(x, q - 35); }
   }
   weg() { this.b.destroy(); this.s.destroy(); }

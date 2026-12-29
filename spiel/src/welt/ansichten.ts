@@ -34,6 +34,7 @@ export class Ansicht {
   }
   /** Blase über dem Ding, ware leer = keine */
   protected blase(ware: string, zeit: number, hoch: number, dx = 0) {
+    if (this.farm.still) ware = '';
     if (!this.sprech) { if (!ware) return; this.sprech = { b: this.dazu('blase', 44000, 1, this.p.x + dx, this.p.y - hoch, false), s: this.dazu(ware, 44001, .58, this.p.x + dx, this.p.y - hoch, false), ware }; }
     const b = this.sprech;
     if (b.ware !== ware) { b.ware = ware; b.b.setVisible(!!ware); b.s.setVisible(!!ware); if (ware) gib(b.s, ware, .58); }

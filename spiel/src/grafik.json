@@ -8476,5 +8476,779 @@
    498
   ],
   "platzhalter": false
+ },
+ "backofen": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   136,
+   299,
+   376,
+   601
+  ],
+  "platzhalter": true
+ },
+ "dorflinde": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   139,
+   86,
+   395,
+   425
+  ],
+  "platzhalter": true
+ },
+ "fernrohr": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   159,
+   282,
+   367,
+   561
+  ],
+  "platzhalter": true
+ },
+ "fund_acker": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   170,
+   339,
+   341,
+   588
+  ],
+  "platzhalter": true
+ },
+ "fund_berg": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   156,
+   372,
+   356,
+   587
+  ],
+  "platzhalter": true
+ },
+ "fund_himmel": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   170,
+   315,
+   341,
+   588
+  ],
+  "platzhalter": true
+ },
+ "fund_see": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   155,
+   353,
+   357,
+   590
+  ],
+  "platzhalter": true
+ },
+ "fund_wald": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   154,
+   283,
+   358,
+   581
+  ],
+  "platzhalter": true
+ },
+ "heuwagen": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   124,
+   302,
+   381,
+   597
+  ],
+  "platzhalter": true
+ },
+ "s_ammonit": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   39,
+   54,
+   217,
+   201
+  ],
+  "platzhalter": true
+ },
+ "s_bernstein": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   43,
+   41,
+   212,
+   215
+  ],
+  "platzhalter": true
+ },
+ "s_dorf": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   40,
+   246,
+   215
+  ],
+  "platzhalter": true
+ },
+ "s_drachenzahn": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   62,
+   39,
+   194,
+   217
+  ],
+  "platzhalter": true
+ },
+ "s_eulenfeder": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   82,
+   33,
+   174,
+   223
+  ],
+  "platzhalter": true
+ },
+ "s_farnstein": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   39,
+   43,
+   217,
+   212
+  ],
+  "platzhalter": true
+ },
+ "s_flaschenpost": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   24,
+   55,
+   232,
+   200
+  ],
+  "platzhalter": true
+ },
+ "s_goldeichel": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   42,
+   38,
+   214,
+   218
+  ],
+  "platzhalter": true
+ },
+ "s_goldtaler": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   37,
+   37,
+   219,
+   218
+  ],
+  "platzhalter": true
+ },
+ "s_grubenlampe": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   72,
+   31,
+   184,
+   225
+  ],
+  "platzhalter": true
+ },
+ "s_holzpferd": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   18,
+   43,
+   238,
+   212
+  ],
+  "platzhalter": true
+ },
+ "s_hufeisen": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   41,
+   63,
+   215,
+   193
+  ],
+  "platzhalter": true
+ },
+ "s_kristallei": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   58,
+   39,
+   197,
+   217
+  ],
+  "platzhalter": true
+ },
+ "s_muschel": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   34,
+   41,
+   222,
+   215
+  ],
+  "platzhalter": true
+ },
+ "s_nixenkamm": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   47,
+   53,
+   209,
+   202
+  ],
+  "platzhalter": true
+ },
+ "s_papierdrachen": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   64,
+   25,
+   192,
+   231
+  ],
+  "platzhalter": true
+ },
+ "s_perle": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   31,
+   79,
+   225,
+   177
+  ],
+  "platzhalter": true
+ },
+ "s_schluessel": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   81,
+   40,
+   174,
+   215
+  ],
+  "platzhalter": true
+ },
+ "s_schneckenhaus": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   37,
+   48,
+   218,
+   208
+  ],
+  "platzhalter": true
+ },
+ "s_staub": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   52,
+   17,
+   203,
+   238
+  ],
+  "platzhalter": true
+ },
+ "s_sternschnuppe": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   31,
+   42,
+   224,
+   214
+  ],
+  "platzhalter": true
+ },
+ "s_tannenzapfen": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   51,
+   35,
+   205,
+   220
+  ],
+  "platzhalter": true
+ },
+ "s_tonkrug": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   43,
+   39,
+   212,
+   216
+  ],
+  "platzhalter": true
+ },
+ "s_trank_fleiss": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   56,
+   42,
+   200,
+   214
+  ],
+  "platzhalter": true
+ },
+ "s_trank_freundschaft": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   56,
+   42,
+   200,
+   214
+  ],
+  "platzhalter": true
+ },
+ "s_trank_glueck": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   56,
+   42,
+   200,
+   214
+  ],
+  "platzhalter": true
+ },
+ "s_trank_sonne": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   56,
+   42,
+   200,
+   214
+  ],
+  "platzhalter": true
+ },
+ "s_trank_stern": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   56,
+   42,
+   200,
+   214
+  ],
+  "platzhalter": true
+ },
+ "s_traumfaenger": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   60,
+   45,
+   195,
+   211
+  ],
+  "platzhalter": true
+ },
+ "s_windspiel": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   68,
+   22,
+   188,
+   234
+  ],
+  "platzhalter": true
+ },
+ "s_wolkenglas": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   51,
+   27,
+   205,
+   229
+  ],
+  "platzhalter": true
+ },
+ "s_zinnknopf": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   40,
+   40,
+   216,
+   216
+  ],
+  "platzhalter": true
+ },
+ "staffelei": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   183,
+   311,
+   377,
+   562
+  ],
+  "platzhalter": true
+ },
+ "wegweiser": {
+  "anker": [
+   256,
+   540
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   176,
+   271,
+   336,
+   565
+  ],
+  "platzhalter": true
  }
 }

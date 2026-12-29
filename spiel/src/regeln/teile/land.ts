@@ -21,6 +21,6 @@ export const land: Regeln<LandAktion> = {
   raeumen(k, a) {
     const d = dingVon(k.s, a.ding), h = d && objekt(d.typ)?.hindernis; if (!h) return 'ungueltig'; const i = HINDERNISSE[h];
     const nein = k.raus({ [i.werkzeug]: 1 }); if (nein) return nein;
-    k.s.dinge = k.s.dinge.filter((x) => x !== d); k.lerne(i.ep); k.zaehle('geraeumt');
+    k.s.dinge = k.s.dinge.filter((x) => x !== d); k.lerne(i.ep); k.zaehle('geraeumt'); k.fund('wald', 'raeumen');
   },
 };

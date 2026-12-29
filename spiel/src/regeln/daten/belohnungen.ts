@@ -1,6 +1,6 @@
 // Tägliche Geschenke, Glücksrad, Überraschungstruhen, Erfolge. Alles nur zum Freuen, nichts verfällt.
 import type { Typ } from './objekte';
-export interface Preis { muenzen?: number; splitter?: number; material?: number; ep?: number; /** kommt in den Schuppen */ deko?: Typ }
+export interface Preis { muenzen?: number; splitter?: number; material?: number; ep?: number; /** Sternenstaub für Zaubertränke */ staub?: number; /** kommt in den Schuppen */ deko?: Typ }
 /** Münzen passen zum Level */
 const m = (stufe: number, k: number) => Math.round((30 + 18 * stufe) * k / 5) * 5;
 /** 20 Stunden statt 24, damit sich die Uhrzeit nicht jeden Tag weiter nach hinten schiebt */
@@ -21,6 +21,7 @@ export const ERFOLGE = {
   funde: { name: 'Finderglück', text: 'Finde {n} Mal Material', ziele: [10, 100, 600] }, gebaut: { name: 'Baumeister', text: 'Feiere {n} Richtfeste', ziele: [2, 8, 18] }, land: { name: 'Weites Land', text: 'Kaufe {n} Stücke Land', ziele: [1, 8, 32] },
   geraeumt: { name: 'Platz da', text: 'Räume {n} Hindernisse weg', ziele: [5, 50, 200] }, haustier: { name: 'Streichelzeit', text: 'Verwöhne Haustiere {n} Mal', ziele: [5, 50, 300] }, graben: { name: 'Tief im Berg', text: 'Grabe {n} Mal in der Mine', ziele: [5, 60, 300] },
   honig: { name: 'Summ, summ', text: 'Ernte {n} Mal Honig', ziele: [3, 40, 200] }, geschenke: { name: 'Treue Seele', text: 'Öffne {n} Tagesgeschenke', ziele: [3, 20, 100] }, truhen: { name: 'Schatzsuche', text: 'Finde {n} Überraschungstruhen', ziele: [3, 30, 150] },
+  herzen: { name: 'Herzensfreund', text: 'Gewinne {n} Herzen im Dorf', ziele: [3, 12, 30] }, fundarten: { name: 'Schatzkammer', text: 'Entdecke {n} Fundstücke', ziele: [5, 15, 25] }, projekte: { name: 'Dorfheld', text: 'Schaffe {n} Projekte im Dorf', ziele: [1, 3, 6] },
   fische: { name: 'Petri Heil', text: 'Fange {n} Fische', ziele: [10, 80, 400] }, fischarten: { name: 'Fischkenner', text: 'Entdecke {n} Fischarten', ziele: [2, 5, 8] }, woche: { name: 'Wochenheld', text: 'Schaffe {n} Wochenaufgaben', ziele: [5, 30, 120] },
 } satisfies Record<string, Erfolg>;
 export type ErfolgArt = keyof typeof ERFOLGE;

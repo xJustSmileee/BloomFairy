@@ -3,6 +3,7 @@ import { hat } from '../../regeln/kern';
 import { spiel } from '../../spiel';
 import { haus, icon, knopf, menge, zahl } from '../bausteine';
 import type { Fenster } from '../fenster';
+import { herzReihe } from './dorf';
 import { ui } from '../ui';
 export function besuchFenster(nr: number): Fenster {
   const gast = () => spiel.stand.besuch.gaeste.find((g) => g.nr === nr), name = BESUCHER[gast()?.wer ?? 0];
@@ -10,7 +11,7 @@ export function besuchFenster(nr: number): Fenster {
     id: 'besuch', titel: name,
     html() {
       const g = gast(); if (!g) return ''; const da = hat(spiel.stand, g.ware);
-      return `<div class="gast">${haus(`besucher_${g.wer + 1}`, 130, 190)}<div><p class="sprech">${SPRUECHE[g.spruch].replace('{w}', `<b>${menge(g.ware, g.menge)}</b>`)}</p><div class="tausch"><div class="posten"><div class="${da >= g.menge ? 'ok' : ''}">${icon(g.ware)}<b>${da}/${g.menge}</b></div></div><i></i><div class="lohn">${zahl(g.preis)}${icon('muenze')}</div></div>${da < g.menge ? `<small>Dir fehlt noch: ${WAREN[g.ware].name}. ${name} wartet gern.</small>` : ''}</div></div>
+      return `<div class="gast"><span class="besuchbild">${haus(`besucher_${g.wer + 1}`, 130, 170)}${herzReihe(spiel.stand, g.wer)}</span><div><p class="sprech">${SPRUECHE[g.spruch].replace('{w}', `<b>${menge(g.ware, g.menge)}</b>`)}</p><div class="tausch"><div class="posten"><div class="${da >= g.menge ? 'ok' : ''}">${icon(g.ware)}<b>${da}/${g.menge}</b></div></div><i></i><div class="lohn">${zahl(g.preis)}${icon('muenze')}</div></div>${da < g.menge ? `<small>Dir fehlt noch: ${WAREN[g.ware].name}. ${name} wartet gern.</small>` : ''}</div></div>
         <div class="fuss mitte"><button class="knopf ruhig" data-tu="nein">Heute nicht</button>${knopf('ja', 'Verkaufen', da >= g.menge)}</div>`;
     },
     klick(tu, _b, von) {

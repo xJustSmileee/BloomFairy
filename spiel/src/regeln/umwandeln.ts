@@ -1,6 +1,6 @@
 // Spielstände lesen. Ältere Fassungen werden Schritt für Schritt auf den neuesten Aufbau gebracht, nie weggeworfen.
 import { neuerStand, VERSION } from './anfang';
-import { ANFANG, AUFGABEN, BESUCHER, ERFOLGE, FISCHE, LAND, MARKT, PFLANZEN, PRODUKTE, RAD, SAISON, STUFE_MAX, TRUHE, WAREN, objekt, type Menge } from './daten';
+import { ANFANG, AUFGABEN, BESUCHER, ERFOLGE, FISCHE, FREUND, FREUNDE, FUNDORTE, FUND_TEXTE, LAND, MARKT, PFLANZEN, PRODUKTE, PROJEKTE, RAD, SAISON, STUFE_MAX, TRAENKE, TRANK_VOLL, TRUHE, WAREN, objekt, type Menge, type Trank } from './daten';
 import { freierPlatz, neuesDing, type Arbeit, type Auftrag, type Beet, type Stand, type Zeit } from './stand';
 import { lohnEp } from './teile/auftraege';
 
@@ -35,6 +35,8 @@ const SCHRITTE: Record<number, (s: Roh, jetzt: number) => Roh> = {
   6: (s: Roh) => ({ ...s, version: 7, name: '' }),
   // 7 -> 8: Wochenaufgaben, Jahreszeiten, Angelsee
   7: (s: Roh) => ({ ...s, version: 8, woche: null, saison: { punkte: {}, geholt: {} }, see: { koeder: 5, ab: 0, haken: null, buch: {} } }),
+  // 8 -> 9: Freundschaften, Dorfbau, Fundstücke, Zaubertränke, Tagesaufgaben. Wer schon Besuchern geholfen hat, fängt nicht als Fremder an.
+  8: (s: Roh) => ({ ...s, version: 9, tage: null, freunde: FREUNDE.map(() => ({ p: Math.min(FREUND.herzen[0], Math.floor((s.zaehler?.besucher ?? 0) * 1.5) || 0), ab: 0, geholt: 0 })), dorf: { fertig: 0, gegeben: {} }, sammlung: { buch: {}, geholt: {} }, staub: 0, traenke: {} }),
 };
 /** Einzelne kaputte Stellen werden repariert, damit eine Farm nie ganz verloren geht: Unbekanntes fällt weg, krumme Zahlen werden gerade. */
 function heilen(s: Stand): Stand {
@@ -54,7 +56,10 @@ function heilen(s: Stand): Stand {
   s.auftraege = s.auftraege.filter((a) => objekteIn(a) && zahl(a.nr) && zahl(a.ab) && zahl(a.lohn) && zahl(a.ep) && menge(a.posten) && (!a.extra || menge(a.extra))); if (s.wagen && !fahrt(s.wagen)) s.wagen = null; if (s.schiff && !(zahl(s.schiff.ab) && zahl(s.schiff.bis) && Array.isArray(s.schiff.kisten) && s.schiff.kisten.length && s.schiff.kisten.every(ware))) s.schiff = null;
   s.besuch = { ab: heil(s.besuch.ab), gaeste: s.besuch.gaeste.filter((g) => ware(g) && zahl(g.nr) && zahl(g.preis) && !!BESUCHER[g.wer]) }; s.markt = { plaetze: heil(s.markt.plaetze, MARKT.plaetze), angebote: s.markt.angebote.filter((a) => ware(a) && zeit(a) && zahl(a.nr) && zahl(a.preis)) }; if (s.zeitung && !(zahl(s.zeitung.bis) && Array.isArray(s.zeitung.angebote) && s.zeitung.angebote.every((a) => ware(a) && zahl(a.preis)))) s.zeitung = null;
   s.geschenk = { ab: heil(s.geschenk.ab), tag: heil(s.geschenk.tag) }; s.rad = { ab: heil(s.rad.ab), feld: Math.min(RAD.length - 1, heil(s.rad.feld)) }; s.truhe = { ab: heil(s.truhe.ab), ort: s.truhe.ort === null ? null : Math.min(TRUHE.orte - 1, heil(s.truhe.ort)) }; const b = s.botin; if (b.weg && !(zeit(b.weg) && ware(b.weg))) b.weg = null; if (b.ruhe && !zeit(b.ruhe)) b.ruhe = null;
-  if (s.woche && !(zahl(s.woche.bis) && Array.isArray(s.woche.aufgaben) && s.woche.aufgaben.length && s.woche.aufgaben.every((a) => objekteIn(a) && Object.hasOwn(AUFGABEN, a.id) && zahl(a.ziel) && zahl(a.start)))) s.woche = null;
+  for (const w of ['woche', 'tage'] as const) { const q = s[w]; if (q && !(zahl(q.bis) && Array.isArray(q.aufgaben) && q.aufgaben.length && q.aufgaben.every((a) => objekteIn(a) && Object.hasOwn(AUFGABEN, a.id) && zahl(a.ziel) && zahl(a.start)))) s[w] = null; }
+  s.freunde = FREUNDE.map((_, i) => { const f = s.freunde[i] as Roh, p = heil(f?.p); return { p, ab: heil(f?.ab), geholt: Math.min(FREUND.herzen.filter((n) => p >= n).length, heil(f?.geholt)) }; });
+  s.dorf = { fertig: Math.min(PROJEKTE.length, heil(s.dorf.fertig)), gegeben: paar(s.dorf.gegeben, (w) => Object.hasOwn(WAREN, w)) }; s.staub = heil(s.staub); s.traenke = paar(s.traenke, (t) => Object.hasOwn(TRAENKE, t)); for (const t of Object.keys(s.traenke) as Trank[]) if (!(s.traenke[t] = Math.min(TRAENKE[t].male * TRANK_VOLL, s.traenke[t]!))) delete s.traenke[t];
+  s.sammlung = { buch: paar(s.sammlung.buch, (d) => Object.hasOwn(FUND_TEXTE, d)), geholt: Object.fromEntries(Object.keys(objekteIn(s.sammlung.geholt) ? s.sammlung.geholt : {}).filter((r) => Object.hasOwn(FUNDORTE, r)).map((r) => [r, 1])) }; for (const d of Object.keys(s.sammlung.buch)) if (!s.sammlung.buch[d]) delete s.sammlung.buch[d];
   const e = s.see; e.koeder = heil(e.koeder); e.ab = heil(e.ab); if (e.haken && !(Object.hasOwn(FISCHE, e.haken.fisch) && zahl(e.haken.cm))) e.haken = null; e.buch = Object.fromEntries(Object.entries(e.buch).filter(([f, q]) => Object.hasOwn(FISCHE, f) && zahl(q?.n) && zahl(q?.cm)));
   return s;
 }
@@ -66,7 +71,7 @@ function gutV1(s: Roh) {
 function gut(s: Roh): s is Stand {
   if (s.version !== VERSION || !zahl(s.muenzen) || !Array.isArray(s.dinge) || !s.dinge.length || !s.lager || typeof s.lager !== 'object') return false;
   const neu = neuerStand(0, 1) as Roh; for (const k of Object.keys(neu)) { const a = s[k], b = neu[k]; if (k === 'land') { if (!Array.isArray(a)) s.land = b; } else if (b === null ? a === undefined || (a !== null && typeof a !== 'object') : typeof a !== typeof b || a === null || Array.isArray(a) !== Array.isArray(b) || (typeof b === 'number' && !zahl(a))) s[k] = k === 'auftraege' ? [] : b; }
-  for (const [k, l] of [['besuch', 'gaeste'], ['markt', 'angebote'], ['saison', 'punkte'], ['saison', 'geholt'], ['see', 'buch']]) if (!s[k][l] || typeof s[k][l] !== 'object' || Array.isArray(s[k][l]) !== Array.isArray(neu[k][l])) s[k][l] = neu[k][l];
+  for (const [k, l] of [['besuch', 'gaeste'], ['markt', 'angebote'], ['saison', 'punkte'], ['saison', 'geholt'], ['see', 'buch'], ['dorf', 'gegeben'], ['sammlung', 'buch'], ['sammlung', 'geholt']]) if (!s[k][l] || typeof s[k][l] !== 'object' || Array.isArray(s[k][l]) !== Array.isArray(neu[k][l])) s[k][l] = neu[k][l];
   return true;
 }
 /** null = nicht lesbar. Dann legt spiel.ts den Text beiseite, statt ihn zu überschreiben. */

@@ -66,3 +66,12 @@ moehrensaft:a glass of orange carrot juice|apfelsaft:a glass of apple juice|toma
 duftkissen:a violet lavender sachet|muetze:a red knitted hat with a white bobble|festkleid:a pink festive dress with golden dots|erdbeermarmelade:a jar of strawberry jam|himbeermarmelade:a jar of raspberry jam|kirschmarmelade:a jar of cherry jam|blaubeermarmelade:a jar of blueberry jam|honigkerze:a yellow honey candle|lavendelkerze:a violet candle|mondkerze:a light blue candle|kuerbissuppe:a bowl of pumpkin soup|krautsuppe:a wooden bowl of cabbage soup
 grillfisch:a grilled fish on a white plate with a slice of lemon|fischsuppe:a light blue bowl of fish soup|tomatensuppe:a bowl of tomato soup|reistopf:a turquoise pot of rice with truffles|milchreis:a bowl of rice pudding with berries|erdbeertorte:a white cake with strawberries|honigkuchen:a golden honey cake|zitronentarte:a yellow lemon tart|kirschtorte:a chocolate cherry cake|sonnentee:a yellow cup of steaming tea|lavendeltee:a violet cup of tea|mondtee:a blue cup of tea|drachentrank:a dark red cup of dragon brew|trinkschokolade:a pink cup of hot chocolate
 erdbeereis:a cone of strawberry ice cream|nusseis:a cone of nut ice cream|meloneneis:a cone of turquoise ice cream|schokolade:a chocolate bar in violet wrapping|pralinen:a pink box of pralines""".replace('\n', '|').split('|')]
+# Dorf Lindenwinkel: Fundstuecke, Traenke, Preis-Deko. Fertige Prompts stehen in AUFTRAEGE_OFFEN.md (Bild 90 bis 104)
+import re
+from pathlib import Path as _P
+_alt = eintraege
+def eintraege(modell, bogen):
+    t = (_P(__file__).parent / 'AUFTRAEGE_OFFEN.md').read_text(encoding='utf-8'); l = _alt(modell, bogen)
+    for nr, name, rest_ in re.findall(r'^## (\d+)\. (\w+)\n(.*?)(?=^## |^# |\Z)', t, re.S | re.M):
+        if 90 <= int(nr) <= 104: l.append((f'Dorf: {name}', name, f'platzhalter/{name}.png' if int(nr) > 93 else 'platzhalter/s_*.png (siehe Text)', rest_.split('```')[1].strip()))
+    return l

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import v7 from './staende/v7.json';
 import v4 from './staende/v4.json';
-import { ERFOLGE, OBJEKTE, PFLANZEN, PRODUKTE, SAISONS, WAREN } from '../src/regeln/daten';
+import { ERFOLGE, FUNDORTE, TRAENKE, OBJEKTE, PFLANZEN, PRODUKTE, SAISONS, WAREN } from '../src/regeln/daten';
 import { lesen, neuerStand, tu, zeitHeilen, type Aktion, type Stand } from '../src/regeln/kern';
 import { Bot } from './bot';
 import { gesund, H, MIN, reich, T } from './hilfe';
@@ -18,11 +18,11 @@ function aktion(s: Stand, r: () => number): Aktion {
     () => ({ art: 'ausbauen', wo: wort(['ernte', 'lager', 'kiste']) }), () => ({ art: 'materialHolen', menge: { [waren()]: z() } }), () => ({ art: 'kaufen', typ: wort(K(OBJEKTE)), x: ort(), y: ort(), ...(r() < .5 && { d: 1 }) }), () => ({ art: 'verschieben', ding: ding(), x: ort(), y: ort() }), () => ({ art: 'einlagern', ding: ding() }), () => ({ art: 'richtfest', ding: ding() }), () => ({ art: 'bauBeschleunigen', ding: ding() }), () => ({ art: 'umbenennen', name: w(['', 'Hof', '  <b>x</b>  ', 'x'.repeat(99)]) }),
     () => ({ art: 'pfluecken', ding: ding() }), () => ({ art: 'beleben', ding: ding() }), () => ({ art: 'roden', ding: ding() }), () => ({ art: 'honig', ding: ding() }), () => ({ art: 'verwoehnen', ding: ding() }), () => ({ art: 'landKaufen', p: wort(['3,1', '4,2', '5,2', '3,0', '9,9', '-1,0']) }), () => ({ art: 'raeumen', ding: ding() }), () => ({ art: 'kisteFuellen', i: z() }), () => ({ art: 'schiffAblegen' }),
     () => ({ art: 'besuchAnnehmen', nr: w(s.besuch.gaeste)?.nr ?? z() }), () => ({ art: 'besuchAblehnen', nr: w(s.besuch.gaeste)?.nr ?? z() }), () => ({ art: 'anbieten', ware: da(), menge: z(), preis: Math.floor(r() * 80) }), () => ({ art: 'marktHolen', nr: w(s.markt.angebote)?.nr ?? z() }), () => ({ art: 'marktPlatz' }), () => ({ art: 'zeitungKaufen', i: z() }),
-    () => ({ art: 'geschenkHolen' }), () => ({ art: 'radDrehen' }), () => ({ art: 'truheOeffnen' }), () => ({ art: 'erfolgHolen', id: wort(K(ERFOLGE)) }), () => ({ art: 'graben', ding: ding(), hacke: r() < .5 }), () => ({ art: 'botinSchicken', ware: waren(), groesse: z() }), () => ({ art: 'botinHolen' }), () => ({ art: 'aufgabeHolen', i: z() }), () => ({ art: 'wocheHolen' }), () => ({ art: 'saisonHolen', saison: wort(SAISONS) }), () => ({ art: 'auswerfen' }), () => ({ art: 'einholen', guete: z() }), () => ({ art: 'koederKaufen' }), () => ({ art: wort(['uhr', 'toString']) }),
+    () => ({ art: 'geschenkHolen' }), () => ({ art: 'radDrehen' }), () => ({ art: 'truheOeffnen' }), () => ({ art: 'erfolgHolen', id: wort(K(ERFOLGE)) }), () => ({ art: 'graben', ding: ding(), hacke: r() < .5 }), () => ({ art: 'botinSchicken', ware: waren(), groesse: z() }), () => ({ art: 'botinHolen' }), () => ({ art: 'aufgabeHolen', i: z() }), () => ({ art: 'wocheHolen' }), () => ({ art: 'saisonHolen', saison: wort(SAISONS) }), () => ({ art: 'auswerfen' }), () => ({ art: 'einholen', guete: z() }), () => ({ art: 'koederKaufen' }), () => ({ art: 'schenken', wer: z(), ware: da() }), () => ({ art: 'herzHolen', wer: z() }), () => ({ art: 'korbFuellen', ware: r() < .5 ? waren() : da() }), () => ({ art: 'projektFeiern' }), () => ({ art: 'reiheHolen', reihe: wort(K(FUNDORTE)) }), () => ({ art: 'brauen', trank: wort(K(TRAENKE)) }), () => ({ art: 'heuteHolen', i: z() }), () => ({ art: 'tageHolen' }), () => ({ art: wort(['uhr', 'toString']) }),
   ])() as Aktion;
 }
 /** Aktionen, die etwas schenken: gleich noch einmal darf es nicht klappen */
-const EINMAL = new Set(['geschenkHolen', 'radDrehen', 'truheOeffnen', 'besuchAnnehmen', 'karrenLeeren', 'botinHolen', 'ernten', 'einsammeln', 'richtfest', 'marktHolen', 'aufgabeHolen', 'wocheHolen', 'liefern', 'pfluecken', 'kisteFuellen', 'einholen', 'schiffAblegen']);
+const EINMAL = new Set(['geschenkHolen', 'schenken', 'projektFeiern', 'reiheHolen', 'heuteHolen', 'tageHolen', 'radDrehen', 'truheOeffnen', 'besuchAnnehmen', 'karrenLeeren', 'botinHolen', 'ernten', 'einsammeln', 'richtfest', 'marktHolen', 'aufgabeHolen', 'wocheHolen', 'liefern', 'pfluecken', 'kisteFuellen', 'einholen', 'schiffAblegen']);
 function toben(s: Stand, start: number, saat: number, n: number) {
   const r = wuerfel(saat); let t = start, gut = 0;
   for (let i = 0; i < n; i++) {
@@ -35,7 +35,7 @@ function toben(s: Stand, start: number, saat: number, n: number) {
 }
 describe('Wildes Tippen', () => {
   it('neue Farm', () => { for (let i = 1; i < 5; i++) expect(toben(neuerStand(T * 1000, i), T * 1000, i * 77, 1200).gut).toBeGreaterThan(30); }, 30_000);
-  it('Farmen auf jedem Levelbereich', () => { for (const [i, n] of [5, 12, 18, 26, 34, 45, 60].entries()) expect(toben(reich(n, i + 1), T * 1000, i * 91 + 5, 900).gut).toBeGreaterThan(60); }, 30_000);
+  it('Farmen auf jedem Levelbereich', () => { for (const [i, n] of [5, 12, 18, 26, 34, 45, 60].entries()) expect(toben(Object.assign(reich(n, i + 1), { truhe: { ab: T * 1000, ort: null } }), T * 1000, i * 91 + 5, 900).gut).toBeGreaterThan(60); }, 30_000);
   it('gewachsene Farmen', () => { for (const [i, v] of [v4, v7].entries()) { const s = lesen(JSON.stringify(v), v.zuletzt)!; s.muenzen = 500_000; s.splitter = 300; s.stufe = 38; expect(toben(s, T * 1000, 13 + i, 1500).gut).toBeGreaterThan(150); } }, 30_000);
 });
 describe('Kaputte Spielstände', () => {

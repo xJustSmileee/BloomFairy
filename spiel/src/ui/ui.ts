@@ -1,5 +1,5 @@
 // Menüs als HTML über dem Spielfeld: Kopfleiste, Knöpfe, Meldungen, Säen und der Rahmen für alle Fenster.
-import { eintraege, epBis, FUND, HINDERNISSE, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Speicher, type Ware } from '../regeln/daten';
+import { eintraege, epBis, FREUND, FUND, FUND_TEXTE, HINDERNISSE, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Speicher, type Ware } from '../regeln/daten';
 import { anteil, belegt, dingVon, hat, platz, uhrFaellig, type Aktion, type Ding, type Ergebnis } from '../regeln/kern';
 import { belebenPreis } from '../regeln/teile/baeume';
 import { einlagerbar, splitterFuer } from '../regeln/teile/bauen';
@@ -8,8 +8,10 @@ import { spiel } from '../spiel';
 import { datei } from '../welt/grafik';
 import type { Farm } from '../welt/szene';
 import { $, aufzaehlen, dauer, haus, icon, zahl } from './bausteine';
-import { Einfuehrung } from './einfuehrung';
+import { Einfuehrung, type Zeig } from './einfuehrung';
 import type { Fenster, Punkt } from './fenster';
+import { feldTempo } from '../regeln/teile/felder';
+import { dorfFenster, dorfZahl } from './fenster/dorf';
 import { besuchFenster } from './fenster/besuch';
 import { botinFenster } from './fenster/botin';
 import { farmFenster } from './fenster/farm';
@@ -31,16 +33,17 @@ type Gut = Extract<Ergebnis, { ok: true }>;
 class Ui {
   farm!: Farm; private fenster: Fenster | null = null; private bild = ''; private takt = 0; private meldeZeit = 0; private aufstiege: number[] = []; private gewarnt = false; private seite = new Map<string, number>();
   private chip: { ende: () => number; ab: number; text: string; x: number; y: number; bis: number; ding?: number; mehr?: string } | null = null;
-  private marlene = new Einfuehrung(); private hinweis = ''; private ziehen: { p: Pflanze; id: number; x: number; y: number; weit: boolean; feld: number; gesaet: number; rolle: number } | null = null;
+  private marlene = new Einfuehrung(); private hinweis = ''; private hinId = ''; private hinAnteil = 0; private handAb = 0; private ziehen: { p: Pflanze; id: number; x: number; y: number; weit: boolean; feld: number; gesaet: number; rolle: number } | null = null;
 
   start() {
     $('#ui').innerHTML = `<div class="leiste"><button class="pille stufe" id="stufe"><span class="stern">${icon('stern')}<b></b></span><span class="balken"><i></i></span></button><div class="pille" id="muenzen">${icon('muenze')}<b></b></div><div class="pille" id="splitter">${icon('splitter')}<b></b></div></div>
       <div class="leiste rechts"><button class="pille" id="speicher">${icon('silo', 'breit')}<b></b><span class="balken"><i></i></span></button><button class="pille" id="lager">${icon('lager', 'breit')}<b></b><span class="balken"><i></i></span></button></div>
-      <div class="knoepfe" id="links"><button class="rund" id="laden">${icon('laden')}<small>Laden</small></button><button class="rund" id="umbauen">${icon('hammer')}<small>Umbauen</small></button></div><div class="knoepfe" id="rechts"><button class="rund" id="meinefarm">${icon('zahnrad')}<small>Farm</small></button><button class="rund" id="freude">${icon('geschenk')}<small>Geschenke</small></button></div>
-      <div id="bauleiste"></div><div id="hilfe"></div><div id="zeiger"></div><div id="meldung"></div><div id="chip"></div><div id="saat"></div><div id="schleier"><div id="fenster"></div></div><div id="start"><div>${haus('muehle', 150, 170)}<p>Die Farm erwacht …</p><span class="balken"><i></i></span></div></div>`;
+      <div class="knoepfe" id="links"><button class="rund" id="laden">${icon('laden')}<small>Laden</small></button><button class="rund" id="umbauen">${icon('hammer')}<small>Umbauen</small></button></div><div class="knoepfe" id="rechts"><button class="rund" id="meinefarm">${icon('zahnrad')}<small>Farm</small></button><button class="rund" id="dorfknopf">${icon('dorf')}<small>Dorf</small></button><button class="rund" id="freude">${icon('geschenk')}<small>Geschenke</small></button></div>
+      <div id="schauleiste"><button class="knopf" data-s="bild">Bild speichern</button><button class="knopf ruhig" data-s="ende">Zurück</button></div><div id="bauleiste"></div><div id="hilfe"></div><div id="meldung"></div><div id="chip"></div><div id="saat"></div><div id="schleier"><div id="fenster"></div></div><div id="zeiger"><i></i></div><div id="start"><div>${haus('muehle', 150, 170)}<p>Die Farm erwacht …</p><span class="balken"><i></i></span></div></div>`;
     $('#lager').onclick = () => this.lager('lager'); $('#speicher').onclick = () => this.lager('ernte'); $('#stufe').onclick = () => this.oeffnen(stufeFenster());
     $('#hilfe').onclick = (e) => { if ((e.target as HTMLElement).id === 'genug') { this.marlene.ende(); this.zeigeHilfe(); this.melden('In Ordnung! Die Hilfe findest du unter „Farm“.'); } };
-    $('#laden').onclick = () => this.oeffnen(ladenFenster()); $('#meinefarm').onclick = () => this.oeffnen(farmFenster()); $('#freude').onclick = () => this.oeffnen(freudeFenster()); $('#umbauen').onclick = () => this.farm.bau.start();
+    $('#laden').onclick = () => this.oeffnen(ladenFenster()); $('#meinefarm').onclick = () => this.oeffnen(farmFenster()); $('#freude').onclick = () => this.oeffnen(freudeFenster()); $('#umbauen').onclick = () => this.farm.bau.start(); $('#dorfknopf').onclick = () => this.oeffnen(dorfFenster());
+    $('#schauleiste').onclick = (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-s]')?.dataset.s; if (t === 'ende') this.schau(false); if (t === 'bild') this.farm.foto(); };
     $('#schleier').addEventListener('click', (e) => { if (e.target === e.currentTarget && this.fenster?.id !== 'aufstieg') this.schliessen(); });
     $('#fenster').addEventListener('click', (e) => this.klick(e)); $('#fenster').addEventListener('scroll', (e) => this.geblaettert(e.target as HTMLElement), true);
     $('#bauleiste').addEventListener('click', (e) => this.bauKlick(e)); $('#chip').addEventListener('click', (e) => this.chipKlick(e));
@@ -54,7 +57,7 @@ class Ui {
 
   // ---------- Kopfleiste, Meldungen, fliegende Waren ----------
   private kopf() {
-    const s = spiel.stand;
+    const s = spiel.stand; $('#dorfknopf').classList.toggle('versteckt', s.stufe < FREUND.ab); $('#ui').classList.toggle('mitdorf', s.stufe >= FREUND.ab);
     $('#muenzen b').textContent = zahl(s.muenzen); $('#splitter b').textContent = zahl(s.splitter); 
     $('#stufe b').textContent = String(s.stufe); $('#stufe .balken i').style.width = `${Math.min(100, s.ep / epBis(s.stufe) * 100)}%`;
     for (const [q, wo] of [['#speicher', 'ernte'], ['#lager', 'lager']] as const) { const n = belegt(s, wo), p = platz(s, wo); $(q + ' b').textContent = `${n}/${p}`; $(q + ' .balken i').style.width = `${Math.min(100, n / p * 100)}%`; $(q).classList.toggle('voll', n > p - 3); }
@@ -66,20 +69,22 @@ class Ui {
     if (!e.ok) { this.nein(a, e); return; }
     this.kopf(); if (e.muenzen) this.huepfen('#muenzen'); if (e.splitter) this.huepfen('#splitter'); if (e.ep) this.huepfen('#stufe');
     if (!['materialHolen', 'zeitungKaufen'].includes(a.art)) { const f = eintraege(e.plus).filter(([w]) => WAREN[w].ort === 'kiste'); if (f.length) this.melden(`Gefunden: ${f.map(([w]) => WAREN[w].name).join(', ')}`); }
-    if (a.art === 'uhr' && e.ep > 0) this.melden('Deine geschafften Wochenaufgaben wurden gutgeschrieben.'); if (spiel.speicherFehler && !this.gewarnt) { this.gewarnt = true; this.melden('Achtung: Dein Handy lässt das Speichern gerade nicht zu.'); }
-    if (e.aufstieg.length) this.aufstiege.push(...e.aufstieg);
+    if (a.art === 'uhr' && e.ep > 0) this.melden('Deine geschafften Aufgaben wurden gutgeschrieben.'); if (spiel.speicherFehler && !this.gewarnt) { this.gewarnt = true; this.melden('Achtung: Dein Handy lässt das Speichern gerade nicht zu.'); }
+    e.funde.forEach((f, i) => setTimeout(() => this.fundstueck(f.id, f.neu), 500 + i * 1500));
+    for (const n of e.aufstieg) { this.aufstiege.push(n); this.marlene.aufstieg(n); }
     this.zeichnen(true);
   }
   private nein(a: Aktion, e: Extract<Ergebnis, { ok: false }>) {
     switch (e.grund) {
       case 'lagerVoll': { const korn = a.art === 'ernten' || a.art === 'pfluecken' || (a.art === 'zeitungKaufen' && WAREN[spiel.stand.zeitung!.angebote[a.i].ware].ort === 'ernte') || (a.art === 'botinHolen' && WAREN[spiel.stand.botin.weg!.ware].ort === 'ernte'); this.melden(`${korn ? 'Der Kornspeicher' : 'Das Lagerhaus'} ist voll. Verbrauche etwas oder bau aus.`); this.huepfen(korn ? '#speicher' : '#lager'); break; }
       case 'zuWenigMuenzen': this.melden('Dafür fehlen dir noch Münzen.'); this.huepfen('#muenzen'); break;
+      case 'zuWenigStaub': this.melden('Dafür fehlt dir noch Sternenstaub.'); break;
       case 'zuWenigSplitter': this.melden('Dafür fehlen dir noch Sternensplitter.'); this.huepfen('#splitter'); break;
       case 'schlangeVoll': this.melden(a.art === 'anbieten' ? 'Alle Plätze am Stand sind belegt.' : 'Alle Plätze sind belegt. Warte, bis etwas fertig ist.'); break;
       case 'stufeZuNiedrig': this.melden('Das kommt erst mit einem höheren Level.'); break;
       case 'keinPlatz': this.melden('Hier passt es nicht hin.'); break;
       case 'imBau': this.melden('Hier wird noch gebaut.'); break;
-      case 'genug': this.melden(a.art === 'koederKaufen' ? 'Deine Köderdose ist voll.' : 'Mehr davon geht mit einem höheren Level.'); break;
+      case 'genug': this.melden(a.art === 'koederKaufen' ? 'Deine Köderdose ist voll.' : a.art === 'brauen' ? 'Das Fläschchen ist randvoll.' : 'Mehr davon geht mit einem höheren Level.'); break;
       case 'fehlt': this.melden(a.art === 'fuettern' ? `Deine Tiere haben Hunger. Es fehlt: ${eintraege(e.fehlt ?? {}).map(([w]) => WAREN[w].name).join(', ')}` : 'Es fehlt noch: ' + aufzaehlen(e.fehlt ?? {})); break;
       case 'keineBlumen': this.melden('Hier blüht nichts. Pflanze Blumen oder Bäume neben den Bienenstock.'); break;
       case 'leer': if (a.art === 'auswerfen') this.melden('Deine Köderdose ist leer.'); break;
@@ -89,11 +94,33 @@ class Ui {
   }
   /** Marlenes Hinweis unten in der Mitte und der Pfeil auf der Farm */
   private zeigeHilfe() {
-    const q = this.fenster || !this.farm || this.farm.bau.an || !this.marlene.an ? null : this.marlene.jetzt(this.farm), h = $('#hilfe'), p = $('#zeiger'), t = q?.text ?? ''; if (t && t !== this.hinweis) { this.hinweis = t; h.innerHTML = `${haus('marlene', 40, 74)}<span>${t}</span><button id="genug">Ohne Hilfe</button>`; }
-    h.classList.toggle('da', !!t); const w = q?.wo; if (!w || $('#saat').classList.contains('da')) { p.classList.remove('da'); return; }
-    let x: number, y: number; if (typeof w === 'string') { const r = $(w).getBoundingClientRect(); x = r.left + r.width / 2; y = r.top - 6; } else { const s = this.farm.kamera.schirm(w.x, w.y); x = Math.min(innerWidth - 40, Math.max(40, s.x)); y = Math.min(innerHeight - 90, Math.max(110, s.y)); } p.style.transform = `translate(${x}px,${y}px)`; p.classList.add('da');
+    const saat = $('#saat').classList.contains('da'), lernt = this.marlene.lernt, q = !this.farm || this.ziehen?.weit || !this.marlene.an ? null : this.marlene.jetzt(this.farm, this.farm.bau.an ? 'bau' : this.offen, saat), h = $('#hilfe'), p = $('#zeiger'), t = q?.text ?? '';
+    if (q && t && t !== this.hinweis) {
+      if (this.hinweis && lernt && q.anteil !== this.hinAnteil) klang.spiele('fertig'); this.hinweis = t; this.hinAnteil = q.anteil;
+      h.innerHTML = `${haus('marlene', 40, 74)}<span>${t}${lernt ? `<i class="fort"><i style="width:${Math.round(q.anteil * 100)}%"></i></i>` : ''}</span>${lernt ? '<button id="genug">Ohne Hilfe</button>' : ''}`;
+      h.animate([{ scale: '.94' }, { scale: '1.04' }, { scale: '1' }], { duration: 320, easing: 'ease-out' });
+    }
+    if (q && q.id !== this.hinId) { this.hinId = q.id; this.handAb = performance.now(); if (!saat) this.hinfahren(q); }
+    h.classList.toggle('da', !!t); const w = q?.weg ?? []; if (!w.length || (saat && w.length < 2)) { p.classList.remove('da'); return; }
+    // ein Punkt: antippen. Mehrere: Die Hand drückt, fährt den Weg entlang, lässt los und fängt von vorn an.
+    let x = w[0].x, y = w[0].y; p.classList.toggle('zieht', w.length > 1);
+    if (w.length > 1) {
+      const je = Math.min(330, 1900 / (w.length - 1)), lang = 1000 + (w.length - 1) * je, zeit = (performance.now() - this.handAb) % lang, n = Math.min(w.length - 1.0001, Math.max(0, (zeit - 500) / je)), i = Math.floor(n), r = n - i;
+      x = w[i].x + (w[i + 1].x - w[i].x) * r; y = w[i].y + (w[i + 1].y - w[i].y) * r; p.style.opacity = String(Math.min(1, zeit / 200, (lang - zeit) / 200));
+    } else p.style.opacity = '1';
+    p.style.transform = `translate(${Math.min(innerWidth - 30, Math.max(20, x))}px,${Math.min(innerHeight - 40, Math.max(20, y))}px)`; p.classList.toggle('kopfueber', y > innerHeight - 85); p.classList.add('da');
   }
+  /** liegt das Ziel am Rand oder außerhalb, gleitet die Kamera einmal dorthin */
+  private hinfahren(q: Zeig) { if (q.farm && q.weg.some((w) => w.x < 150 || w.x > innerWidth - 150 || w.y < 90 || w.y > innerHeight - 150)) { this.farm.kamera.hin(q.farm.x, q.farm.y); this.farm.wecken(); } }
   melden(t: string) { const m = $('#meldung'); m.textContent = t; m.classList.add('da'); $('#hilfe').classList.add('leise'); this.meldeZeit = performance.now() + 2600; }
+  /** etwas für die Sammlung gefunden */
+  private fundstueck(id: string, neu: boolean) { const m = $('#meldung'), [name] = FUND_TEXTE[id]; this.melden(''); m.innerHTML = neu ? `${icon(id, 'fund')}<span><b>Neues Fundstück!</b><br>${name}</span>` : `${icon(id, 'fund')}<span>${name} doppelt: +2 ${icon('staub')}</span>`; this.meldeZeit = performance.now() + 3600; if (neu) { klang.spiele('geschenk'); this.flug(id, { x: innerWidth / 2, y: innerHeight - 90 }, '#dorfknopf', 900); } }
+  /** Freundschaftspunkte steigen als Herzchen auf */
+  plusHerz(n: number, von: Punkt) { this.plus(`+${n}${icon('herz')}`, von.x, von.y - 20); }
+  /** Alle Menüs weg, damit man die Farm in Ruhe ansehen und ein Bild machen kann */
+  schau(an: boolean) { this.schliessen(); this.zu(); this.farm.still = an; document.body.classList.toggle('schau', an); this.farm.wecken(); }
+  /** beim nächsten Zeichnen wieder auf der ersten Seite anfangen */
+  anfang(name: string) { this.seite.delete(name); }
   huepfen(q: string) { $(q).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); }
   private flug(ware: string, von: Punkt, nach: string, warte: number) {
     const r = $(nach).getBoundingClientRect(), im = document.createElement('img'); im.src = datei('s_' + ware); im.className = 'flug'; $('#ui').append(im);
@@ -117,7 +144,7 @@ class Ui {
   muenzregen(von: Punkt) { for (let i = 0; i < 6; i++) this.flug('muenze', von, '#muenzen', i * 60); }
   lohn(e: Gut, von: Punkt) { this.plus(`+${zahl(e.muenzen)}${icon('muenze')}`, von.x, von.y); this.muenzregen(von); this.streuen(e.plus, von, 200, e.ep); }
   /** Preise aller Art: Münzen, Splitter, Material, Erfahrung */
-  gewinn(e: Gut, von: Punkt) { if (e.muenzen > 0) { this.plus(`+${zahl(e.muenzen)}${icon('muenze')}`, von.x, von.y); this.muenzregen(von); } if (e.splitter > 0) { this.plus(`+${e.splitter}${icon('splitter')}`, von.x - 60, von.y - 10); for (let i = 0; i < Math.min(5, e.splitter); i++) this.flug('splitter', von, '#splitter', i * 70); } this.streuen(e.plus, von, 100, e.ep); }
+  gewinn(e: Gut, von: Punkt) { if (e.muenzen > 0) { this.plus(`+${zahl(e.muenzen)}${icon('muenze')}`, von.x, von.y); this.muenzregen(von); } if (e.splitter > 0) { this.plus(`+${e.splitter}${icon('splitter')}`, von.x - 60, von.y - 10); for (let i = 0; i < Math.min(5, e.splitter); i++) this.flug('splitter', von, '#splitter', i * 70); } if (e.staub > 0 && !e.funde.length) this.plus(`+${e.staub}${icon('staub')}`, von.x + 60, von.y - 14); this.streuen(e.plus, von, 100, e.ep); }
   insLager(e: Gut, von: Punkt) { this.streuen(e.plus, von, 0, e.ep); }
 
   // ---------- Zeitanzeige am Feld ----------
@@ -145,7 +172,7 @@ class Ui {
   // ---------- Säen: Saatgut über die Felder ziehen ----------
   saat(nr: number, wx: number, wy: number) {
     const p = this.farm.kamera.schirm(wx, wy), s = $('#saat'), l = (Object.keys(PFLANZEN) as Pflanze[]).filter((k) => PFLANZEN[k].ab <= spiel.stand.stufe), b = Math.min(5, l.length) * 100 + 8; s.dataset.feld = String(nr);
-    s.innerHTML = `<div class="saatband">${l.map((k) => { const q = PFLANZEN[k]; return `<button data-p="${k}" class="${spiel.stand.muenzen < q.saat ? 'knapp' : ''}">${icon(k)}<b>${WAREN[k].name}</b><small>${dauer(q.dauer * 1000)}</small><em>${q.saat ? q.saat + icon('muenze') : 'gratis'}</em><i>${zahl(hat(spiel.stand, k))}</i></button>`; }).join('')}</div>${l.length > 5 ? '<span class="mehr links"></span><span class="mehr rechts"></span>' : ''}`;
+    s.innerHTML = `<div class="saatband">${l.map((k) => { const q = PFLANZEN[k]; return `<button data-p="${k}" class="${spiel.stand.muenzen < q.saat ? 'knapp' : ''}">${icon(k)}<b>${WAREN[k].name}</b><small class="${feldTempo(spiel.stand) < 1 ? 'flink' : ''}">${dauer(Math.round(q.dauer * feldTempo(spiel.stand)) * 1000)}</small><em>${q.saat ? q.saat + icon('muenze') : 'gratis'}</em><i>${zahl(hat(spiel.stand, k))}</i></button>`; }).join('')}</div>${l.length > 5 ? '<span class="mehr links"></span><span class="mehr rechts"></span>' : ''}`;
     s.style.width = `${b}px`; s.style.left = `${Math.min(innerWidth - b / 2 - 40, Math.max(b / 2 + 40, p.x))}px`; s.style.top = `${Math.max(196, p.y - 26 * this.farm.kamera.zoom)}px`; s.classList.add('da');
     this.band.scrollLeft = this.saatRolle; this.saatPfeile();
   }
@@ -248,7 +275,7 @@ class Ui {
     if (this.marlene.an) this.zeigeHilfe();
     if (this.meldeZeit && t > this.meldeZeit) { this.meldeZeit = 0; $('#meldung').classList.remove('da'); $('#hilfe').classList.remove('leise'); }
     if (this.aufstiege.length && !this.fenster && !this.ziehen && !this.farm.bau.an) { const l = this.aufstiege; this.aufstiege = []; this.oeffnen(aufstiegFenster(l)); }
-    if (t - this.takt > 250) { this.takt = t; if (uhrFaellig(spiel.stand, spiel.jetzt()) || spiel.stand.zuletzt - spiel.jetzt() > 60_000) spiel.tu({ art: 'uhr' }); this.zeichnen(); this.balken(); this.anzahl('#freude', freudeZahl(spiel.stand, spiel.jetzt())); }
+    if (t - this.takt > 250) { this.takt = t; if (uhrFaellig(spiel.stand, spiel.jetzt()) || spiel.stand.zuletzt - spiel.jetzt() > 60_000) spiel.tu({ art: 'uhr' }); this.zeichnen(); this.balken(); this.anzahl('#freude', freudeZahl(spiel.stand, spiel.jetzt())); this.anzahl('#dorfknopf', dorfZahl(spiel.stand)); }
   }
 }
 export const ui = new Ui();

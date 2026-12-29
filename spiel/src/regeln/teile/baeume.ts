@@ -11,7 +11,7 @@ export const baeume: Regeln<BaumAktion> = {
     const d = dingVon(k.s, a.ding), b = baumArt(d), z = d?.baum; if (!d || !b || !z || z.rest < 1) return 'ungueltig';
     if (z.reif > k.jetzt) return 'nichtFertig';
     const i = BAEUME[b], w = i.frucht as Ware; if (!k.passt(w, i.ernte)) return 'lagerVoll';
-    k.rein(w, i.ernte); k.lerneWare(w, 2); k.zaehle('fruechte'); k.zaehle('ernte.' + w); d.baum = { ab: k.jetzt, reif: k.jetzt + i.dauer * 1000, rest: z.rest - 1 }; k.finde('pfluecken');
+    k.rein(w, i.ernte); k.lerneWare(w, 2); k.zaehle('fruechte'); k.zaehle('ernte.' + w); d.baum = { ab: k.jetzt, reif: k.jetzt + i.dauer * 1000, rest: z.rest - 1 }; k.finde('pfluecken'); k.fund('wald', 'pfluecken');
   },
   beleben(k, a) {
     const d = dingVon(k.s, a.ding), b = baumArt(d); if (!d?.baum || !b || d.baum.rest > 0) return 'ungueltig';

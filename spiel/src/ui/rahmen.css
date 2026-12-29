@@ -28,11 +28,11 @@
 #chip { background: none; border-color: transparent; box-shadow: none; border-image: url(bilder/leiste.webp) 44 60 44 60 fill / 24px 31px / 4px 7px; }
 .balken { height: 12px; background: linear-gradient(#5b2f16, #85502a); border: 2px solid #f2b02a; box-shadow: 0 0 0 1px #94591a; } .balken i { background: linear-gradient(#c2ee52, #7cc414 45%, #4f9a0c); } .fuell .balken { height: 16px; }
 /* Karten: mit Eichenlaub für große, ohne für kleine */
-#ui :is(.angebot, .rezept, .stand, .anzeige, .box, .tag, .hilfekarte, .weg-karte, .fischkarte, .erz) { background: none; border-color: transparent; box-shadow: none; border-image: url(bilder/karte.webp) 66 84 30 84 fill / 24px 30px 11px 30px / 6px 2px 2px; }
-#ui :is(.fach, .neu, .wert, .sprosse, .erfolg, .ziel, .fracht, .platz:has(img), .neuplatz, .schalter > div, .marlenes, .sprech, .zwei > div) { background: none; border-color: transparent; border-image: url(bilder/karte_klein.webp) 34 38 34 38 fill / 14px 15px / 2px; }
+#ui :is(.angebot, .rezept, .stand, .anzeige, .box, .tag, .hilfekarte, .weg-karte, .fischkarte, .fundkarte, .erz) { background: none; border-color: transparent; box-shadow: none; border-image: url(bilder/karte.webp) 66 84 30 84 fill / 24px 30px 11px 30px / 6px 2px 2px; }
+#ui :is(.fach, .neu, .wert, .sprosse, .erfolg, .ziel, .fracht, .platz:has(img), .neuplatz, .schalter > div, .marlenes, .sprech, .freund, .korb, .zwei > div) { background: none; border-color: transparent; border-image: url(bilder/karte_klein.webp) 34 38 34 38 fill / 14px 15px / 2px; }
 #saat button { background: none; border-color: transparent; box-shadow: none; border-image: url(bilder/karte_klein.webp) 34 38 34 38 fill / 18px 20px / 0; filter: drop-shadow(0 4px 5px #0005); } #saat .knapp { filter: grayscale(.8); } #saat i { background: url(bilder/marke.webp) center / 100% 100%; min-width: 26px; height: 26px; line-height: 25px; padding: 0 5px; }
 #ui :is(.stand.fertig, .tag.heute) { background: none; border-image-source: url(bilder/karte_an.webp); }
-#ui :is(.erfolg.offen, .ziel.offen, .platz.fertig, .sprosse.weg) { background: none; border-image-source: url(bilder/karte_an_klein.webp); }
+#ui :is(.erfolg.offen, .ziel.offen, .platz.fertig, .sprosse.weg, .freund.offen, .korb.voll) { background: none; border-image-source: url(bilder/karte_an_klein.webp); }
 #ui :is(.angebot.zu, .rezept.zu, .erz.zu) { background: none; border-image-source: url(bilder/karte_zu.webp); }
 #ui :is(.stand.frei, .box.frei, .box.zu) { border-image: none; border: 2px dashed #b9803f; }
 .platz { background: #8a5426; background: linear-gradient(#6b3a1a30, #6b3a1a18); }

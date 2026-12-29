@@ -40,6 +40,15 @@ Nach jedem Paket: Tests, Typprüfung, Build, im Browser in Handygröße ansehen,
 - [x] 17. **Einführung und Aufgaben:** sanfter Einstieg für neue Spieler, Hilfeseiten, Wochenaufgaben, Jahreszeiten-Ereignisse ohne Zeitdruck.
 - [x] 18. **Angelsee** als eigener kleiner Bereich am Rand der Farm.
 
+## Paket 19: Dorf Lindenwinkel (gebaut am PC, 2026-12-29)
+- Vorbilder: Freundschaft und Dorfaufbau aus gemütlichen Farmspielen, Tagesaufgaben, Sammlungen und Verstärker. Eigene Namen, Texte und Zahlen.
+- **Freunde** (ab 3): die sechs Besucher haben je 5 Herzen, 1 Geschenk alle 20 Stunden, 3 Lieblingswaren, 5 Geschichten. Je Herz 2 % mehr Lohn.
+- **Dorfbau** (ab 5, 9, 13, 18, 24, 30): sechs Projekte mit je drei Körben, danach ein Vorteil für immer und eigene Deko.
+- **Sammlung** (ab 4): 25 Fundstücke an 5 Orten, volle Reihe gibt Deko, Doppeltes wird Sternenstaub.
+- **Zaubertränke** (ab 8): wirken für eine Anzahl Handgriffe, nie auf Zeit, damit nichts verfällt.
+- **Heute** (ab 6): drei Tagesaufgaben. **Farm ansehen**: Menüs aus, Bild speichern.
+- Spielstand Version 9.
+
 Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spielern. Dafür braucht es einen Server und die Freigabe des Nutzers.
 
 ## Zum Schluss: ganzer Code auf Fehler prüfen
@@ -74,3 +83,4 @@ Nicht jetzt: Stadt, Tal, echte Nachbarschaften, Freunde, Handel mit echten Spiel
 - 2026-12-29, Schlussprüfung Wirtschaft: Ein fleißiger Testspieler (fünfmal eine Viertelstunde am Tag) ist nach einem Tag etwa Level 11, nach einer Woche 22, nach zwei Wochen 26. Land in späten Leveln wurde günstiger. Einkaufen kostet immer mehr, als ein Verkauf bringt.
 - 2026-12-29, Schlussprüfung Anzeige: Jedes Menü und jede Seite in 932 x 430, 844 x 390 und 667 x 375 geprüft. Zu hohe Fenster werden jetzt automatisch verkleinert, lange Wörter getrennt, die Kopfleiste überlappt auf kleinen Handys nicht mehr. Bauleiste blieb stehen, wenn beim Weiterbauen kein Platz mehr war: behoben. Große Farm mit 576 Dingen: 0,5 Tausendstelsekunden Rechenzeit je Bild, rund 290 MB Bildspeicher, nach 25 Runden Menüs öffnen und Umbauen kein Anwachsen. Gebaute Fassung läuft ohne Fehler.
 - Nicht prüfbar in der Cloud: echtes iPhone (Bildrate, Fingergefühl, Safari), Klang mit Ohren, wirklich vergangene Tage. Gebäude und Figuren aus der Cloud sind Platzhalter, siehe `spiel/GRAFIKLISTE.md`.
+- 2026-12-29, Einführung überarbeitet (nach Vergleich mit anderen Farmspielen): Drei Felder sind am Anfang schon reif, eine Hand macht jede Bewegung vor (auch in Fenstern und beim Aufstellen), die Kamera fährt zum Ziel, Fortschrittsbalken, Level 2 nach etwa einer Minute, später kurze Hinweise bei Level 4, 5, 7, 10 und 14. Neue Felder schließen beim Kauf an den Acker an. Geprüft in 932 x 430 und 667 x 375.
