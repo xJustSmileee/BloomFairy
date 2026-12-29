@@ -1,0 +1,32 @@
+{
+ "bogen": "huhn_gemalt.png",
+ "zeilen": [
+  "huhn_1",
+  "huhn_2",
+  "huhn_3"
+ ],
+ "spalten": [
+  "",
+  "_pickt",
+  "_schlaeft"
+ ],
+ "hoch": 56,
+ "fein": 4,
+ "auch": {
+  "huhn": "huhn_1"
+ },
+ "fuss": {
+  "huhn_1_pickt": [
+   132,
+   290
+  ],
+  "huhn_2_pickt": [
+   128,
+   291
+  ],
+  "huhn_3_pickt": [
+   134,
+   288
+  ]
+ }
+}

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import './ui/stil.css';
+import './ui/rahmen.css';
 import { ui } from './ui/ui';
 import { spiel } from './spiel';
 import { Farm } from './welt/szene';
@@ -16,3 +17,6 @@ addEventListener('resize', passen); addEventListener('orientationchange', () => 
 document.addEventListener('visibilitychange', () => { if (document.hidden) spiel.speichern(); });
 document.addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('contextmenu', (e) => e.preventDefault());
 if (import.meta.env.DEV) Object.assign(window, { farm: { spiel, szene: farm, ui, g } });
+// gemalte Menüteile schon beim Start holen, damit beim ersten Öffnen nichts aufblitzt
+const teile = Object.values(import.meta.glob('./ui/bilder/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>).map((u) => { const b = new Image(); b.src = u; return b; });
+Object.assign(window, { menueteile: teile });

@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from gras import wiese
+if 'alles' not in sys.argv: sys.exit('HALT: schreibt die ganze Bilderliste neu und wirft spaeter dazugekommene Bilder hinaus. Neues Einzelnes mit figuren.py oder platzhalter_ins_spiel.py einbauen.')
 hier = Path(__file__).parent; ziel = Path(sys.argv[1]); aus = ziel / 'public/grafik'; aus.mkdir(parents=True, exist_ok=True)
 FELD, WELT = 384, 128          # Feldbreite im Rohmodell / im Spiel
 pot = lambda n: next(p for p in (64, 128, 256, 512, 1024, 2048) if p >= n)

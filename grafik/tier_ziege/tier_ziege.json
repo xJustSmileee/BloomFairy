@@ -1,0 +1,32 @@
+{
+ "bogen": "tier_ziege.png",
+ "zeilen": [
+  "ziege_1",
+  "ziege_2",
+  "ziege_3"
+ ],
+ "spalten": [
+  "",
+  "_pickt",
+  "_schlaeft"
+ ],
+ "hoch": 66,
+ "fein": 4,
+ "auch": {
+  "ziege": "ziege_1"
+ },
+ "fuss": {
+  "ziege_1": [
+   209,
+   382
+  ],
+  "ziege_2": [
+   211,
+   387
+  ],
+  "ziege_3": [
+   213,
+   397
+  ]
+ }
+}

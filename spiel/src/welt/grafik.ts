@@ -30,3 +30,5 @@ export function gib(im: Bild, name: string, mass = 1, spiegel = false): Bild {
   const s = im.scene; holen(s, name, () => { if (im.active && im.getData('name') === name) im.setTexture(name); });
   return im;
 }
+/** Von manchen Tieren gibt es mehrere gemalte Charaktere (huhn_1, huhn_2 ...). Das wievielte Tier, so sieht es immer aus. */
+export function tierBild(art: string, i: number) { let n = 0; while (G[`${art}_${n + 1}`]) n++; return n ? `${art}_${i % n + 1}` : art; }

@@ -1,0 +1,54 @@
+{
+ "zwerg": {
+  "ecke": [
+   294,
+   194
+  ],
+  "ausschnitt": [
+   206,
+   364,
+   306,
+   575
+  ],
+  "mass": 1.8
+ },
+ "vogelscheuche": {
+  "ecke": [
+   1001,
+   137
+  ],
+  "ausschnitt": [
+   199,
+   283,
+   366,
+   557
+  ],
+  "mass": 1.8
+ },
+ "schneemann": {
+  "ecke": [
+   260,
+   910
+  ],
+  "ausschnitt": [
+   187,
+   287,
+   325,
+   556
+  ],
+  "mass": 1.8
+ },
+ "sonnenschirm": {
+  "ecke": [
+   938,
+   846
+  ],
+  "ausschnitt": [
+   141,
+   266,
+   378,
+   606
+  ],
+  "mass": 1.8
+ }
+}

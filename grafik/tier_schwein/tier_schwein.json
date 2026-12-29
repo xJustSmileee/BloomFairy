@@ -1,0 +1,32 @@
+{
+ "bogen": "tier_schwein.png",
+ "zeilen": [
+  "schwein_1",
+  "schwein_2",
+  "schwein_3"
+ ],
+ "spalten": [
+  "",
+  "_pickt",
+  "_schlaeft"
+ ],
+ "hoch": 60,
+ "fein": 4,
+ "auch": {
+  "schwein": "schwein_1"
+ },
+ "fuss": {
+  "schwein_1": [
+   208,
+   360
+  ],
+  "schwein_2": [
+   205,
+   366
+  ],
+  "schwein_3": [
+   207,
+   367
+  ]
+ }
+}

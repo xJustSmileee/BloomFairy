@@ -1,0 +1,32 @@
+{
+ "bogen": "tier_mondkuh.png",
+ "zeilen": [
+  "mondkuh_1",
+  "mondkuh_2",
+  "mondkuh_3"
+ ],
+ "spalten": [
+  "",
+  "_pickt",
+  "_schlaeft"
+ ],
+ "hoch": 74,
+ "fein": 4,
+ "auch": {
+  "mondkuh": "mondkuh_1"
+ },
+ "fuss": {
+  "mondkuh_1": [
+   204,
+   366
+  ],
+  "mondkuh_2": [
+   209,
+   371
+  ],
+  "mondkuh_3": [
+   211,
+   376
+  ]
+ }
+}

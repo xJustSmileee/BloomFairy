@@ -1,0 +1,32 @@
+{
+ "bogen": "tier_schaf.png",
+ "zeilen": [
+  "schaf_1",
+  "schaf_2",
+  "schaf_3"
+ ],
+ "spalten": [
+  "",
+  "_pickt",
+  "_schlaeft"
+ ],
+ "hoch": 64,
+ "fein": 4,
+ "auch": {
+  "schaf": "schaf_1"
+ },
+ "fuss": {
+  "schaf_1": [
+   213,
+   384
+  ],
+  "schaf_2": [
+   212,
+   377
+  ],
+  "schaf_3": [
+   215,
+   382
+  ]
+ }
+}

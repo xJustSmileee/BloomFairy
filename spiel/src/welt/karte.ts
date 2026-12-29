@@ -2,6 +2,7 @@
 import { HINDERNISSE, LAND, kantenlaengeVon, wildwuchs } from '../regeln/daten';
 import type { Flaeche } from '../regeln/reihenfolge';
 import type { Ding } from '../regeln/kern';
+import bilder from '../grafik.json';
 export const FW = 128, FH = 64;
 export const bild = (x: number, y: number) => ({ x: (x + y) * FW / 2, y: (x - y) * FH / 2 });
 export const feldAn = (px: number, py: number) => ({ x: px / FW + py / FH, y: px / FW - py / FH });
@@ -27,6 +28,11 @@ function bewuchs(x: number, y: number) {
   if ((x > 35.8 && x < 38.7 && y > -1.6) || (y < -.8 && y > -5.1) || see < 1 || (x > 36 && x < 41 && y > 1.5 && y < 11)) return 0;
   return (x > 36 && x < 41 && y > -1.6) || (y < 0 && y > -7.6) || see < 1.7 ? 1 : 2;
 }
+/** gewöhnliche Bäume oft, Blütenbaum seltener, die alte Eiche mit der Eule ganz selten */
+/** fehlt ein Bild noch, steht dort die erste Sorte */
+const da = (l: string[]) => l.map(n => n in bilder ? n : l[0]);
+const BAUMSORTEN = da(['baum_1', 'baum_2', 'baum_1', 'baum_2', 'baum_3', 'baum_1', 'baum_2', 'baum_1', 'baum_2', 'baum_3', 'baum_1', 'baum_4']);
+const BUSCHSORTEN = da(['busch', 'busch_2', 'busch_3']), FELSSORTEN = da(['fels', 'fels_2', 'fels_3']);
 /** Wald rund um das Land */
 export function waldrand(): Zier[] {
   const r = wuerfel(1), l: Zier[] = [], n = LAND.groesse, w = 7;
@@ -34,12 +40,12 @@ export function waldrand(): Zier[] {
     const x = -w + r() * (n + 2 * w), y = -w + r() * (n + 2 * w), aussen = Math.max(-x, -y, x - n, y - n);
     if (aussen < .8 || l.some((q) => Math.abs(q.x - x) < .95 && Math.abs(q.y - y) < .95)) continue;
     const wo = bewuchs(x, y), a = r(), baum = a < .76 && wo === 2; if (!wo || (wo === 1 && r() < .55)) continue;
-    l.push({ id: 'w' + i, bild: baum ? 'baum_' + (1 + Math.floor(r() * 2.35)) : a < .92 ? 'busch' : 'fels', x, y, gross: (baum ? 1.05 : .75) + r() * .35 });
+    l.push({ id: 'w' + i, bild: baum ? BAUMSORTEN[Math.floor(r() * BAUMSORTEN.length)] : (a < .92 ? BUSCHSORTEN : FELSSORTEN)[i % 3], x, y, gross: (baum ? 1.05 : .75) + r() * .35 });
   }
   return l;
 }
 /** Bild eines Hindernisses. Bäume wechseln je nach Standort. */
-export const hindernisBild = (typ: string, x: number, y: number) => typ === 'wildbaum' ? 'baum_' + (1 + (x * 7 + y * 13) % 3) : typ === 'gestruepp' ? 'busch' : typ === 'felsbrocken' ? 'fels' : typ;
+export const hindernisBild = (typ: string, x: number, y: number) => typ === 'wildbaum' ? BAUMSORTEN[(x * 5 + y * 7) % 12] : typ === 'gestruepp' ? BUSCHSORTEN[(x + y * 2) % 3] : typ === 'felsbrocken' ? FELSSORTEN[(x + y * 2) % 3] : typ;
 /** So sieht eine noch nicht gekaufte Parzelle aus: genau das, was man nach dem Kauf wegräumen kann */
 export const wildnis = (parzelle: string): Zier[] => wildwuchs(parzelle).map((h) => { const b = HINDERNISSE[h.typ].b / 2; return { id: `p${parzelle}.${h.x}.${h.y}`, bild: hindernisBild(h.typ, h.x, h.y), x: h.x + b, y: h.y + b, gross: 1.1 }; });
 /** Zaun an der Grenze zum wilden Land. y = der Zaun läuft in y-Richtung */

@@ -6,3 +6,8 @@ __pycache__/
 .env.*
 grafik/test/
 .claude/settings.local.json
+# Kontrollbilder der Werkzeuge, lassen sich jederzeit neu erzeugen
+grafik/**/kontrolle.png
+grafik/**/vorschau.png
+grafik/wiese_neu/probe.png
+grafik/wiese_neu/nah.png

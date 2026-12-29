@@ -2,7 +2,7 @@
 import type Phaser from 'phaser';
 import { BAEUME, HAUSTIERE, TIERE, kantenlaengeVon, objekt, type Ware } from '../regeln/daten';
 import { fertige, hat, imLand, reicht, tierArt, wuchs, type Ding, type Stand } from '../regeln/kern';
-import { G, gib, trifftBild, type Bild } from './grafik';
+import { G, gib, holen, tierBild, trifftBild, type Bild } from './grafik';
 import { bild, feldAn, hindernisBild, mitte } from './karte';
 import type { Farm } from './szene';
 
@@ -49,12 +49,23 @@ export class Ansicht {
 
 class Feld extends Ansicht {
   declare private pflanze: Bild; declare private zeigt: string;
-  protected bauen() { this.zeigt = ''; this.dazu('feld', 2 + this.d.nr * .0001); this.pflanze = this.dazu('weizen_1', this.t).setVisible(false); }
+  /** an welchen Seiten kein Feld angrenzt: dort wächst Gras in den Acker hinein */ private seiten = '';
+  private offen() { return [[1, 0], [0, -1], [0, 1], [-1, 0]].map(([a, b]) => this.farm.istFeld(this.d.x + a, this.d.y + b) ? '-' : 'x').join(''); }
+  /** nach dem Umbauen: haben sich die Nachbarn geändert, wird der Rand neu gemacht */
+  randNeu() { if (this.da && this.offen() !== this.seiten) this.umhaengen(this.t); }
+  protected bauen() {
+    const { x, y } = this.d, sorte = (x * 7 + y * 5) % 9 === 4 ? 4 : (x * 3 + y * 5 + (x * y) % 3) % 4;
+    this.zeigt = ''; this.dazu(sorte ? `feld_${sorte + 1}` : 'feld', 2 + this.d.nr * .0001, 1, this.p.x, this.p.y, false); this.seiten = this.offen();
+    ['vorn', 'vorn', 'hinten', 'hinten'].forEach((n, i) => { if (this.seiten[i] === 'x') this.dazu('feld_rand_' + n, 2.9, 1, this.p.x, this.p.y, i % 2 === 1); });
+    this.pflanze = this.dazu('weizen_1', this.t).setVisible(false);
+  }
   schritt(zeit: number, _dt: number, jetzt: number) {
-    const b = this.d.beet, st = b ? wuchs(b, jetzt) : 0, z = b ? `${b.pflanze}_${st}` : '', im = this.pflanze;
+    const b = this.d.beet, st = b ? wuchs(b, jetzt) : 0, n = b ? `${b.pflanze}_${st}` : '', im = this.pflanze;
+    // manche Pflanzen haben ein seltenes zweites Bild mit einem kleinen Gast, zum Beispiel einer Schnecke
+    const z = G[n + 'b'] && (this.d.x * 5 + this.d.y * 3) % 4 === 1 ? n + 'b' : n;
     if (z !== this.zeigt) {
       this.zeigt = z; im.setVisible(!!b);
-      if (b) { gib(im, z); const m = im.getData('my') as number; im.scaleY = m * .6; this.farm.tweens.add({ targets: im, scaleY: m, duration: 380, ease: 'Back.Out' }); }
+      if (b) { gib(im, z, 1, (this.d.x + this.d.y) % 2 === 1); const m = im.getData('my') as number; im.scaleY = m * .6; this.farm.tweens.add({ targets: im, scaleY: m, duration: 380, ease: 'Back.Out' }); }
     }
     im.rotation = st > 1 ? Math.sin(zeit / 900 + this.d.nr) * .012 * st : 0;
   }
@@ -86,7 +97,7 @@ class Werkstatt extends Ansicht {
   }
 }
 
-interface Lauf { im: Bild; schatten: Bild; gabe: Bild; x: number; y: number; zx: number; zy: number; ruhe: number; t: number; links: boolean; froh: number }
+interface Lauf { im: Bild; name: string; schatten: Bild; gabe: Bild; x: number; y: number; zx: number; zy: number; ruhe: number; t: number; links: boolean; froh: number }
 /** hier liegt, was die Tiere geben */
 const GABEN = [[-.35, -.95], [.35, -.75], [.95, -.45], [.75, -1.0], [-.8, -.7], [.1, -.3]];
 class Gehege extends Ansicht {
@@ -99,22 +110,39 @@ class Gehege extends Ansicht {
     if (G[n + '_hinten_boden']) { this.dazu(n + '_hinten_boden', 1); this.dazu(n + '_hinten_gras', this.t + 1); this.dazu(n + '_vorn_gras', this.t + 9.5); }
     else if (G.boden_3) { this.dazu('boden_3', 1); this.dazu('gras_3', this.t + 9.5); } else this.schatten(3);
   }
+  /** freie Stelle im Hof: von mehreren zufälligen die, die am weitesten von den anderen Tieren weg ist */
+  private platz(ich?: Lauf) {
+    let best = { x: 0, y: -.6 }, weit = -1;
+    for (let n = 0; n < 9; n++) {
+      const x = -.95 + Math.random() * 1.9, y = -1.05 + Math.random() * .85;
+      const ab = Math.min(9, ...this.laeufer.filter((q) => q !== ich).map((q) => Math.hypot(x + y - q.zx - q.zy, (y - q.zy - x + q.zx) * .8)));
+      if (ab > weit) { weit = ab; best = { x, y }; }
+    } return best;
+  }
   private neu(i: number): Lauf {
-    const x = -.6 + (i % 3) * .7, y = -.35 - (i % 3) * .25, g = this.ort(GABEN[i][0], GABEN[i][1]);
+    const { x, y } = this.platz(), g = this.ort(GABEN[i][0], GABEN[i][1]);
     const gabe = this.dazu('s_' + TIERE[this.art].gibt, 0, .36, g.x, g.y - 7, false).setVisible(false), s = this.farm.add.image(0, 0, 'schatten').setScale(.3).setAlpha(.8);
-    this.alles.push(s); return { im: this.dazu(this.art, 0, .8, 0, 0, false), schatten: s, gabe, x, y, zx: x, zy: y, ruhe: 500 + i * 900, t: i, links: i % 2 === 1, froh: 0 };
+    const name = tierBild(this.art, i); for (const h of ['_pickt', '_schlaeft']) if (G[name + h]) holen(this.farm, name + h, () => {});
+    this.alles.push(s); return { im: this.dazu(name, 0, .8, 0, 0, false), name, schatten: s, gabe, x, y, zx: x, zy: y, ruhe: 500 + i * 900, t: i, links: i % 2 === 1, froh: 0 };
+  }
+  /** gemalte Haltung zeigen, sobald ihr Bild geladen ist. false = gibt es für dieses Tier (noch) nicht */
+  private haltung(h: Lauf, wie: '' | '_pickt' | '_schlaeft') {
+    const n = h.name + wie, da = !!G[n] && this.farm.textures.exists(n), soll = da ? n : h.name;
+    if (h.im.getData('name') !== soll) gib(h.im, soll, .8); return da;
   }
   schritt(zeit: number, dt: number, jetzt: number, s: Stand) {
     const t = this.d.tiere ?? [], art = TIERE[this.art]; while (this.laeufer.length < t.length) this.laeufer.push(this.neu(this.laeufer.length));
     const da = t.some((h) => h && h.fertig <= jetzt), leer = t.some((h) => !h);
     this.blase(da ? 's_' + art.gibt : leer && hat(s, art.futter as Ware) ? 's_' + art.futter : '', zeit, 186);
     this.laeufer.forEach((h, i) => {
-      const dx = h.zx - h.x, dy = h.zy - h.y, weg = Math.hypot(dx, dy); let huepf = 0, neig = 0, flach = 1;
+      const dx = h.zx - h.x, dy = h.zy - h.y, weg = Math.hypot(dx, dy); let huepf = 0, neig = 0, flach = 1, wie: '' | '_pickt' | '_schlaeft' = '';
       if (weg > .03) { const v = Math.min(weg, dt * .00055); h.x += dx / weg * v; h.y += dy / weg * v; h.t += dt * .013; huepf = Math.abs(Math.sin(h.t)) * 5; neig = Math.sin(h.t) * .05; if (Math.abs(dx + dy) > .02) h.links = this.m ? dx + dy > 0 : dx + dy < 0; }
-      else if (this.farm.leben.dunkel > .8) { flach = .84 + Math.sin(zeit / 800 + i) * .018; } // nachts schlafen sie
-      else if ((h.ruhe -= dt) < 0) { h.ruhe = 900 + Math.random() * 3200; h.zx = -.95 + Math.random() * 1.9; h.zy = -1.05 + Math.random() * .85; }
-      else if ((zeit / 1000 + i * 1.7) % 4 < .9) neig = Math.sin(zeit / 90) * .10 + .16 * (h.links ? -1 : 1); // picken
-      if (h.froh > 0) { h.froh -= dt; huepf = Math.abs(Math.sin(h.froh / 110)) * 13; }
+      else if (this.farm.leben.dunkel > .8) { wie = '_schlaeft'; flach = 1 + Math.sin(zeit / 800 + i) * .018; } // nachts schlafen sie
+      else if ((h.ruhe -= dt) < 0) { h.ruhe = 900 + Math.random() * 3200; const z = this.platz(h); h.zx = z.x; h.zy = z.y; }
+      else if ((zeit / 1000 + i * 1.7) % 4 < .9) { wie = '_pickt'; neig = Math.sin(zeit / 90) * .10; } // picken
+      if (h.froh > 0) { h.froh -= dt; wie = ''; huepf = Math.abs(Math.sin(h.froh / 110)) * 13; }
+      // ohne gemalte Haltung wird das Grundbild gekippt oder flach gedrückt
+      if (!this.haltung(h, wie)) { if (wie === '_pickt') neig += .16 * (h.links ? -1 : 1); else if (wie) flach *= .84; } else if (wie === '_pickt') neig = Math.max(0, Math.sin(zeit / 90)) * .07 * (h.links ? -1 : 1);
       const p = this.ort(h.x, h.y), m = Math.abs(h.im.getData('my') as number), tief = this.t + 4 + (h.x - h.y) * .5;
       h.im.setPosition(p.x, p.y - huepf).setRotation(neig).setScale(h.links ? -m : m, m * flach).setDepth(tief); h.schatten.setPosition(p.x, p.y).setDepth(this.t + 1);
       const b = t[i], reif = !!b && b.fertig <= jetzt;

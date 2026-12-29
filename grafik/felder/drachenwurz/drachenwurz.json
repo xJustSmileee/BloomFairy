@@ -1,0 +1,29 @@
+{
+ "bogen": "../feld_drachenwurz.png",
+ "name": "drachenwurz",
+ "bogenzeilen": 3,
+ "ab": 0,
+ "zeilen": 3,
+ "hoch": 50,
+ "reihen": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "selten": [
+  1,
+  1,
+  0
+ ],
+ "streu": 0.025,
+ "dunkel": 0.12,
+ "rar": [
+  [
+   2,
+   1,
+   0
+  ]
+ ],
+ "versatz": 0.12
+}

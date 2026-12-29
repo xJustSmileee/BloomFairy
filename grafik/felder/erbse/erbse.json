@@ -1,0 +1,28 @@
+{
+ "bogen": "../feld_mais_erbse.png",
+ "name": "erbse",
+ "bogenzeilen": 4,
+ "ab": 2,
+ "zeilen": 2,
+ "hoch": 50,
+ "reihen": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "selten": [
+  1,
+  0
+ ],
+ "streu": 0.025,
+ "dunkel": 0.12,
+ "rar": [
+  [
+   1,
+   1,
+   0
+  ]
+ ],
+ "versatz": 0.12
+}

@@ -1,0 +1,36 @@
+{
+ "bogen": "weizen_gemalt.png",
+ "name": "weizen",
+ "zeilen": 3,
+ "hoch": 44,
+ "reihen": [
+  4,
+  4,
+  4,
+  4
+ ],
+ "selten": [
+  1,
+  0,
+  0
+ ],
+ "streu": 0.03,
+ "vorn": [
+  [
+   2,
+   1,
+   0
+  ],
+  [
+   1,
+   3,
+   2
+  ],
+  [
+   1,
+   0,
+   3
+  ]
+ ],
+ "symbol": "s_weizen"
+}

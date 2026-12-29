@@ -216,7 +216,7 @@ class Ui {
   /** Fenster so weit verkleinern, dass es ganz auf den Bildschirm passt */
   private passen() {
     const s = $('#schleier'), f = $('#fenster'), z = Math.min(1, innerHeight / 430, innerWidth / 860); s.style.setProperty('--z', String(z)); if (!this.fenster) return;
-    const hoch = f.offsetHeight + 50; if (hoch > innerHeight / z) s.style.setProperty('--z', String(innerHeight / hoch));
+    const hoch = f.offsetHeight + 68; if (hoch > innerHeight / z) s.style.setProperty('--z', String(innerHeight / hoch));
   }
   private geblaettert(w: HTMLElement) {
     if (!w.classList?.contains('wischen') || !w.clientWidth) return; const n = Math.round(w.scrollLeft / w.clientWidth), max = w.children.length - 1; this.seite.set(w.dataset.w!, n);

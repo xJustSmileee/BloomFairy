@@ -1,0 +1,34 @@
+{
+ "bogen": "karotte_gemalt.png",
+ "name": "karotte",
+ "zeilen": 3,
+ "hoch": 44,
+ "reihen": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "selten": [
+  1,
+  0,
+  0
+ ],
+ "streu": 0.025,
+ "vorn": [
+  [
+   1,
+   1,
+   1
+  ]
+ ],
+ "dunkel": 0.12,
+ "rar": [
+  [
+   2,
+   1,
+   0
+  ]
+ ],
+ "versatz": 0.12
+}

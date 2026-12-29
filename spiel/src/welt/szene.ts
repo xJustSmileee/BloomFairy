@@ -14,7 +14,7 @@ import { Kamera } from './kamera';
 import { Leben } from './leben';
 import { Rand } from './rand';
 
-const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'busch', 'fels', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'strasse', 'steg', 'wagen'];
+const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'baum_4', 'busch', 'busch_2', 'busch_3', 'fels', 'fels_2', 'fels_3', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'strasse', 'steg', 'wagen'];
 export class Farm extends Phaser.Scene {
   kamera!: Kamera; bau!: Baumodus; rand!: Rand; leben!: Leben;
   ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>();
@@ -42,7 +42,7 @@ export class Farm extends Phaser.Scene {
   private messen() { this.dpr = this.scale.width / innerWidth; }
   private zier(z: Zier, tiefe: number, farbe = 0xffffff): Bild[] {
     const p = bild(z.x, z.y), im = gib(this.add.image(p.x, p.y, 'leer'), z.bild, z.gross).setDepth(tiefe).setTint(farbe);
-    if (z.bild !== 'fels') { im.setData('wind', (p.x * .013 + p.y * .007) % 6); this.winde.push(im); }
+    if (!z.bild.startsWith('fels')) { im.setData('wind', (p.x * .013 + p.y * .007) % 6); this.winde.push(im); }
     return [im, this.add.image(p.x + 5, p.y + 1, 'schatten').setScale(.5 * z.gross).setDepth(1).setAlpha(.85)];
   }
 
@@ -72,14 +72,15 @@ export class Farm extends Phaser.Scene {
       for (const im of this.zaun) im.destroy(); this.zaun = grenze(s.land).map((q) => { const m = bild(q.x, q.y); return gib(this.add.image(m.x, m.y, 'leer'), 'zaun', 1.02, q.laengs).setData('vorn', q.vorn); });
       for (const k of fremd) if (landFrei(s, k)) { const [i, j] = k.split(',').map(Number), m = bild((i + .5) * p, (j + .5) * p); this.zaun.push(gib(this.add.image(m.x, m.y, 'leer'), 'verkauf', 1.25).setData('schild', 1)); }
     }
-    this.raster.clear();
+    this.raster.clear(); for (const d of s.dinge) if (d.beet !== undefined) this.raster.set(`${d.x},${d.y}`, d.nr);
     for (const d of s.dinge) {
       const tief = t.get('d' + d.nr)!, v = this.ansichten.get(d.nr);
       if (!v) this.ansichten.set(d.nr, ansicht(this, d, tief)); else if (v.t !== tief) v.umhaengen(tief);
-      if (d.beet !== undefined) this.raster.set(`${d.x},${d.y}`, d.nr);
     }
+    for (const v of this.ansichten.values()) (v as { randNeu?: () => void }).randNeu?.();
     this.zaunTiefe(); this.leben.leuchten();
   }
+  istFeld(x: number, y: number) { return this.raster.has(`${x},${y}`); }
   /** Zaun und Schilder richten sich nach dem, was davor und dahinter steht */
   private zaunTiefe() { for (const im of this.zaun) { const f = feldAn(im.x, im.y); const v = (im.getData('vorn') as number[] | null) ?? [0, 0]; f.x += v[0] * .009; f.y += v[1] * .009; im.setDepth(im.getData('schild') ? this.tiefeBei(f.x, f.y) + .1 : this.tiefeBei(f.x, f.y, .008)); } }
   private nebelschwaden(i: number, j: number, k: string): Bild[] {
