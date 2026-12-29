@@ -11,9 +11,9 @@ import { materialPreis } from '../src/regeln/teile/lager';
 import { bestellbar } from '../src/regeln/teile/auftraege';
 
 export class Bot {
-  t: number; geliefert = 0; letzte: number; pause = 0; gruende: Record<string, number> = {};
+  t: number; geliefert = 0; letzte: number; pause = 0; gruende: Record<string, number> = {}; /** ab diesem Anteil wird nichts auf Vorrat gesät */ grenze = .95; /** Münzen, Splitter und Erfahrung je Art von Handgriff */ buch: Record<string, { m: number; s: number; e: number }> = {};
   constructor(public s: Stand, start: number, public faul = 1) { this.t = start; this.letzte = start; }
-  v(a: Aktion) { const e = tu(this.s, a, this.t); if (e.ok) this.s = e.stand; else this.gruende[`${a.art}:${e.grund}`] = (this.gruende[`${a.art}:${e.grund}`] ?? 0) + 1; return e.ok; }
+  v(a: Aktion) { const e = tu(this.s, a, this.t); if (e.ok) { this.s = e.stand; const q = (this.buch[a.art === 'kaufen' ? 'kaufen.' + OBJEKTE[a.typ].gruppe : a.art] ??= { m: 0, s: 0, e: 0 }); q.m += e.muenzen; q.s += e.splitter; q.e += e.ep; } else this.gruende[`${a.art}:${e.grund}`] = (this.gruende[`${a.art}:${e.grund}`] ?? 0) + 1; return e.ok; }
   /** was gerade gebraucht wird, samt allen Zutaten */
   bedarf(): Map<Ware, number> {
     const s = this.s, m = new Map<Ware, number>(), voll = { ernte: belegt(s, 'ernte') / platz(s, 'ernte') > .8, lager: belegt(s, 'lager') / platz(s, 'lager') > .8, kiste: true };
@@ -46,7 +46,7 @@ export class Bot {
     for (const [k, n] of l) { const d = this.s.dinge.find((q) => !q.bau && objektVon(q)?.werk === PRODUKTE[k].werk); if (!d) continue; const da = hat(this.s, k) + d.arbeit!.reduce((q, x) => q + (x.ware === k ? x.anzahl : 0), 0); if (da < n && d.arbeit!.length < plaetze(d)) this.v({ art: 'herstellen', ding: d.nr, ware: k }); }
     // säen: was am meisten fehlt
     const leer = this.s.dinge.filter((d) => d.beet === null); w = this.bedarf(); const waechst = new Map<string, number>(); for (const d of this.s.dinge) if (d.beet) waechst.set(d.beet.pflanze, (waechst.get(d.beet.pflanze) ?? 0) + PFLANZEN[d.beet.pflanze].ernte);
-    const voll = belegt(this.s, 'ernte') + [...waechst.values()].reduce((a, b) => a + b, 0) > platz(this.s, 'ernte') * .95;
+    const voll = belegt(this.s, 'ernte') + [...waechst.values()].reduce((a, b) => a + b, 0) > platz(this.s, 'ernte') * this.grenze;
     for (const d of leer) {
       const f = ([...w].filter(([k]) => k in PFLANZEN) as [Pflanze, number][]).map(([k, n]) => [k, (n - hat(this.s, k) - (waechst.get(k) ?? 0)) / Math.max(1, n)] as const).filter(([k, n]) => n > 0 && PFLANZEN[k].saat <= this.s.muenzen && PFLANZEN[k].ab <= this.s.stufe).sort((a, b) => b[1] - a[1])[0];
       if (!f && voll) break; const p = f?.[0] ?? 'weizen'; if (this.v({ art: 'saeen', ding: d.nr, pflanze: p })) waechst.set(p, (waechst.get(p) ?? 0) + PFLANZEN[p].ernte);

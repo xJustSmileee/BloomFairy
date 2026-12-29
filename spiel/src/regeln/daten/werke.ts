@@ -5,8 +5,8 @@ const p = (werk: string, name: string, ab: number, minuten: number, braucht: Zut
 const futter = (name: string, ab: number, minuten: number, braucht: Zutaten) => p('futterkueche', name, ab, minuten, braucht, { anzahl: 3, wert: 0 });
 const DATEN = {
   mehl: p('muehle', 'Mehl', 1, .25, { weizen: 3 }, { wert: 8 }),
-  futter: p('muehle', 'Hühnerfutter', 1, 1 / 3, { weizen: 2, karotte: 1 }, { anzahl: 3, wert: 0 }),
-  griess: p('muehle', 'Maisgrieß', 3, 2, { mais: 2 }),
+  futter: p('muehle', 'Hühnerfutter', 1, .2, { weizen: 2, karotte: 1 }, { anzahl: 3, wert: 0 }),
+  griess: p('muehle', 'Maisgrieß', 3, .5, { mais: 2 }),
 
   brot: p('baeckerei', 'Brot', 1, .5, { mehl: 2 }, { wert: 22 }),
   kuchen: p('baeckerei', 'Möhrenkuchen', 1, 1, { mehl: 1, karotte: 2, ei: 1 }, { wert: 48 }),
