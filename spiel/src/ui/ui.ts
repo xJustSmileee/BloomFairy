@@ -31,6 +31,7 @@ import { seeFenster } from './fenster/see';
 import { aufstiegFenster, stufeFenster } from './fenster/stufe';
 import { tafelFenster } from './fenster/tafel';
 import { werkFenster } from './fenster/werk';
+import { bereitlegen } from './vorrat';
 
 type Gut = Extract<Ergebnis, { ok: true }>;
 
@@ -57,7 +58,7 @@ class Ui {
     this.kopf();
   }
   laden(p: number) { const b = document.querySelector<HTMLElement>('#start .balken i'); if (b) b.style.width = `${p * 100}%`; }
-  bereit(f: Farm) { this.farm = f; $('#start').classList.add('weg'); setTimeout(() => $('#start').remove(), 600); this.zeigeHilfe(); beimStart(() => this.oeffnen(appFenster())); }
+  bereit(f: Farm) { this.farm = f; bereitlegen(spiel.stand.dinge.flatMap((d) => d.beet ? [d.beet.pflanze] : [])); $('#start').classList.add('weg'); setTimeout(() => $('#start').remove(), 600); this.zeigeHilfe(); beimStart(() => this.oeffnen(appFenster())); }
 
   // ---------- Kopfleiste, Meldungen, fliegende Waren ----------
   private kopf() {

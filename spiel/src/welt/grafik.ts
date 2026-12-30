@@ -10,7 +10,10 @@ export function holen(s: Phaser.Scene, name: string, dann: () => void) {
   if (s.textures.exists(name)) { dann(); return; }
   const w = wartend.get(name); if (w) { w.push(dann); return; }
   wartend.set(name, [dann]);
-  s.load.once(`filecomplete-image-${name}`, () => { const l = wartend.get(name) ?? []; wartend.delete(name); for (const f of l) f(); });
+  // Kam das Bild nicht an (schlechtes Netz), nach einer Pause noch einmal versuchen. Sonst bliebe hier für immer eine Lücke.
+  let versuch = 0; const fehlt = (f: { key: string }) => { if (f.key === name) setTimeout(() => { if (!s.textures.exists(name)) { s.load.image(name, datei(name)); if (!s.load.isLoading()) s.load.start(); } }, Math.min(20000, 1000 * 2 ** versuch++)); };
+  s.load.on('loaderror', fehlt);
+  s.load.once(`filecomplete-image-${name}`, () => { s.load.off('loaderror', fehlt); const l = wartend.get(name) ?? []; wartend.delete(name); for (const f of l) f(); });
   s.load.image(name, datei(name)); if (!s.load.isLoading()) s.load.start();
 }
 /** trifft der Finger wirklich gemalte Stellen? Durchsichtige Ecken lassen ihn durch. */

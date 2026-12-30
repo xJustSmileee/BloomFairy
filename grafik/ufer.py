@@ -1,6 +1,6 @@
 """Rand der Farm aus den gemalten Bildern in grafik/ufer: Fluss, Strasse, See und die vier Jahreszeiten-Bueschel.
 Aufruf: bash grafik/r.sh grafik/ufer.py [vorschau.png]
-Aus rand.png (oben Wasser, Mitte Sand) werden je zwei Stuecke zu 6 Feldern (fluss, fluss_2, strasse, strasse_2), die sich abwechseln und nahtlos anschliessen.
+See: angelsee.png (ein Bild mit Huette und Steg). Aus rand.png (oben Wasser, Mitte Sand) werden je zwei Stuecke zu 6 Feldern (fluss, fluss_2, strasse, strasse_2), die sich abwechseln und nahtlos anschliessen.
 Der Anker liegt in der Mitte des Stuecks. Ersetzt gelaende.py (das waren die gerechneten Platzhalter)."""
 import json, random, sys
 from pathlib import Path
@@ -59,13 +59,64 @@ def strasse(teil):
         for i in range(44):
             a = -2.95 + 5.9 * (i + random.random()) / 44; r = np.linspace(.3, 1.2, 200); t = kante(np.full(200, a + 3), s * r); q = s * r[np.argmin(np.abs(t + random.uniform(-.02, .1)))]; orte.append((H / 2 + (q - a) * 32 * K, W / 2 + (q + a) * 64 * K, random.uniform(3.5, 6.5)))
     ablegen('strasse' + ('_2' if teil else ''), saum(bildaus(b), K, orte), (W / 2, H / 2), 1 / K)
-def see(breit=690):
-    im = Image.open(hier / 'ufer/see.png').convert('RGBA'); a = np.array(im); a[a[..., 3] < 10] = 0; im = Image.fromarray(a); b = im.getbbox(); ablegen('see', im, ((b[0] + b[2]) / 2, b[1] + (b[3] - b[1]) * .535), breit / (b[2] - b[0]))
+def see(mass=.43):
+    """See, Ufer, Huette und Steg sind EIN gemaltes Bild, damit alles glaubwuerdig steht. Anker = Mitte des Sees bei (885, 530) im Gemaelde."""
+    im = Image.open(hier / 'ufer/angelsee.png').convert('RGBA'); a = np.array(im); a[a[..., 3] < 10] = 0
+    y, x = np.mgrid[0:a.shape[0], 0:a.shape[1]]; a[..., 3] = (a[..., 3] * glatt(np.hypot((x - 790) / 52, (y - 200) / 26), .75, 1.05)).astype('uint8')  # Gras weg, wo der Weg auf den ersten Trittstein trifft
+    ablegen('see', Image.fromarray(a), (885, 530), mass)
+def planke():
+    """Laufplanke vom Schiffssteg aufs Schiff, ausgeschnitten aus einem gemalten Brett des Stegs"""
+    s = Image.open(ziel / 'public/grafik/steg.webp').convert('RGBA'); p = [(215, 71), (250, 91), (120, 157), (86, 137)]; W, H = 190, 110; ox, oy = 76, 62
+    def flaeche(dy):
+        m = Image.new('L', (s.width * 2, s.height * 2)); ImageDraw.Draw(m).polygon([(x * 2, (y + dy) * 2) for x, y in p], fill=255); return m.resize(s.size, Image.LANCZOS)
+    o = Image.new('RGBA', s.size)
+    for dy in range(9, 0, -1): o.paste((128, 74, 34, 255) if dy < 8 else (84, 46, 24, 255), (0, 0), flaeche(dy))
+    o.paste(s, (0, 0), flaeche(0)); d = ImageDraw.Draw(o)
+    for q in (.2, .4, .6, .8):
+        a, b = [(p[i][0] + (p[j][0] - p[i][0]) * q, p[i][1] + (p[j][1] - p[i][1]) * q) for i, j in ((0, 3), (1, 2))]; d.line([(a[0], a[1] + 2), (b[0], b[1] + 2)], fill=(112, 64, 30, 255), width=5); d.line([a, b], fill=(226, 160, 86, 255), width=4)
+    ablegen('planke', o.crop((ox, oy, ox + W, oy + H)), (168 - ox, 114 - oy), 1 / K)
 def zeiten():
     from bogen import zerlegen
     for namen, teile in zip((('fruehling', 'sommer'), ('herbst', 'winter')), zerlegen(hier / 'ufer/fruehling_bis_winter.png', 2, 2, .2)):
         for n, (t, _) in zip(namen, teile): f = 250 / max(t.size); q = t.resize((round(t.width * f), round(t.height * f)), Image.LANCZOS); ablegen('busch_' + n, q, (q.width / 2, q.height * .82), .22)
+def pfad(name, mitte, punkte, bx, by, saat, offen=()):
+    """Trampelpfad oder Platz aus dem gemalten Sand. punkte = (x, y, Radius) in Feldern der Karte, dazwischen laeuft der Weg. mitte = Ort des Ankers.
+    offen = (x, y, Radius): hier muendet der Weg in einen anderen, dort waechst kein Gras dazwischen."""
+    x, y, W, H = netz(bx, by, K); X, Y = x + mitte[0], y + mitte[1]; b = np.zeros((H, W, 4), 'float32'); d = np.full(X.shape, -9.)
+    for (x0, y0, r0), (x1, y1, r1) in zip(punkte, punkte[1:] or punkte):
+        lx, ly = x1 - x0, y1 - y0; t = np.clip(((X - x0) * lx + (Y - y0) * ly) / max(1e-6, lx * lx + ly * ly), 0, 1); d = np.maximum(d, r0 + (r1 - r0) * t - np.hypot(X - x0 - t * lx, Y - y0 - t * ly))
+    d = d - rund(X, Y, 9, saat) * .16 - rund(X, Y, 26, saat + 1) * .10 + .08; tri = np.abs((Y / 1.6) % 1 * 2 - 1); zu = np.ones(X.shape)
+    for ox, oy, r in offen: zu = np.minimum(zu, glatt(np.hypot(X - ox, Y - oy), r * .7, r))
+    lage(b, (70, 128, 38), glatt(d, -.24, -.02) * .5 * zu); lage(b, holen(sand, X / 9, .05 + tri * .22), glatt(d, -.04, .04) * zu + glatt(d, -.04, .22) * (1 - zu)); lage(b, (120, 86, 48), glatt(d, -.04, .0) * (1 - glatt(d, .02, .12)) * .3 * zu)
+    orte = []; r = np.random.default_rng(saat); kante = np.argwhere((d > -.05) & (d < .0) & (zu > .9))
+    for j, i in kante[r.permutation(len(kante))[:int(len(kante) / (K * K * 13))]]: orte.append((float(j), float(i), random.uniform(3.2, 6)))
+    ablegen(name, saum(bildaus(b), K, orte), (W / 2, H / 2), 1 / K)
+def strassenende():
+    """Das untere Ende der Strasse: laeuft vor dem Fluss in einem runden Ladeplatz aus, statt ins Wasser zu fuehren"""
+    im = Image.open(ziel / 'public/grafik/strasse.webp').convert('RGBA'); i = liste['strasse']; px, py = np.meshgrid(np.arange(im.width) - i['anker'][0], np.arange(im.height) - i['anker'][1])
+    y = px / (128 * K) - py / (64 * K); a = np.array(im).astype('float32'); a[..., 3] *= glatt(y, -1.15, -.75); o = Image.fromarray(a.clip(0, 255).astype('uint8')); ablegen('strasse_ende', o, i['anker'], 1 / K)
+def anleger():
+    """Schiffssteg mit Pfaehlen im Fluss: das obere Ende liegt auf dem Ufer, zwei Drittel stehen im Wasser. Anker = Mitte des Stegs."""
+    g = .86; s = Image.open(ziel / 'public/grafik/steg.webp').convert('RGBA'); s = s.crop(s.getbbox()).transpose(Image.FLIP_LEFT_RIGHT); s = s.resize((round(s.width * g), round(s.height * g)), Image.LANCZOS); W, H = s.width + 120, s.height + 120; ox, oy = 60, 50
+    nass = [(.043, .775, 15 * g), (.34, .99, 16 * g), (.653, .785, 15 * g)]; land = [(.951, .565, 15 * g)]; ort = lambda f: (ox + f[0] * s.width, oy + f[1] * s.height, f[2]); nass, land = [ort(f) for f in nass], [ort(f) for f in land]
+    from PIL import ImageFilter
+    o = Image.new('RGBA', (W, H)); e = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(e); (ax, ay, _), (bx, by, _), (cx, cy, _) = nass; d.polygon([(ax + 6, ay - 8), (bx + 6, by - 8), (cx + 6, cy - 8), (cx + ax - bx + 6, cy + ay - by - 8)], fill=(8, 60, 92, 150)); o = Image.alpha_composite(o, e.filter(ImageFilter.GaussianBlur(7)))
+    e = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(e)
+    for x, y, r in nass:
+        for i in range(6): b = r * (1 - i * .1); z = (-1) ** i * r * .22; d.ellipse([x - b + z, y - 8 + i * r * .55, x + b + z, y - 8 + i * r * .55 + r * .42], fill=(70, 48, 40, 115 - i * 15))
+    for x, y, r in land: d.ellipse([x - r * 2, y - r * .8, x + r * 2.6, y + r * .7], fill=(40, 60, 20, 110))
+    o = Image.alpha_composite(o, e.filter(ImageFilter.GaussianBlur(1.8))); a = np.array(s).astype('float32')
+    for x, y, r in nass:
+        j, i = np.mgrid[0:s.height, 0:s.width]; k = np.clip((j - (y - oy - 14)) / 14, 0, 1); m = (np.abs(i - x + ox) < r + 6) & (j > y - oy - 14); q = np.where(m, .35 + k * .5, 0)[..., None]; a[..., :3] = a[..., :3] * (1 - q) + np.array((22, 120, 160)) * q; a[..., 3] *= np.where(m, 1 - k ** 1.5, 1)
+    o.alpha_composite(Image.fromarray(a.clip(0, 255).astype('uint8')), (ox, oy)); e = Image.new('RGBA', (W * 2, H * 2)); d = ImageDraw.Draw(e)
+    for x, y, r in nass:
+        y -= r * .7
+        for q, al, w in ((1.35, 235, 5), (2.1, 120, 3)): d.arc([(x - r * q) * 2, (y - r * q * .45) * 2, (x + r * q) * 2, (y + r * q * .45) * 2], -12 if q < 2 else 10, 192 if q < 2 else 170, fill=(225, 250, 255, al), width=w)
+    o = saum(Image.alpha_composite(o, e.resize((W, H), Image.LANCZOS)), K, [(y + 3 + dy, x + dx, h) for x, y, r in land for dx, dy, h in ((-9, 0, 6), (8, 1, 7), (0, 3, 5))])
+    i = liste['steg']; ablegen('anleger', o, (ox + s.width - (i['anker'][0] - 2) * g, oy + (i['anker'][1] - 2) * g), 1 / K)
 for t in (0, 1): fluss(t); strasse(t)
+strassenende(); pfad('ladeplatz', (37.5, .3), [(37.5, .25, 1.2)], 1.7, 1.7, 21, [(37.5, 1.3, 1.15), (36.4, -.2, .6)]); pfad('uferweg', (34, -.7), [(31.45, -.88, .6), (32.6, -.62, .46), (34.6, -.72, .44), (36.9, -.05, .55)], 3.4, 1.6, 31, [(37.0, .05, 1.05)]); anleger(); planke()
+pfad('seeweg', (39.75, 8.1), [(37.75, 8.4, .4), (39.2, 8.52, .32), (40.1, 8.55, .31), (40.75, 8.4, .30), (41.2, 8.02, .28)], 2.4, 1.1, 41, [(37.7, 8.4, 1.0)])
 see(); zeiten(); js.write_text(json.dumps(liste, indent=1), newline='\n'); print('FERTIG')
 if len(sys.argv) > 1:
     w = Image.open(ziel / 'public/grafik/wiese.webp').convert('RGBA'); k = Image.new('RGBA', (1500, 1000))

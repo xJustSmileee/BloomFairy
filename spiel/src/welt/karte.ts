@@ -24,8 +24,8 @@ export function wuerfel(saat: number) { let z = (saat * 7919 + 20261228) % 21474
 export const STRASSE = 37.5, FLUSS = -3, SEE = { x: 43.4, y: 6.4 };
 /** hier darf nichts wachsen (0), nur Niedriges (1) oder alles (2) */
 function bewuchs(x: number, y: number) {
-  const see = Math.hypot((x - SEE.x) / 3.9, (y - SEE.y) / 4.2);
-  if ((x > 35.8 && x < 38.7 && y > -1.6) || (y < -.8 && y > -5.1) || see < 1 || (x > 36 && x < 41 && y > 1.5 && y < 11)) return 0;
+  const see = Math.hypot((x - SEE.x) / 4.2, (y - SEE.y) / 4.5);
+  if ((x > 35.8 && x < 38.7 && y > -1.6) || (y < -.8 && y > -5.1) || see < 1 || (x > 30.5 && x < 39.4 && y > -1.6 && y < .3) || (x > 38 && x < 42 && y > 7.2 && y < 9.2) || (x > 36 && x < 41 && y > 1.5 && y < 11)) return 0;
   return (x > 36 && x < 41 && y > -1.6) || (y < 0 && y > -7.6) || see < 1.7 ? 1 : 2;
 }
 /** gewöhnliche Bäume oft, Blütenbaum seltener, die alte Eiche mit der Eule ganz selten */

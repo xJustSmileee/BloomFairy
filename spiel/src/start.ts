@@ -2,13 +2,14 @@ import Phaser from 'phaser';
 import './ui/stil.css';
 import './ui/rahmen.css';
 import { ui } from './ui/ui';
+import { nachladen } from './ui/vorrat';
 import { spiel } from './spiel';
 import { dienstStarten } from './app/app';
 import { Farm } from './welt/szene';
 import { Scharf } from './welt/scharf';
 const dpr = Math.min(3, (import.meta.env.DEV && Number(new URLSearchParams(location.search).get('schaerfe'))) || devicePixelRatio || 1); // genau so fein wie der Bildschirm. Weniger müsste das Handy hochrechnen, dann wird alles weich.
 const mass = () => ({ w: Math.round(innerWidth * dpr), h: Math.round(innerHeight * dpr) });
-ui.start();
+nachladen(); ui.start();
 const farm = new Farm();
 // pixelArt: false muss dastehen! Bei zoom ungleich 1 schaltet Phaser sonst von selbst auf grobe Pixel um, und beim Schieben verpixelt alles.
 const g = new Phaser.Game({

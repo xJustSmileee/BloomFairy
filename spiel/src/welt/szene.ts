@@ -14,7 +14,7 @@ import { Kamera } from './kamera';
 import { Leben, jahreszeit } from './leben';
 import { Rand } from './rand';
 
-const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'baum_4', 'busch', 'busch_2', 'busch_3', 'fels', 'fels_2', 'fels_3', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'strasse', 'steg', 'wagen'];
+const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'baum_4', 'busch', 'busch_2', 'busch_3', 'fels', 'fels_2', 'fels_3', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'strasse', 'anleger', 'planke', 'strasse_ende', 'ladeplatz', 'uferweg', 'seeweg', 'see', 'wagen'];
 export class Farm extends Phaser.Scene {
   kamera!: Kamera; bau!: Baumodus; rand!: Rand; leben!: Leben;
   ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>(); private wege = new Set<string>();

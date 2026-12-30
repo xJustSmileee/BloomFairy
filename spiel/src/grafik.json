@@ -5363,24 +5363,6 @@
   ],
   "platzhalter": false
  },
- "angelhuette": {
-  "anker": [
-   260,
-   377
-  ],
-  "groesse": [
-   1024,
-   1024
-  ],
-  "mass": 0.33333,
-  "sichtbar": [
-   2,
-   2,
-   519,
-   530
-  ],
-  "platzhalter": false
- },
  "ballon": {
   "anker": [
    143,
@@ -6787,19 +6769,19 @@
  },
  "see": {
   "anker": [
-   832.5,
-   411.81
+   879,
+   532
   ],
   "groesse": [
    2048,
    1024
   ],
-  "mass": 0.41541,
+  "mass": 0.43,
   "sichtbar": [
    2,
    2,
-   1663,
-   768
+   1757,
+   873
   ],
   "platzhalter": false
  },
@@ -11606,6 +11588,114 @@
    2,
    252,
    138
+  ],
+  "platzhalter": false
+ },
+ "strasse_ende": {
+  "anker": [
+   396.0,
+   375.5
+  ],
+  "groesse": [
+   2048,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   1151,
+   570
+  ],
+  "platzhalter": false
+ },
+ "ladeplatz": {
+  "anker": [
+   372.5,
+   178.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   751,
+   377
+  ],
+  "platzhalter": false
+ },
+ "uferweg": {
+  "anker": [
+   732.0,
+   335.0
+  ],
+  "groesse": [
+   2048,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   1562,
+   621
+  ],
+  "platzhalter": false
+ },
+ "anleger": {
+  "anker": [
+   241.1,
+   194.64
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   485,
+   375
+  ],
+  "platzhalter": false
+ },
+ "seeweg": {
+  "anker": [
+   433.0,
+   281.0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   814,
+   487
+  ],
+  "platzhalter": false
+ },
+ "planke": {
+  "anker": [
+   86,
+   47
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   171,
+   102
   ],
   "platzhalter": false
  }
