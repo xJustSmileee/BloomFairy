@@ -9,12 +9,12 @@ import { ui } from '../ui/ui';
 import { ansicht, bilderFuer, type Ansicht, type GehegeAnsicht, type HaustierAnsicht } from './ansichten';
 import { Baumodus } from './baumodus';
 import { G, datei, gib, type Bild } from './grafik';
-import { bild, feldAn, flaeche, grenze, jahresschmuck, mitte, rahmen, waldrand, wildnis, wuerfel, type Zier } from './karte';
+import { bild, feldAn, flaeche, grenze, jahresschmuck, mitte, rahmen, waldrand, wiesenkraut, wildnis, wuerfel, type Zier } from './karte';
 import { Kamera } from './kamera';
 import { Leben, jahreszeit } from './leben';
 import { Rand } from './rand';
 
-const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'baum_4', 'busch', 'busch_2', 'busch_3', 'fels', 'fels_2', 'fels_3', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'strasse', 'anleger', 'planke', 'strasse_ende', 'ladeplatz', 'uferweg', 'seeweg', 'see', 'wagen'];
+const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'baum_4', 'busch', 'busch_2', 'busch_3', 'fels', 'fels_2', 'fels_3', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'wasser', 'see_maske', 'strasse', 'anleger', 'planke', 'strasse_ende', 'ladeplatz', 'uferweg', 'seeweg', 'see', 'wagen'];
 export class Farm extends Phaser.Scene {
   kamera!: Kamera; bau!: Baumodus; rand!: Rand; leben!: Leben;
   ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>(); private wege = new Set<string>();
@@ -34,6 +34,8 @@ export class Farm extends Phaser.Scene {
     const w = G.wiese, k = w.groesse[0] * w.mass;
     for (let x = -900; x < 5500; x += k) for (let y = -1700; y < 1750; y += k) this.add.image(x, y, 'wiese').setOrigin(0).setScale(w.mass * 1.0006).setDepth(-10);
     for (const z of waldrand()) { const vorn = z.x > LAND.groesse || z.y < 0, p = bild(z.x, z.y); this.zier(z, (vorn ? 30000 : 10) + (p.y + 2000) * .01); }
+    // Gräser und Wiesenblumen: eigene, deckende Bilder. Nach Sorte geordnet, dann zeichnet das Handy sie in wenigen Zügen. Äcker und Gebäude liegen darüber.
+    for (const z of wiesenkraut()) { const p = bild(z.x, z.y); gib(this.add.image(p.x, p.y, 'leer'), z.bild, z.gross, z.x * 10 % 2 < 1).setDepth(.9); }
     for (const z of jahresschmuck(jahreszeit())) { const p = bild(z.x, z.y); gib(this.add.image(p.x, p.y, 'leer'), z.bild, z.gross).setDepth(3); }
     const m = bild(30, 6);
     this.kamera = new Kamera(this.game.canvas, this.ziel(), m.x, m.y - 35); this.bau = new Baumodus(this); this.rand = new Rand(this); this.leben = new Leben(this);

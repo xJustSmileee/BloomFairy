@@ -3,6 +3,7 @@ import { HINDERNISSE, LAND, kantenlaengeVon, wildwuchs } from '../regeln/daten';
 import type { Flaeche } from '../regeln/reihenfolge';
 import type { Ding } from '../regeln/kern';
 import bilder from '../grafik.json';
+import ufer from '../ufer.json';
 export const FW = 128, FH = 64;
 export const bild = (x: number, y: number) => ({ x: (x + y) * FW / 2, y: (x - y) * FH / 2 });
 export const feldAn = (px: number, py: number) => ({ x: px / FW + py / FH, y: px / FW - py / FH });
@@ -41,6 +42,36 @@ export function waldrand(): Zier[] {
     if (aussen < .8 || l.some((q) => Math.abs(q.x - x) < .95 && Math.abs(q.y - y) < .95)) continue;
     const wo = bewuchs(x, y), a = r(), baum = a < .76 && wo === 2; if (!wo || (wo === 1 && r() < .55)) continue;
     l.push({ id: 'w' + i, bild: baum ? BAUMSORTEN[Math.floor(r() * BAUMSORTEN.length)] : (a < .92 ? BUSCHSORTEN : FELSSORTEN)[i % 3], x, y, gross: (baum ? 1.05 : .75) + r() * .35 });
+  }
+  return l;
+}
+/** Gräser und Wiesenblumen in lockeren Gruppen, dazwischen bleibt viel freie Wiese. Reihenfolge wie auf dem gemalten Bogen (kraut_1 bis kraut_16). */
+const KRAUT = [14, 11, 9, 9, 7, 7, 6, 5, 5, 8, 7, 6, 5, 5, 3, 2], KRAUTSUMME = KRAUT.reduce((a, b) => a + b);
+export function wiesenkraut(): Zier[] {
+  const r = wuerfel(12), l: Zier[] = [], n = LAND.groesse, sorte = () => { let w = r() * KRAUTSUMME, i = 0; while (i < 15 && (w -= KRAUT[i]) > 0) i++; return i; };
+  for (let i = 0; i < 300; i++) {
+    const mx = -7 + r() * (n + 16), my = -8 + r() * (n + 12), zahl = 2 + Math.floor(r() * r() * 5), haupt = sorte();
+    for (let k = 0; k < zahl; k++) {
+      const a = r() * 6.28, w = k ? .27 + r() * .4 : 0, x = mx + Math.cos(a) * w, y = my + Math.sin(a) * w; if (!bewuchs(x, y) || l.some((q) => Math.hypot(q.x - x, q.y - y) < .24)) continue;
+      l.push({ id: `k${i}.${k}`, bild: 'kraut_' + ((k && r() < .55 ? sorte() : haupt) + 1), x, y, gross: k ? .65 + r() * .3 : .95 + r() * .3 });
+    }
+  }
+  return l.sort((a, b) => a.bild < b.bild ? -1 : a.bild > b.bild ? 1 : a.x - a.y - b.x + b.y);
+}
+/** Was am Fluss wächst: Halme und Seerosen im Wasser, Segge und Steine an der Wasserkante, Moosstein und Farn am trockenen Ufer. Der Schiffssteg bleibt frei. */
+const UFERGRUPPEN: [string, number, number, number][][] = [ // Bild, Schritte am Ufer entlang, Abstand zum Wasserrand (minus = im Wasser), Größe
+  [['halm_1', 0, -.24, 1], ['halm_2', .62, -.16, 1], ['uferstein', -.62, -.04, 1]],
+  [['halm_3', 0, -.2, 1], ['segge', .55, .03, 1], ['moosstein', -.6, .34, .9]],
+  [['moosstein', 0, .32, 1.1], ['uferfarn', .55, .42, 1], ['segge', -.5, .02, .85]],
+  [['seerose', 0, -.42, .9], ['halm_2', -.75, -.2, 1.1], ['segge', .5, .02, .9]],
+  [['uferstein', 0, -.06, 1.15], ['uferstein', .46, -.02, .65], ['uferfarn', -.55, .4, .85]],
+  [['halm_2', 0, -.18, 1.1], ['halm_3', .5, -.26, .9], ['seerose', 1.25, -.4, .75], ['uferstein', -.45, 0, .8]],
+];
+export function uferpflanzen(): Zier[] {
+  const r = wuerfel(21), l: Zier[] = [];
+  for (const oben of [true, false]) for (let x = -4 + r() * 2, nr = oben ? 0 : 3; x < 62; x += 2.3 + r() * 2.9, nr += 1 + Math.floor(r() * 2)) {
+    const dreh = r() < .5 ? -1 : 1; if (x > 28.6 && x < 34.4) continue;
+    for (const [b, laengs, weg, g] of UFERGRUPPEN[nr % 6]) { const u = x + laengs * dreh, rand = ufer[oben ? 'oben' : 'unten'][Math.floor((((u % 6) + 6) % 6) * 10) % 60] + weg; l.push({ id: `u${l.length}`, bild: b, x: u, y: FLUSS + (oben ? rand : -rand), gross: g * (.92 + r() * .16) }); }
   }
   return l;
 }

@@ -8,31 +8,31 @@ import { dauer } from '../ui/bausteine';
 import { ui } from '../ui/ui';
 import { Blase, Figur, randTiefe } from './figur';
 import { gib, trifftBild, type Bild } from './grafik';
-import { bild, FLUSS, SEE, STRASSE } from './karte';
+import { bild, FLUSS, SEE, STRASSE, uferpflanzen } from './karte';
+import { flussLegen, seeBewegen } from './wasser';
 import type { Farm } from './szene';
 const STEG = 31.5, /** hier kann eine Überraschungstruhe liegen */ TRUHEN = [[36.25, 9.2], [36.2, 11.4], [36.2, 1.7], [39.1, 2.4], [39, 10.2], [26.4, -.45], [28.6, -.5], [34.5, .3]], KARREN_Y = 1.4, FERN = 17, TOR = [3.6, 5.5, 7.4];
-const UFER: [string, number, number, number][] = [[3.2, 0], [9.5, 1], [15.6, 0], [21.4, 1], [27.2, 0], [34.6, 0], [41, 1], [47, 0]].flatMap(([x, s]) => s
-  ? [['schilf', x, -4.12, 1.15], ['fels', x + .75, -4.3, .5], ['schilf', x + 1.35, -4.16, .85]]
-  : [['schilf', x, -1.9, 1.1], ['schilf', x + .6, -1.84, .8], ['fels', x - .65, -1.72, .45]]);
 /** Durchhängendes Seil zwischen zwei Punkten, mit dunklem Rand wie gemalt */
 const seil = (g: Phaser.GameObjects.Graphics, ax: number, ay: number, bx: number, by: number, durch: number) => { g.clear(); for (const [w, f] of [[4.2, 0x6b4a26], [2.4, 0xe6cb90]]) { g.lineStyle(w, f).beginPath().moveTo(ax, ay); for (let i = 1; i <= 10; i++) { const q = i / 10; g.lineTo(ax + (bx - ax) * q, ay + (by - ay) * q + Math.sin(q * Math.PI) * durch); } g.strokePath(); } };
 export class Rand {
-  private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private schiff: Bild; private schiffBlase: Blase; private steg: Bild; private planke: Bild; private tau: Phaser.GameObjects.Graphics; private schiffX = 14; private wellen: Bild[] = []; private gaeste = new Map<number, { f: Figur; platz: number; geht: boolean }>(); private start = true; private truhe: Bild; private see: Bild; private seil: Phaser.GameObjects.Graphics; private boot: Bild; private ole: Bild; private oleBlase: Blase; private truheOrt: number | null = null;
+  private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private schiff: Bild; private schiffSpiegel: Bild; private bootSpiegel: Bild; private schiffBlase: Blase; private steg: Bild; private planke: Bild; private tau: Phaser.GameObjects.Graphics; private schiffX = 14; private halme: [Bild, Bild, number][] = []; private gaeste = new Map<number, { f: Figur; platz: number; geht: boolean }>(); private start = true; private truhe: Bild; private see: Bild; private seil: Phaser.GameObjects.Graphics; private boot: Bild; private ole: Bild; private oleBlase: Blase; private truheOrt: number | null = null;
   constructor(private farm: Farm) {
     for (let x = -3; x < 60; x += 6) { const p = bild(x, FLUSS); gib(farm.add.image(p.x, p.y, 'leer'), (x + 3) % 12 ? 'fluss_2' : 'fluss').setDepth(-4.5); }
+    flussLegen(farm);
     for (let y = 1; y < 49; y += 6) { const p = bild(STRASSE, y); gib(farm.add.image(p.x, p.y, 'leer'), y === 1 ? 'strasse_ende' : (y - 1) % 12 ? 'strasse_2' : 'strasse').setDepth(-5); }
     // Ladeplatz am Ende der Straße dazu Trampelpfade zum Schiffssteg und zum Angelsee: So kommt jeder zu Fuß überall hin
     for (const [n, x, y] of [['ladeplatz', STRASSE, .3], ['uferweg', 34, -.7], ['seeweg', 39.75, 8.1]] as const) { const p = bild(x, y); gib(farm.add.image(p.x, p.y, 'leer'), n).setDepth(-4.9); }
     this.steg = this.fest('anleger', STEG, -1.8); this.fest('laterne', STEG - .95, -.8); this.planke = gib(farm.add.image(0, 0, 'leer'), 'planke').setVisible(false); this.tau = farm.add.graphics();
-    // Schilf und Ufersteine stehen in kleinen Gruppen genau an der Wasserkante, nie auf der trockenen Wiese
-    for (const [n, x, y, g] of UFER) this.fest(n, x, y, g);
+    for (const z of uferpflanzen()) {
+      const im = this.fest(z.bild, z.x, z.y, z.gross), s = gib(farm.add.image(im.x, im.y, 'leer'), z.bild + '_s', z.gross).setDepth(-4); // Spiegelbild oder Schatten
+      if (z.bild.startsWith('halm')) this.halme.push([im, s, z.x * 1.7]);
+    }
     // See, Hütte und Steg sind ein Bild. Ole steht auf dem Steg, das Boot hängt am Seil vom Ring am Stegende.
-    const m = bild(SEE.x, SEE.y), t = randTiefe(m.y - 80); this.see = gib(farm.add.image(m.x, m.y, 'leer'), 'see').setDepth(t); this.boot = gib(farm.add.image(m.x, m.y, 'leer'), 'ruderboot').setDepth(t + .1); this.seil = farm.add.graphics().setDepth(t + .2);
+    const m = bild(SEE.x, SEE.y), t = randTiefe(m.y - 80); this.see = seeBewegen(gib(farm.add.image(m.x, m.y, 'leer'), 'see').setDepth(t)); this.boot = gib(farm.add.image(m.x, m.y, 'leer'), 'ruderboot').setDepth(t + .1); this.bootSpiegel = gib(farm.add.image(m.x, m.y, 'leer'), 'ruderboot_s').setDepth(t + .05); this.seil = farm.add.graphics().setDepth(t + .2);
     this.ole = gib(farm.add.image(m.x - 40, m.y - 22, 'leer'), 'fischer', .95).setDepth(t + .3); this.oleBlase = new Blase(farm);
     this.truhe = gib(farm.add.image(0, 0, 'leer'), 'truhe', .8).setVisible(false);
     this.karrenSchatten = farm.add.image(0, 0, 'schatten').setAlpha(.8).setScale(.95).setDepth(2); this.karren = farm.add.image(0, 0, 'leer'); this.karrenBlase = new Blase(farm);
-    this.schiff = gib(farm.add.image(0, 0, 'leer'), 'schiff', 1); this.schiffBlase = new Blase(farm);
-    for (let i = 0; i < 7; i++) this.wellen.push(farm.add.image(0, 0, 'funke').setTint(0xe8fbff).setBlendMode('ADD').setDepth(-4).setData('w', i * 1.9));
+    this.schiff = gib(farm.add.image(0, 0, 'leer'), 'schiff', 1); this.schiffSpiegel = gib(farm.add.image(0, 0, 'leer'), 'schiff_s').setDepth(-3.9); this.schiffBlase = new Blase(farm);
     if (spiel.stand.schiff && amSteg(spiel.stand, spiel.jetzt())) this.schiffX = STEG;
   }
   /** Besucher kommen die Straße herunter, warten am Tor und gehen wieder */
@@ -71,7 +71,7 @@ export class Rand {
     this.besuch(s, zeit, dt);
     if (s.truhe.ort !== this.truheOrt) { this.truheOrt = s.truhe.ort; const o = TRUHEN[s.truhe.ort ?? -1]; this.truhe.setVisible(!!o); if (o) { const p = bild(o[0], o[1]); this.truhe.setPosition(p.x, p.y).setDepth(randTiefe(p.y)); } }
     if (this.truhe.visible) { const a = Math.max(0, Math.sin(zeit / 160)) * Number(zeit % 4200 < 1000), m = this.truhe.getData('my') as number; this.truhe.setScale(m * (1 - a * .04), m * (1 + a * .09)); if (zeit % 4200 < dt) this.farm.funken(this.truhe.x, this.truhe.y - 24, 4); }
-    const b = bild(SEE.x, SEE.y), bx = b.x - 159 + Math.sin(zeit / 2100) * 2.5, by = b.y + 25 + Math.sin(zeit / 1300) * 1.5; this.boot.setPosition(bx, by).setRotation(Math.sin(zeit / 1500) * .02);
+    const b = bild(SEE.x, SEE.y), bx = b.x - 159 + Math.sin(zeit / 2100) * 2.5, by = b.y + 25 + Math.sin(zeit / 1300) * 1.5; this.boot.setPosition(bx, by).setRotation(Math.sin(zeit / 1500) * .02); this.bootSpiegel.setPosition(bx + Math.sin(zeit / 800) * .5, by);
     seil(this.seil, b.x - 101, b.y + 15, bx + 38, by - 5, 6);
     this.oleBlase.zeige(s.stufe >= SEE_REGELN.ab && s.see.koeder >= 5 ? 's_angel' : '', this.ole.x, this.ole.y - 100, zeit);
     const w = s.wagen; let y = KARREN_Y, hin = false, da = true;
@@ -83,11 +83,13 @@ export class Rand {
     const liegt = amSteg(s, jetzt), ziel = liegt ? STEG : this.schiffX >= STEG - .01 ? 50 : 14; if (liegt && this.schiffX > STEG + .01) this.schiffX = 14;
     this.schiffX += Math.max(-1, Math.min(1, ziel - this.schiffX)) * Math.min(1, dt * .0022); if (ziel === 50 && this.schiffX > 49) this.schiffX = 14; if (ziel === 14 && this.schiffX < STEG - 1) this.schiffX = 14;
     const q = bild(this.schiffX, FLUSS - .28), x = q.x + Math.sin(zeit / 1700) * 3; this.schiff.setVisible(this.schiffX > 14.05).setPosition(x, q.y + Math.sin(zeit / 1100) * 3).setRotation(Math.sin(zeit / 1500) * .012).setDepth(randTiefe(q.y)).setAlpha(Math.min(1, (this.schiffX - 14) / 3));
+    this.schiffSpiegel.setVisible(this.schiff.visible).setPosition(x + Math.sin(zeit / 900) * .8, q.y).setAlpha(this.schiff.alpha * (.92 + Math.sin(zeit / 1300) * .08));
     const geht = liegt ? s.schiff!.kisten.find((k) => !k.voll && hat(s, k.ware) >= k.menge) : undefined;
     // Am Steg ist das Schiff festgemacht: Planke zum Verladen und ein Tau vom Pfahl zum Bug
     const fest = liegt && Math.abs(this.schiffX - STEG) < .04; this.planke.setVisible(fest); this.tau.setVisible(fest);
     if (fest) { this.planke.setPosition(q.x + 43, q.y - 34).setDepth(randTiefe(q.y) + .1); this.tau.setDepth(randTiefe(q.y) + .2); seil(this.tau, q.x + 71, q.y - 28, x + 61, q.y - 10 + Math.sin(zeit / 1100) * 3, 5); }
     this.schiffBlase.zeige(liegt && Math.abs(this.schiffX - STEG) < .2 ? (s.schiff!.kisten.every((k) => k.voll) ? 's_geschenk' : (geht && 's_' + geht.ware) ?? '') : '', x + 14, q.y - 190, zeit);
-    for (const f of this.wellen) { const t = zeit / 1000 + (f.getData('w') as number), k = Math.floor(t / 2.6), a = (t % 2.6) / 2.6, r = bild(4 + ((k * 7.31 + (f.getData('w') as number) * 5) % 34), FLUSS + Math.sin(k * 3.7) * .9); f.setPosition(r.x + a * 14, r.y + a * 7).setScale(.5 * Math.sin(a * 3.14), .22 * Math.sin(a * 3.14)); }
+    // Halme wiegen sich im Wind, ihr Spiegelbild zittert auf dem Wasser
+    for (const [im, sp, w] of this.halme) { const t = zeit / 1000 + w; im.rotation = Math.sin(t * .9) * .014; sp.x = im.x + Math.sin(t * 1.7) * .7; sp.setAlpha(.9 + Math.sin(t * .8) * .1); }
   }
 }

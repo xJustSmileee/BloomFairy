@@ -6734,7 +6734,7 @@
  "fluss": {
   "anker": [
    895.5,
-   445.0
+   453.0
   ],
   "groesse": [
    2048,
@@ -6745,7 +6745,7 @@
    2,
    2,
    1784,
-   893
+   901
   ],
   "platzhalter": false
  },
@@ -11486,7 +11486,7 @@
  "fluss_2": {
   "anker": [
    895.5,
-   445.0
+   450.0
   ],
   "groesse": [
    2048,
@@ -11497,7 +11497,7 @@
    2,
    2,
    1784,
-   893
+   898
   ],
   "platzhalter": false
  },
@@ -11696,6 +11696,654 @@
    2,
    171,
    102
+  ],
+  "platzhalter": false
+ },
+ "kraut_1": {
+  "anker": [
+   64.0,
+   51.76
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   118,
+   72
+  ],
+  "platzhalter": false
+ },
+ "kraut_2": {
+  "anker": [
+   82.0,
+   69.68
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   154,
+   92
+  ],
+  "platzhalter": false
+ },
+ "kraut_3": {
+  "anker": [
+   82.0,
+   126.68
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   154,
+   149
+  ],
+  "platzhalter": false
+ },
+ "kraut_4": {
+  "anker": [
+   78.0,
+   93.92
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   146,
+   116
+  ],
+  "platzhalter": false
+ },
+ "kraut_5": {
+  "anker": [
+   66.0,
+   75.64
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   122,
+   96
+  ],
+  "platzhalter": false
+ },
+ "kraut_6": {
+  "anker": [
+   86.0,
+   105.44
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   162,
+   129
+  ],
+  "platzhalter": false
+ },
+ "kraut_7": {
+  "anker": [
+   74.0,
+   76.16
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   138,
+   98
+  ],
+  "platzhalter": false
+ },
+ "kraut_8": {
+  "anker": [
+   72.0,
+   79.28
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   134,
+   100
+  ],
+  "platzhalter": false
+ },
+ "kraut_9": {
+  "anker": [
+   78.0,
+   62.92
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   146,
+   85
+  ],
+  "platzhalter": false
+ },
+ "kraut_10": {
+  "anker": [
+   60.0,
+   84.0
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   110,
+   104
+  ],
+  "platzhalter": false
+ },
+ "kraut_11": {
+  "anker": [
+   74.0,
+   95.16
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   138,
+   117
+  ],
+  "platzhalter": false
+ },
+ "kraut_12": {
+  "anker": [
+   72.0,
+   109.28
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   134,
+   130
+  ],
+  "platzhalter": false
+ },
+ "kraut_13": {
+  "anker": [
+   70.0,
+   98.4
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   130,
+   119
+  ],
+  "platzhalter": false
+ },
+ "kraut_14": {
+  "anker": [
+   74.0,
+   93.16
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   138,
+   115
+  ],
+  "platzhalter": false
+ },
+ "kraut_15": {
+  "anker": [
+   90.0,
+   117.2
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   170,
+   141
+  ],
+  "platzhalter": false
+ },
+ "kraut_16": {
+  "anker": [
+   70.0,
+   110.4
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   10,
+   2,
+   130,
+   131
+  ],
+  "platzhalter": false
+ },
+ "halm_1_s": {
+  "anker": [
+   127.8,
+   262.4
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   241,
+   244,
+   408
+  ],
+  "platzhalter": false
+ },
+ "halm_1": {
+  "anker": [
+   127.8,
+   262.4
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   244,
+   278
+  ],
+  "platzhalter": false
+ },
+ "halm_2_s": {
+  "anker": [
+   72.17,
+   193.33
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   177,
+   144,
+   293
+  ],
+  "platzhalter": false
+ },
+ "halm_2": {
+  "anker": [
+   72.17,
+   193.33
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   144,
+   200
+  ],
+  "platzhalter": false
+ },
+ "halm_3_s": {
+  "anker": [
+   110.8,
+   237.6
+  ],
+  "groesse": [
+   256,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   213,
+   219,
+   369
+  ],
+  "platzhalter": false
+ },
+ "halm_3": {
+  "anker": [
+   110.8,
+   237.6
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   219,
+   254
+  ],
+  "platzhalter": false
+ },
+ "seerose_s": {
+  "anker": [
+   100.0,
+   79.6
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   18,
+   23,
+   187,
+   131
+  ],
+  "platzhalter": false
+ },
+ "seerose": {
+  "anker": [
+   80.0,
+   59.6
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   158,
+   98
+  ],
+  "platzhalter": false
+ },
+ "segge_s": {
+  "anker": [
+   106.5,
+   139.18
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   31,
+   115,
+   186,
+   164
+  ],
+  "platzhalter": false
+ },
+ "segge": {
+  "anker": [
+   86.5,
+   119.18
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   171,
+   128
+  ],
+  "platzhalter": false
+ },
+ "uferstein_s": {
+  "anker": [
+   83.5,
+   91.75
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   5,
+   56,
+   165,
+   117
+  ],
+  "platzhalter": false
+ },
+ "uferstein": {
+  "anker": [
+   63.5,
+   71.75
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   125,
+   77
+  ],
+  "platzhalter": false
+ },
+ "moosstein_s": {
+  "anker": [
+   88.5,
+   108.49
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   26,
+   88,
+   153,
+   130
+  ],
+  "platzhalter": false
+ },
+ "moosstein": {
+  "anker": [
+   68.5,
+   88.49
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   135,
+   95
+  ],
+  "platzhalter": false
+ },
+ "uferfarn_s": {
+  "anker": [
+   91.5,
+   122.44
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   27,
+   100,
+   159,
+   146
+  ],
+  "platzhalter": false
+ },
+ "uferfarn": {
+  "anker": [
+   71.5,
+   102.44
+  ],
+  "groesse": [
+   256,
+   128
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   141,
+   110
+  ],
+  "platzhalter": false
+ },
+ "see_maske": {
+  "anker": [
+   0,
+   0
+  ],
+  "groesse": [
+   1024,
+   512
+  ],
+  "mass": 1,
+  "sichtbar": [
+   0,
+   0,
+   1024,
+   512
+  ],
+  "platzhalter": false
+ },
+ "wasser": {
+  "anker": [
+   0,
+   0
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.5,
+  "sichtbar": [
+   0,
+   0,
+   1024,
+   1024
+  ],
+  "platzhalter": false
+ },
+ "schiff_s": {
+  "anker": [
+   206,
+   455
+  ],
+  "groesse": [
+   512,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   418,
+   663
+  ],
+  "platzhalter": false
+ },
+ "ruderboot_s": {
+  "anker": [
+   140,
+   19
+  ],
+  "groesse": [
+   512,
+   256
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   2,
+   2,
+   274,
+   144
   ],
   "platzhalter": false
  }
