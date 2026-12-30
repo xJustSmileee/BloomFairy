@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "fernrohr": "fernrohr.png"
+ },
+ "boden": true,
+ "feld": {
+  "fernrohr": {
+   "gross": 1.05
+  }
+ }
+}

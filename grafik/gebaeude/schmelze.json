@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "schmelze": "schmelze.png"
+ },
+ "boden": true,
+ "feld": {
+  "schmelze": {
+   "gross": 1.08
+  }
+ }
+}

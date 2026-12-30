@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "fund_acker": "fund_acker.png"
+ },
+ "boden": true,
+ "feld": {
+  "fund_acker": {
+   "gross": 1.05
+  }
+ }
+}

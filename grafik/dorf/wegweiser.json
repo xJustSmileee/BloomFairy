@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "wegweiser": "wegweiser.png"
+ },
+ "boden": true,
+ "feld": {
+  "wegweiser": {
+   "gross": 1.05
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "fund_himmel": "fund_himmel.png"
+ },
+ "boden": true,
+ "feld": {
+  "fund_himmel": {
+   "gross": 1.05
+  }
+ }
+}

@@ -12,6 +12,8 @@ export const dauer = (ms: number) => {
 };
 export const menge = (w: Ware, n: number) => `${n} ${(n === 1 && WAREN[w].einzahl) || WAREN[w].name}`;
 export const aufzaehlen = (m: Menge) => eintraege(m).map(([w, n]) => menge(w, n)).join(', ');
+/** Kurze Wörter bleiben ganz, nur lange dürfen getrennt werden */
+export const ganz = (t: string) => t.replace(/[^\s-]+-?/g, (w) => (w.length > 12 ? w : `<span class="ganz">${w}</span>`));
 /** Gebäude aus seiner Grafik ausschneiden und einpassen */
 export function haus(n: string, w: number, h: number) {
   const g = G[n]; if (!g) return ''; const { groesse: [gw, gh], sichtbar: [l, o, r, u] } = g, f = Math.min(w / (r - l), h / (u - o));

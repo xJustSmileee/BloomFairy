@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "mine": "mine.png"
+ },
+ "boden": true,
+ "feld": {
+  "mine": {
+   "gross": 1.08
+  }
+ }
+}

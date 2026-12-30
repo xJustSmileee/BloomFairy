@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fertige, neuerStand, reicht, type Stand } from '../src/regeln/kern';
 import { objekt } from '../src/regeln/daten';
-import { NEUES, SCHRITTE, stelle, type Hinweis } from '../src/ui/schritte';
+import { futterTipp, NEUES, SCHRITTE, stelle, type Hinweis } from '../src/ui/schritte';
 import { alle, eins, gesund, ja, reich, S, T } from './hilfe';
 
 /** Ein neuer Spieler, der nur tut, was Marlene gerade zeigt, und für jede Handlung zwei Sekunden braucht */
@@ -19,7 +19,7 @@ function spiele(start: Stand, tempo = 2 * S) {
     const d = eins(s, z.ding);
     if (z.ding === 'gehege_huhn') { d.tiere!.forEach((x, i) => { if (x ? x.fertig <= t : true) s = ja(s, { art: x ? 'einsammeln' : 'fuettern', ding: d.nr, tier: i }, t).stand; }); return true; }
     if (z.ding === 'tafel') { s = ja(s, { art: 'liefern', nr: s.auftraege.find((a) => a.ab <= t && reicht(s, a.posten))!.nr }, t).stand; return true; }
-    if (z.ding === 'muehle') { s = ja(s, fertige(d.arbeit, t).length ? { art: 'abholen', ding: d.nr } : { art: 'herstellen', ding: d.nr, ware: 'mehl' }, t).stand; return true; }
+    if (z.ding === 'muehle' || z.ding === 'futterkueche') { s = ja(s, fertige(d.arbeit, t).length ? { art: 'abholen', ding: d.nr } : { art: 'herstellen', ding: d.nr, ware: z.ding === 'futterkueche' ? 'futter' : 'mehl' }, t).stand; return true; }
     return false;
   };
   for (let i = 0; i < 400; i++) {
@@ -41,8 +41,14 @@ describe('Einführung', () => {
     for (const saat of [1, 7, 99, 12345]) {
       const e = spiele(neuerStand(T, saat)); expect(SCHRITTE[e.n].id).toBe('laden'); expect(e.s.stufe).toBe(2); expect(e.dauer).toBeLessThan(120);
       expect(e.wann.ernten).toBeLessThanOrEqual(2); expect(e.wann.liefern).toBeLessThan(15); expect(e.laengstes).toBeLessThanOrEqual(20);
+      expect(e.wann.futter).toBeGreaterThanOrEqual(e.wann.eier); expect(e.wann.satt).toBeGreaterThan(e.wann.gemischt); expect(e.texte.some((t) => t.includes('Neues Futter mischst du in der Futtermühle')), 'Marlene erklärt das Hühnerfutter').toBe(true);
       expect(e.s.muenzen).toBeGreaterThanOrEqual(objekt('feld')!.preis(6)); if (saat === 1) console.log(e.wann, 'längstes Warten', e.laengstes, 'Münzen', e.s.muenzen);
     }
+  });
+  it('neue Tiere ohne Futter: Marlene zeigt zur Futtermühle, bis welches gemischt wird', () => {
+    let s = reich(6); expect(futterTipp(s)).toBeNull(); const g = { nr: s.naechsteNr++, typ: 'gehege_mondkuh', x: 0, y: 0, tiere: [null] }; s = { ...s, lager: { mais: 4, erbse: 2 }, dinge: [...s.dinge, g] as Stand['dinge'] };
+    expect(futterTipp(s)).toMatchObject({ text: expect.stringContaining('Futtermühle'), ziel: { ding: 'futterkueche' } });
+    expect(futterTipp(ja(s, { art: 'herstellen', ding: eins(s, 'futterkueche').nr, ware: 'kuhfutter' }).stand)).toBeNull(); expect(futterTipp({ ...s, lager: { kuhfutter: 1 } })).toBeNull();
   });
   it('auch langsame Spieler kommen durch', () => { for (const tempo of [5, 15, 60]) expect(SCHRITTE[spiele(neuerStand(T, 3), tempo * S).n].id).toBe('laden'); });
   it('geht auch weiter, wenn schon alles verbraucht ist', () => {

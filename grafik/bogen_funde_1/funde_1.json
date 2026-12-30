@@ -1,0 +1,20 @@
+{
+ "bogen": "funde_1.png",
+ "zeilen": [
+  [
+   "s_hufeisen",
+   "s_tonkrug",
+   "s_zinnknopf",
+   "s_holzpferd",
+   "s_goldtaler"
+  ],
+  [
+   "s_eulenfeder",
+   "s_tannenzapfen",
+   "s_schneckenhaus",
+   "s_bernstein",
+   "s_goldeichel"
+  ]
+ ],
+ "klein": 0.2
+}

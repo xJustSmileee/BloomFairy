@@ -26,11 +26,12 @@ const DATEN = {
   botenbaum: { name: 'Baumhaus der Botin', gruppe: 'haus', b: 1, ab: BOTIN.ab, preis: () => 900, max: fest, bau: 10 * MIN, text: 'besorgt Waren für dich' },
   mine: { name: 'Kristallmine', gruppe: 'haus', b: 2, ab: MINE.ab, preis: () => 3500, max: fest, bau: 45 * MIN, text: 'voller Erze und Kristalle' },
   muehle: werk('muehle', 1, 0, 0),
+  futterkueche: werk('futterkueche', 1, 0, 0),
   baeckerei: werk('baeckerei', 1, 0, 0),
   gehege_huhn: gehege('huhn', 'Eierhaus-Gehege', 60, 60, 8),
   gehege_mondkuh: gehege('mondkuh', 'Mondstall', 260, 3 * MIN, 15), gehege_schwein: gehege('schwein', 'Trüffelkoben', 1400, 20 * MIN, 21), gehege_schaf: gehege('schaf', 'Wolkenweide', 2300, 45 * MIN, 24),
   gehege_ziege: gehege('ziege', 'Kräuterhang', 7000, 1.5 * H, 31), gehege_raupe: gehege('raupe', 'Seidengarten', 15000, 3 * H, 38),
-  futterkueche: werk('futterkueche', 5, 250, 2 * MIN), molkerei: werk('molkerei', 6, 320, 4 * MIN), zuckermuehle: werk('zuckermuehle', 7, 480, 8 * MIN), grill: werk('grill', 9, 850, 15 * MIN),
+  molkerei: werk('molkerei', 6, 320, 4 * MIN), zuckermuehle: werk('zuckermuehle', 7, 480, 8 * MIN), grill: werk('grill', 9, 850, 15 * MIN),
   saftpresse: werk('saftpresse', 12, 1700, 30 * MIN), webstube: werk('webstube', 15, 3000, 1 * H), marmelade: werk('marmelade', 16, 3800, 1.25 * H), naeherei: werk('naeherei', 18, 5200, 1.5 * H),
   kerzen: werk('kerzen', 20, 8500, 2 * H), suppe: werk('suppe', 22, 11500, 2.5 * H), konditorei: werk('konditorei', 24, 14500, 3 * H), teestube: werk('teestube', 28, 21000, 4 * H), schmelze: werk('schmelze', 15, 2600, 1 * H), goldschmied: werk('goldschmied', 19, 7500, 2 * H), eis: werk('eis', 30, 26000, 5 * H), schoko: werk('schoko', 33, 34000, 6 * H),
   apfelbaum: baum('apfelbaum'), himbeerbusch: baum('himbeerbusch'), kirschbaum: baum('kirschbaum'), blaubeerbusch: baum('blaubeerbusch'), zitronenbaum: baum('zitronenbaum'), haselstrauch: baum('haselstrauch'), kakaobaum: baum('kakaobaum'),
@@ -46,6 +47,6 @@ export const kantenlaengeVon = (typ: string) => objekt(typ)?.b ?? 1;
 
 /** So steht die Farm am Anfang (Ecke mit dem kleinsten x und y) */
 export const ANFANG: { typ: Typ; x: number; y: number }[] = [
-  { typ: 'haus', x: 24, y: 2 }, { typ: 'kornspeicher', x: 27, y: 2 }, { typ: 'muehle', x: 25, y: 5 }, { typ: 'baeckerei', x: 27, y: 8 }, { typ: 'gehege_huhn', x: 31, y: 9 }, { typ: 'tafel', x: 30, y: 1 },
+  { typ: 'haus', x: 24, y: 2 }, { typ: 'kornspeicher', x: 27, y: 2 }, { typ: 'muehle', x: 25, y: 5 }, { typ: 'baeckerei', x: 27, y: 8 }, { typ: 'futterkueche', x: 34, y: 3 }, { typ: 'gehege_huhn', x: 31, y: 9 }, { typ: 'tafel', x: 30, y: 1 },
   ...Array.from({ length: 6 }, (_, i) => ({ typ: 'feld' as const, x: 30 + Math.floor(i / 3), y: 4 + i % 3 })),
 ];

@@ -5,8 +5,9 @@ const p = (werk: string, name: string, ab: number, minuten: number, braucht: Zut
 const futter = (name: string, ab: number, minuten: number, braucht: Zutaten) => p('futterkueche', name, ab, minuten, braucht, { anzahl: 3, wert: 0 });
 const DATEN = {
   mehl: p('muehle', 'Mehl', 1, .25, { weizen: 3 }, { wert: 8 }),
-  futter: p('muehle', 'Hühnerfutter', 1, .2, { weizen: 2, karotte: 1 }, { anzahl: 3, wert: 0 }),
+  futter: futter('Hühnerfutter', 1, .2, { weizen: 2, karotte: 1 }),
   griess: p('muehle', 'Maisgrieß', 3, .5, { mais: 2 }),
+  sonnenoel: p('muehle', 'Sonnenöl', 18, 40, { sonnenblume: 3 }),
 
   brot: p('baeckerei', 'Brot', 1, .5, { mehl: 2 }, { wert: 22 }),
   kuchen: p('baeckerei', 'Möhrenkuchen', 1, 1, { mehl: 1, karotte: 2, ei: 1 }, { wert: 48 }),
@@ -42,7 +43,6 @@ const DATEN = {
   moehrensaft: p('saftpresse', 'Möhrensaft', 12, 10, { karotte: 4 }),
   apfelsaft: p('saftpresse', 'Apfelsaft', 12, 18, { apfel: 3 }),
   tomatensaft: p('saftpresse', 'Tomatensaft', 14, 25, { tomate: 3 }),
-  sonnenoel: p('saftpresse', 'Sonnenöl', 18, 40, { sonnenblume: 3 }),
   beerensaft: p('saftpresse', 'Beerensaft', 20, 45, { blaubeere: 2, himbeere: 1 }),
   limonade: p('saftpresse', 'Zitronenlimonade', 23, 50, { zitrone: 2, zucker: 1 }),
   melonentrunk: p('saftpresse', 'Sternmelonentrunk', 31, 80, { sternmelone: 1, zitrone: 1 }),
@@ -103,7 +103,7 @@ const DATEN = {
 } satisfies Record<string, ProduktInfo>;
 export const PRODUKTE: Record<keyof typeof DATEN, ProduktInfo> = DATEN;
 export const WERKE = {
-  muehle: { name: 'Zauberbaum-Mühle' }, baeckerei: { name: 'Brioche-Bäckerei' }, futterkueche: { name: 'Futterküche' }, molkerei: { name: 'Milchkannen-Molkerei' },
+  muehle: { name: 'Zauberbaum-Mühle' }, baeckerei: { name: 'Brioche-Bäckerei' }, futterkueche: { name: 'Futtermühle' }, molkerei: { name: 'Milchkannen-Molkerei' },
   zuckermuehle: { name: 'Zuckerhut-Mühle' }, grill: { name: 'Feuerstein-Grill' }, saftpresse: { name: 'Apfelfass-Presse' }, webstube: { name: 'Spinnrad-Webstube' },
   marmelade: { name: 'Marmeladenglas-Küche' }, naeherei: { name: 'Fingerhut-Näherei' }, kerzen: { name: 'Bienenkorb-Kerzenhaus' }, suppe: { name: 'Suppenkessel-Haus' },
   konditorei: { name: 'Torten-Konditorei' }, teestube: { name: 'Teekannen-Stube' }, eis: { name: 'Eistüten-Haus' }, schoko: { name: 'Pralinen-Haus' },

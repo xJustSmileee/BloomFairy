@@ -33,13 +33,16 @@ export class Ansicht {
     else this.schatten(b * .98);
   }
   /** Blase über dem Ding, ware leer = keine */
-  protected blase(ware: string, zeit: number, hoch: number, dx = 0) {
+  protected blase(ware: string, zeit: number, hoch: number, dx = 0, gross = 1) {
     if (this.farm.still) ware = '';
+    const k = gross * Math.min(1.9, Math.max(1, .95 / this.farm.kamera.zoom)); // von weit weg gesehen bleibt die Blase gut lesbar
     if (!this.sprech) { if (!ware) return; this.sprech = { b: this.dazu('blase', 44000, 1, this.p.x + dx, this.p.y - hoch, false), s: this.dazu(ware, 44001, .58, this.p.x + dx, this.p.y - hoch, false), ware }; }
     const b = this.sprech;
     if (b.ware !== ware) { b.ware = ware; b.b.setVisible(!!ware); b.s.setVisible(!!ware); if (ware) gib(b.s, ware, .58); }
-    const y = this.p.y - hoch + Math.sin(zeit / 420) * 3; b.b.y = y; b.s.y = y - 35;
+    const y = this.p.y - hoch + Math.sin(zeit / 420) * 3; b.b.y = y; b.s.y = y - 35 * k; for (const im of [b.b, b.s]) im.setScale((im.getData('mx') as number) * k, (im.getData('my') as number) * k);
   }
+  /** die Blase lässt sich auch selbst antippen */
+  trifftBlase(x: number, y: number) { const b = this.sprech; return !!b?.ware && Math.abs(x - b.b.x) < 36 * b.b.scaleY * 4 && y < b.b.y + 6 && y > b.b.y - 70 * b.b.scaleY * 4; }
   trifft(x: number, y: number) {
     const f = feldAn(x, y), b = kantenlaengeVon(this.d.typ);
     if (f.x > this.d.x && f.x < this.d.x + b && f.y > this.d.y && f.y < this.d.y + b) return true;
@@ -48,15 +51,20 @@ export class Ansicht {
   protected trifftBild(x: number, y: number) { return this.koerper.some((im) => trifftBild(im, x, y)); }
 }
 
+/** Alles Flache (Äcker, Wege) liegt unter den Gebäuden. Was weiter vorn liegt, liegt oben, egal wann es gebaut wurde. */
+const flachTiefe = (d: Ding) => 2 + (d.x - d.y + 64) * .004;
+/** Nachbarn: vorn rechts, vorn links, hinten rechts, hinten links */
+const SEITEN = [[1, 0], [0, -1], [0, 1], [-1, 0]];
+
 class Feld extends Ansicht {
   declare private pflanze: Bild; declare private zeigt: string;
   /** an welchen Seiten kein Feld angrenzt: dort wächst Gras in den Acker hinein */ private seiten = '';
-  private offen() { return [[1, 0], [0, -1], [0, 1], [-1, 0]].map(([a, b]) => this.farm.istFeld(this.d.x + a, this.d.y + b) ? '-' : 'x').join(''); }
+  private offen() { return SEITEN.map(([a, b]) => this.farm.istFeld(this.d.x + a, this.d.y + b) ? '-' : 'x').join(''); }
   /** nach dem Umbauen: haben sich die Nachbarn geändert, wird der Rand neu gemacht */
   randNeu() { if (this.da && this.offen() !== this.seiten) this.umhaengen(this.t); }
   protected bauen() {
     const { x, y } = this.d, sorte = (x * 7 + y * 5) % 9 === 4 ? 4 : (x * 3 + y * 5 + (x * y) % 3) % 4;
-    this.zeigt = ''; this.dazu(sorte ? `feld_${sorte + 1}` : 'feld', 2 + this.d.nr * .0001, 1, this.p.x, this.p.y, false); this.seiten = this.offen();
+    this.zeigt = ''; this.dazu(sorte ? `feld_${sorte + 1}` : 'feld', flachTiefe(this.d), 1, this.p.x, this.p.y, false); this.seiten = this.offen();
     ['vorn', 'vorn', 'hinten', 'hinten'].forEach((n, i) => { if (this.seiten[i] === 'x') this.dazu('feld_rand_' + n, 2.9, 1, this.p.x, this.p.y, i % 2 === 1); });
     this.pflanze = this.dazu('weizen_1', this.t).setVisible(false);
   }
@@ -76,15 +84,23 @@ class Feld extends Ansicht {
 /** wo Rauch oder Staub aufsteigt, in Spielpixeln neben der Mitte */
 const RAUCH: Record<string, [number, number]> = { muehle: [10, -40], baeckerei: [77, -168], futterkueche: [72, -128], molkerei: [47, -165], zuckermuehle: [1, -162], grill: [71, -152], saftpresse: [0, -170], webstube: [0, -165], marmelade: [10, -170], naeherei: [0, -140], kerzen: [0, -200], suppe: [0, -130], konditorei: [0, -180], teestube: [100, -110], eis: [0, -195], schoko: [0, -165], schmelze: [30, -165], goldschmied: [40, -150] };
 class Werkstatt extends Ansicht {
-  declare private ware: Bild[]; declare private rauch: number;
-  protected bauen() { this.ware = []; this.rauch = 0; this.haus(this.d.typ); }
+  declare private ware: Bild[]; declare private rauch: number; declare private schein: Phaser.GameObjects.Image; private war = -1;
+  protected bauen() {
+    this.ware = []; this.rauch = 0; this.haus(this.d.typ);
+    this.schein = this.farm.add.image(this.p.x, this.p.y, 'schein').setBlendMode('ADD').setTint(0xffd76a).setDepth(this.t + 1.9).setVisible(false); this.alles.push(this.schein);
+  }
   schritt(zeit: number, dt: number, jetzt: number) {
     const l = this.d.arbeit ?? [], fertig = fertige(l, jetzt), k = this.m ? -1 : 1;
-    // Fertiges liegt sichtbar vor dem Gebäude
+    // Fertig: Blase mit der Ware über dem Dach, wie bei den Tieren. Im Augenblick des Fertigwerdens hüpft das Haus und es funkelt.
+    const g = G[this.d.typ], oben = g ? (g.anker[1] - g.sichtbar[1]) * g.mass : 180;
+    this.blase(fertig.length ? 's_' + fertig[0].ware : '', zeit, Math.min(155, Math.max(96, oben * .74)), 0, 1.15);
+    if (this.war >= 0 && fertig.length > this.war) { this.farm.federn(this.d.nr); this.farm.funken(this.p.x, this.p.y - oben * .6, 14); } this.war = fertig.length;
+    this.schein.setVisible(!!fertig.length); if (fertig.length) this.schein.setPosition(this.p.x + k * (24 + (Math.min(5, fertig.length) - 1) * 16), this.p.y + 40).setAlpha(.55 + Math.sin(zeit / 300) * .2);
+    // Fertiges liegt außerdem sichtbar vor dem Gebäude
     fertig.slice(0, 5).forEach((x, i) => {
       let im = this.ware[i];
-      if (!im) im = this.ware[i] = this.dazu('s_' + x.ware, this.t + 2 + i * .1, .62, this.p.x + k * (24 + i * 33), this.p.y + 62 - i * 14, false).setData('ware', '');
-      if (im.getData('ware') !== x.ware) { gib(im, 's_' + x.ware, .62).setData('ware', x.ware).setVisible(true).setScale(0); this.farm.tweens.add({ targets: im, scale: .62 * .25, duration: 350, ease: 'Back.Out' }); }
+      if (!im) im = this.ware[i] = this.dazu('s_' + x.ware, this.t + 2 + i * .1, .8, this.p.x + k * (24 + i * 36), this.p.y + 62 - i * 14, false).setData('ware', '');
+      if (im.getData('ware') !== x.ware) { gib(im, 's_' + x.ware, .8).setData('ware', x.ware).setVisible(true).setScale(0); this.farm.tweens.add({ targets: im, scale: .8 * .25, duration: 350, ease: 'Back.Out' }); }
       im.y = this.p.y + 58 - i * 14 - Math.abs(Math.sin(zeit / 380 + i * .5)) * 5;
     });
     this.ware.slice(fertig.length).forEach((im) => im.setVisible(false).setData('ware', ''));
@@ -214,8 +230,19 @@ class Hindernis extends Ansicht {
 
 /** Deko: Wege liegen flach im Gras, der Rest steht */
 class Deko extends Ansicht {
+  private seiten = '';
   private get weg_() { return !!objekt(this.d.typ)?.weg; }
-  protected bauen() { this.koerper = [this.dazu(this.d.typ, this.weg_ ? 2 + this.d.nr * .0001 : this.t)]; if (!this.weg_) this.schatten(this.d.typ === 'zaun' ? .5 : kantenlaengeVon(this.d.typ) * .8); }
+  private offen() { return this.weg_ ? SEITEN.map(([a, b]) => this.farm.istWeg(this.d.x + a, this.d.y + b) ? '-' : 'x').join('') : ''; }
+  randNeu() { if (this.weg_ && this.da && this.offen() !== this.seiten) this.umhaengen(this.t); }
+  /** Weg: innen glatt, nur an den offenen Rändern wächst Gras und ab und zu eine Blume */
+  private pflaster() {
+    const { x, y, typ } = this.d; this.koerper = [this.dazu(typ, flachTiefe(this.d), 1, this.p.x, this.p.y, typ !== 'weg_holz' && (x + y) % 2 === 1)]; this.seiten = this.offen();
+    ['vorn', 'vorn', 'hinten', 'hinten'].forEach((n, i) => {
+      if (this.seiten[i] !== 'x') return; this.dazu('weg_rand_' + n, 2.9, 1, this.p.x, this.p.y, i % 2 === 1);
+      if (typ === 'weg_holz' && (x * 7 + y * 11 + i * 5) % 13 === 0) this.dazu('weg_blume_' + n, 2.91, 1, this.p.x, this.p.y, i === 1 || i === 2);
+    });
+  }
+  protected bauen() { if (this.weg_) { this.pflaster(); return; } if (G[this.d.typ + '_boden']) { this.haus(this.d.typ); return; } this.koerper = [this.dazu(this.d.typ, this.t)]; this.schatten(this.d.typ === 'zaun' ? .5 : kantenlaengeVon(this.d.typ) * .8); }
   schritt(zeit: number) { if (this.d.typ === 'ballon') this.koerper[0].rotation = Math.sin(zeit / 1100 + this.d.nr) * .03; }
 }
 class Gebaeude extends Ansicht {

@@ -1,0 +1,15 @@
+{
+ "bilder": {
+  "schoko": "schoko.png"
+ },
+ "boden": true,
+ "feld": {
+  "schoko": {
+   "gross": 1.08,
+   "scher": [
+    647,
+    16.5
+   ]
+  }
+ }
+}

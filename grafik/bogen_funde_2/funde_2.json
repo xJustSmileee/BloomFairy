@@ -1,0 +1,20 @@
+{
+ "bogen": "funde_2.png",
+ "zeilen": [
+  [
+   "s_traumfaenger",
+   "s_windspiel",
+   "s_papierdrachen",
+   "s_wolkenglas",
+   "s_sternschnuppe"
+  ],
+  [
+   "s_flaschenpost",
+   "s_muschel",
+   "s_schluessel",
+   "s_nixenkamm",
+   "s_perle"
+  ]
+ ],
+ "klein": 0.2
+}

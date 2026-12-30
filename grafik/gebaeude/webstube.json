@@ -1,0 +1,15 @@
+{
+ "bilder": {
+  "webstube": "webstube.png"
+ },
+ "boden": true,
+ "feld": {
+  "webstube": {
+   "gross": 1.08,
+   "scher": [
+    597,
+    17
+   ]
+  }
+ }
+}

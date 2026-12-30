@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "naeherei": "naeherei.png"
+ },
+ "boden": true,
+ "feld": {
+  "naeherei": {
+   "gross": 1.08
+  }
+ }
+}

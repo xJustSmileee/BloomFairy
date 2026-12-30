@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "staffelei": "staffelei.png"
+ },
+ "boden": true,
+ "feld": {
+  "staffelei": {
+   "gross": 1.05
+  }
+ }
+}

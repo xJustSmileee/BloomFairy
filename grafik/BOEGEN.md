@@ -48,3 +48,15 @@ Zweite Malrunde (2026-12-29, ab 17:46), heruntergeladen (farm_bilder_2.zip, 34 B
 - Gebäude einzeln (2 x 2): 65 kornspeicher, 66 futterkueche, 67 molkerei, 68 zuckermuehle, 69 grill
 Stand 2026-12-29, 18:37: Kontingent leer bis 22:47. Weiter mit Bild 70 saftpresse.
 Die nächste ZIP braucht nur noch die Bilder ab 70 saftpresse.
+
+Dritte Malrunde (2026-12-29, ab 22:51), heruntergeladen (farm_bilder_3.zip, 37 Bilder) und im Spiel (Reihenfolge = Malreihenfolge):
+- Gebäude einzeln (2 x 2): 70 saftpresse, 71 webstube, 72 marmelade, 73 naeherei, 74 kerzen, 75 suppe (zwei Varianten in der Sammlung, gewählt ist die mit Schild und Suppenschale), 76 konditorei, 77 teestube, 78 eis, 79 schoko, 80 marktstand, 81 mine (heißt dort mine_gebaeude), 82 schmelze, 83 goldschmied
+- Deko (2 x 2): 84 brunnen, 85 pavillon
+- 86 rand (drei Streifen übereinander: Fluss, Sandweg, Grasufer), 87 see, 88 fruehling_bis_winter (2 x 2: Frühling Sommer / Herbst Winter), 89 hand
+- Symbole: 90 funde_1 (5 x 2): hufeisen tonkrug zinnknopf holzpferd goldtaler / eulenfeder tannenzapfen schneckenhaus bernstein goldeichel; 91 funde_2 (5 x 2): traumfaenger windspiel papierdrachen wolkenglas sternschnuppe / flaschenpost muschel schluessel nixenkamm perle; 92 funde_3 (grauer Schleier, nicht benutzen) und danach neu als bergfunde (5 x 1, benutzen): farnstein ammonit grubenlampe kristallei drachenzahn; 93 traenke (4 x 2): trank_sonne trank_fleiss trank_freundschaft trank_stern / trank_glueck staub dorf leer
+- Dorf einzeln: 94 dorflinde (2 x 2 Felder), 95 backofen, 96 wegweiser, 97 staffelei, 98 heuwagen, 99 fernrohr, 100 fund_acker, 101 fund_wald, 102 fund_himmel (je 1 Feld)
+Stand 2026-12-29, 23:35: Kontingent leer bis 30.12., 3:52. Es fehlen nur noch 103 fund_see und 104 fund_berg. ChatGPT lässt „Fertig: name“ manchmal weg, darum steht es jetzt in jedem Auftrag dabei.
+Plan (Nutzer, 30.12., 0:04): 103 und 104 am 30.12. gegen 13 Uhr malen, dann EINE ZIP mit allen Bildern ab 70 holen und einbauen. saftpresse nach dem Herunterladen ansehen, sie wurde im Chat noch nicht geprüft.
+- 103 fund_see, 104 fund_berg (je 1 Feld)
+Stand 2026-12-30, 11:35: ALLE 104 Bilder gemalt. ZIP ab 70 = 37 Bilder (35 + zweite suppe + bergfunde).
+Stand 2026-12-30, mittags: Alle Bilder ab 70 eingebaut. Originale in grafik/gebaeude, deko, dorf, ufer, bogen_funde_1 bis 3, bogen_traenke, menue/hand.png. Von suppe ist suppe_2 benutzt, von den Bergfunden bergfunde.png.

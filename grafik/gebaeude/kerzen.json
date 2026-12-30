@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "kerzen": "kerzen.png"
+ },
+ "boden": true,
+ "feld": {
+  "kerzen": {
+   "gross": 1.08
+  }
+ }
+}

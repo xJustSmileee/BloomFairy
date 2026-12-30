@@ -1,0 +1,12 @@
+{
+ "bilder": {
+  "dorflinde": "dorflinde.png"
+ },
+ "boden": true,
+ "feld": {
+  "dorflinde": {
+   "gross": 1.2,
+   "dy": 34
+  }
+ }
+}

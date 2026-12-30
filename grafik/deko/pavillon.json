@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "pavillon": "pavillon.png"
+ },
+ "boden": true,
+ "feld": {
+  "pavillon": {
+   "gross": 1.05
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "teestube": "teestube.png"
+ },
+ "boden": true,
+ "feld": {
+  "teestube": {
+   "gross": 1.08
+  }
+ }
+}

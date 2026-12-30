@@ -9,22 +9,22 @@ import { ui } from '../ui/ui';
 import { ansicht, bilderFuer, type Ansicht, type GehegeAnsicht, type HaustierAnsicht } from './ansichten';
 import { Baumodus } from './baumodus';
 import { G, datei, gib, type Bild } from './grafik';
-import { bild, feldAn, flaeche, grenze, mitte, rahmen, waldrand, wildnis, wuerfel, type Zier } from './karte';
+import { bild, feldAn, flaeche, grenze, jahresschmuck, mitte, rahmen, waldrand, wildnis, wuerfel, type Zier } from './karte';
 import { Kamera } from './kamera';
-import { Leben } from './leben';
+import { Leben, jahreszeit } from './leben';
 import { Rand } from './rand';
 
 const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'baum_4', 'busch', 'busch_2', 'busch_3', 'fels', 'fels_2', 'fels_3', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'strasse', 'steg', 'wagen'];
 export class Farm extends Phaser.Scene {
   kamera!: Kamera; bau!: Baumodus; rand!: Rand; leben!: Leben;
-  ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>();
+  ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>(); private wege = new Set<string>();
   private wald = new Map<string, Bild[]>(); private winde: Bild[] = []; private ordnung: { f: Flaeche; t: number }[] = []; private land = ''; private zaun: Bild[] = []; private nebel = new Map<string, Bild[]>();
   /** Fotomodus: keine Sprechblasen, Antippen tut nichts */ still = false;
   private wach = 0; private dpr = 1; private letztesFeld = -1;
   constructor() { super('farm'); }
 
   preload() {
-    for (const n of new Set([...KERN, ...spiel.stand.dinge.flatMap(bilderFuer)])) if (G[n]) this.load.image(n, datei(n));
+    for (const n of new Set([...KERN, 'fluss_2', 'strasse_2', 'busch_' + jahreszeit(), ...spiel.stand.dinge.flatMap(bilderFuer)])) if (G[n]) this.load.image(n, datei(n));
     this.load.on('progress', (p: number) => ui.laden(p));
   }
   create() {
@@ -34,6 +34,7 @@ export class Farm extends Phaser.Scene {
     const w = G.wiese, k = w.groesse[0] * w.mass;
     for (let x = -900; x < 5500; x += k) for (let y = -1700; y < 1750; y += k) this.add.image(x, y, 'wiese').setOrigin(0).setScale(w.mass * 1.0006).setDepth(-10);
     for (const z of waldrand()) { const vorn = z.x > LAND.groesse || z.y < 0, p = bild(z.x, z.y); this.zier(z, (vorn ? 30000 : 10) + (p.y + 2000) * .01); }
+    for (const z of jahresschmuck(jahreszeit())) { const p = bild(z.x, z.y); gib(this.add.image(p.x, p.y, 'leer'), z.bild, z.gross).setDepth(3); }
     const m = bild(30, 6);
     this.kamera = new Kamera(this.game.canvas, this.ziel(), m.x, m.y - 35); this.bau = new Baumodus(this); this.rand = new Rand(this); this.leben = new Leben(this);
     this.scale.on('resize', () => this.messen()); this.messen();
@@ -74,6 +75,7 @@ export class Farm extends Phaser.Scene {
       for (const k of fremd) if (landFrei(s, k)) { const [i, j] = k.split(',').map(Number), m = bild((i + .5) * p, (j + .5) * p); this.zaun.push(gib(this.add.image(m.x, m.y, 'leer'), 'verkauf', 1.25).setData('schild', 1)); }
     }
     this.raster.clear(); for (const d of s.dinge) if (d.beet !== undefined) this.raster.set(`${d.x},${d.y}`, d.nr);
+    this.wege.clear(); for (const d of s.dinge) if (objekt(d.typ)?.weg) this.wege.add(`${d.x},${d.y}`);
     for (const d of s.dinge) {
       const tief = t.get('d' + d.nr)!, v = this.ansichten.get(d.nr);
       if (!v) this.ansichten.set(d.nr, ansicht(this, d, tief)); else if (v.t !== tief) v.umhaengen(tief);
@@ -81,6 +83,7 @@ export class Farm extends Phaser.Scene {
     for (const v of this.ansichten.values()) (v as { randNeu?: () => void }).randNeu?.();
     this.zaunTiefe(); this.leben.leuchten();
   }
+  istWeg(x: number, y: number) { return this.wege.has(`${x},${y}`); }
   istFeld(x: number, y: number) { return this.raster.has(`${x},${y}`); }
   /** Zaun und Schilder richten sich nach dem, was davor und dahinter steht */
   private zaunTiefe() { for (const im of this.zaun) { const f = feldAn(im.x, im.y); const v = (im.getData('vorn') as number[] | null) ?? [0, 0]; f.x += v[0] * .009; f.y += v[1] * .009; im.setDepth(im.getData('schild') ? this.tiefeBei(f.x, f.y) + .1 : this.tiefeBei(f.x, f.y, .008)); } }
@@ -133,6 +136,7 @@ export class Farm extends Phaser.Scene {
   private reif = (nr: number) => { const b = dingVon(spiel.stand, nr)?.beet; return !!b && b.reif <= spiel.jetzt(); };
   /** vorderstes Ding unter dem Finger */
   dingBei(x: number, y: number): Ding | undefined {
+    for (const v of this.ansichten.values()) if (v.trifftBlase(x, y)) return v.d;
     let gut: Ansicht | undefined; for (const v of this.ansichten.values()) if ((!gut || v.t > gut.t) && v.trifft(x, y)) gut = v;
     return gut?.d;
   }
@@ -217,7 +221,7 @@ export class Farm extends Phaser.Scene {
       return;
     }
     const hungrig = t.flatMap((h, i) => (h ? [] : [i])), futter = art.futter as Ware;
-    if (!hungrig.length) { ui.gehege(d.nr); return; }
+    if (!hungrig.length || !hat(spiel.stand, futter)) { ui.gehege(d.nr); return; } // ohne Futter zeigt das Fenster, wie man welches macht
     let satt = 0;
     for (const i of hungrig) {
       if (satt && !hat(spiel.stand, futter)) break;
@@ -238,8 +242,8 @@ export class Farm extends Phaser.Scene {
     const bewegt = this.kamera.schritt(dt); if (bewegt) this.wecken();
     // ruhig 30 Bilder pro Sekunde, bei Berührung und Bewegung 60
     const soll = performance.now() - this.wach < 1500 ? 60 : 30, loop = this.game.loop as unknown as { fpsLimit: number; hasFpsLimit: boolean; _limitRate: number };
-    if (loop.fpsLimit !== soll) { loop.fpsLimit = soll; loop.hasFpsLimit = true; loop._limitRate = 1000 / soll; }
-    const c = this.cameras.main; c.setZoom(this.kamera.zoom * this.dpr); c.centerOn(this.kamera.x, this.kamera.y);
+    if (loop.fpsLimit !== soll) { loop.fpsLimit = soll; loop.hasFpsLimit = true; loop._limitRate = 1000 / soll - 6; } // etwas Luft: Der Bildschirm ist nie ganz pünktlich, sonst fiele beim Bewegen jedes zweite Bild aus
+    const c = this.cameras.main, fein = this.kamera.zoom * this.dpr, rund = (v: number) => Math.round(v * fein) / fein; c.setZoom(fein); c.centerOn(rund(this.kamera.x), rund(this.kamera.y)); // immer um ganze Bildpunkte schieben, sonst flimmern feine Linien
     const s = spiel.stand, jetzt = spiel.jetzt();
     for (const v of this.ansichten.values()) if (v.da) v.schritt(zeit, dt, jetzt, s);
     for (const im of this.winde) im.rotation = Math.sin(zeit / 1500 + (im.getData('wind') as number)) * .009;

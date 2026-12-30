@@ -1,0 +1,15 @@
+{
+ "bilder": {
+  "eis": "eis.png"
+ },
+ "boden": true,
+ "feld": {
+  "eis": {
+   "gross": 1.08,
+   "scher": [
+    655,
+    18.5
+   ]
+  }
+ }
+}

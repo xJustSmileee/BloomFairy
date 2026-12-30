@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "marmelade": "marmelade.png"
+ },
+ "boden": true,
+ "feld": {
+  "marmelade": {
+   "gross": 1.08
+  }
+ }
+}

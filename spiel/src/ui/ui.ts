@@ -1,5 +1,5 @@
 // Menüs als HTML über dem Spielfeld: Kopfleiste, Knöpfe, Meldungen, Säen und der Rahmen für alle Fenster.
-import { eintraege, epBis, FREUND, FUND, FUND_TEXTE, HINDERNISSE, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Speicher, type Ware } from '../regeln/daten';
+import { eintraege, epBis, FREUND, FUND, FUND_TEXTE, HINDERNISSE, MATERIAL, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Speicher, type Ware } from '../regeln/daten';
 import { anteil, belegt, dingVon, hat, platz, uhrFaellig, type Aktion, type Ding, type Ergebnis } from '../regeln/kern';
 import { belebenPreis } from '../regeln/teile/baeume';
 import { einlagerbar, splitterFuer } from '../regeln/teile/bauen';
@@ -7,7 +7,8 @@ import { klang } from '../klang';
 import { spiel } from '../spiel';
 import { datei } from '../welt/grafik';
 import type { Farm } from '../welt/szene';
-import { $, aufzaehlen, dauer, haus, icon, zahl } from './bausteine';
+import { abgleich } from './abgleich';
+import { $, aufzaehlen, dauer, haus, icon, menge, zahl } from './bausteine';
 import { Einfuehrung, type Zeig } from './einfuehrung';
 import type { Fenster, Punkt } from './fenster';
 import { feldTempo } from '../regeln/teile/felder';
@@ -18,6 +19,7 @@ import { besuchFenster } from './fenster/besuch';
 import { botinFenster } from './fenster/botin';
 import { farmFenster } from './fenster/farm';
 import { freudeFenster, freudeZahl } from './fenster/freude';
+import { grussFenster } from './fenster/gruss';
 import { gehegeFenster } from './fenster/gehege';
 import { ladenFenster } from './fenster/laden';
 import { landFenster } from './fenster/land';
@@ -33,15 +35,15 @@ import { werkFenster } from './fenster/werk';
 type Gut = Extract<Ergebnis, { ok: true }>;
 
 class Ui {
-  farm!: Farm; private fenster: Fenster | null = null; private bild = ''; private takt = 0; private meldeZeit = 0; private aufstiege: number[] = []; private gewarnt = false; private seite = new Map<string, number>();
+  farm!: Farm; private fenster: Fenster | null = null; private frisch = true; private hoehe = 0; private klein = 1; private blatt = ''; private bild = ''; private takt = 0; private meldeZeit = 0; private aufstiege: number[] = []; private gewarnt = false; private seite = new Map<string, number>();
   private chip: { ende: () => number; ab: number; text: string; x: number; y: number; bis: number; ding?: number; mehr?: string } | null = null;
-  private marlene = new Einfuehrung(); private hinweis = ''; private hinId = ''; private hinAnteil = 0; private handAb = 0; private ziehen: { p: Pflanze; id: number; x: number; y: number; weit: boolean; feld: number; gesaet: number; rolle: number } | null = null;
+  private marlene = new Einfuehrung(); private hinweis = ''; private hinId = ''; private hinAnteil = 0; private handAb = 0; private beruehrt = -9999; private ziehen: { p: Pflanze; id: number; x: number; y: number; weit: boolean; feld: number; gesaet: number; rolle: number } | null = null;
 
   start() {
     $('#ui').innerHTML = `<div class="leiste"><button class="pille stufe" id="stufe"><span class="stern">${icon('stern')}<b></b></span><span class="balken"><i></i></span></button><div class="pille" id="muenzen">${icon('muenze')}<b></b></div><div class="pille" id="splitter">${icon('splitter')}<b></b></div></div>
       <div class="leiste rechts"><button class="pille" id="speicher">${icon('silo', 'breit')}<b></b><span class="balken"><i></i></span></button><button class="pille" id="lager">${icon('lager', 'breit')}<b></b><span class="balken"><i></i></span></button></div>
       <div class="knoepfe" id="links"><button class="rund" id="laden">${icon('laden')}<small>Laden</small></button><button class="rund" id="umbauen">${icon('hammer')}<small>Umbauen</small></button></div><div class="knoepfe" id="rechts"><button class="rund" id="meinefarm">${icon('zahnrad')}<small>Farm</small></button><button class="rund" id="dorfknopf">${icon('dorf')}<small>Dorf</small></button><button class="rund" id="freude">${icon('geschenk')}<small>Geschenke</small></button></div>
-      <div id="schauleiste"><button class="knopf" data-s="bild">Bild speichern</button><button class="knopf ruhig" data-s="ende">Zurück</button></div><div id="bauleiste"></div><div id="hilfe"></div><div id="meldung"></div><div id="chip"></div><div id="saat"></div><div id="schleier"><div id="fenster"></div></div><div id="zeiger"><i></i></div><div id="start"><div>${haus('muehle', 150, 170)}<p>Die Farm erwacht …</p><span class="balken"><i></i></span></div></div>`;
+      <div id="schauleiste"><button class="knopf" data-s="bild">Bild speichern</button><button class="knopf ruhig" data-s="ende">Zurück</button></div><div id="bauleiste"></div><div id="licht"></div><div id="hilfe"></div><div id="meldung"></div><div id="chip"></div><div id="saat"></div><div id="schleier"><div id="fenster"></div></div><div id="zeiger"><i></i></div><div id="start"><div>${haus('muehle', 150, 170)}<p>Die Farm erwacht …</p><span class="balken"><i></i></span></div></div>`;
     $('#lager').onclick = () => this.lager('lager'); $('#speicher').onclick = () => this.lager('ernte'); $('#stufe').onclick = () => this.oeffnen(stufeFenster());
     $('#hilfe').onclick = (e) => { if ((e.target as HTMLElement).id === 'genug') { this.marlene.ende(); this.zeigeHilfe(); this.melden('In Ordnung! Die Hilfe findest du unter „Farm“.'); } };
     $('#laden').onclick = () => this.oeffnen(ladenFenster()); $('#meinefarm').onclick = () => this.oeffnen(farmFenster()); $('#freude').onclick = () => this.oeffnen(freudeFenster()); $('#umbauen').onclick = () => this.farm.bau.start(); $('#dorfknopf').onclick = () => this.oeffnen(dorfFenster());
@@ -50,7 +52,7 @@ class Ui {
     $('#fenster').addEventListener('click', (e) => this.klick(e)); $('#fenster').addEventListener('scroll', (e) => this.geblaettert(e.target as HTMLElement), true);
     $('#bauleiste').addEventListener('click', (e) => this.bauKlick(e)); $('#chip').addEventListener('click', (e) => this.chipKlick(e));
     $('#ui').addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button')) klang.spiele('tipp'); }, true); klang.start();
-    this.saatZiehen(); addEventListener('resize', () => { this.passen(); this.zeichnen(true); });
+    addEventListener('pointerdown', () => { this.beruehrt = performance.now(); }, true); this.saatZiehen(); addEventListener('resize', () => { this.frisch = true; this.passen(); this.zeichnen(true); });
     spiel.beiAenderung((a, e) => { if (a && e) this.geaendert(a, e); });
     this.kopf();
   }
@@ -70,7 +72,7 @@ class Ui {
     klang.zu(a, e);
     if (!e.ok) { this.nein(a, e); return; }
     this.kopf(); if (e.muenzen) this.huepfen('#muenzen'); if (e.splitter) this.huepfen('#splitter'); if (e.ep) this.huepfen('#stufe');
-    if (!['materialHolen', 'zeitungKaufen'].includes(a.art)) { const f = eintraege(e.plus).filter(([w]) => WAREN[w].ort === 'kiste'); if (f.length) this.melden(`Gefunden: ${f.map(([w]) => WAREN[w].name).join(', ')}`); }
+    if (!['materialHolen', 'zeitungKaufen'].includes(a.art)) { const f = eintraege(e.plus).filter(([w]) => WAREN[w].ort === 'kiste'); if (f.length) this.baumaterial(f); }
     if (a.art === 'uhr' && e.ep > 0) this.melden('Deine geschafften Aufgaben wurden gutgeschrieben.'); if (spiel.speicherFehler && !this.gewarnt) { this.gewarnt = true; this.melden('Achtung: Dein Handy lässt das Speichern gerade nicht zu.'); }
     e.funde.forEach((f, i) => setTimeout(() => this.fundstueck(f.id, f.neu), 500 + i * 1500));
     for (const n of e.aufstieg) { this.aufstiege.push(n); this.marlene.aufstieg(n); }
@@ -99,11 +101,11 @@ class Ui {
     const saat = $('#saat').classList.contains('da'), lernt = this.marlene.lernt, q = !this.farm || this.ziehen?.weit || !this.marlene.an ? null : this.marlene.jetzt(this.farm, this.farm.bau.an ? 'bau' : this.offen, saat), h = $('#hilfe'), p = $('#zeiger'), t = q?.text ?? '';
     if (q && t && t !== this.hinweis) {
       if (this.hinweis && lernt && q.anteil !== this.hinAnteil) klang.spiele('fertig'); this.hinweis = t; this.hinAnteil = q.anteil;
-      h.innerHTML = `${haus('marlene', 40, 74)}<span>${t}${lernt ? `<i class="fort"><i style="width:${Math.round(q.anteil * 100)}%"></i></i>` : ''}</span>${lernt ? '<button id="genug">Ohne Hilfe</button>' : ''}`;
-      h.animate([{ scale: '.94' }, { scale: '1.04' }, { scale: '1' }], { duration: 320, easing: 'ease-out' });
+      h.innerHTML = `${haus('marlene', 78, 112)}<span>${t}${lernt ? `<i class="fort"><i style="width:${Math.round(q.anteil * 100)}%"></i></i>` : ''}</span>${lernt ? '<button id="genug">Ohne Hilfe</button>' : ''}`;
+      h.animate([{ scale: '.6' }, { scale: '1.07' }, { scale: '1' }], { duration: 420, easing: 'ease-out' });
     }
     if (q && q.id !== this.hinId) { this.hinId = q.id; this.handAb = performance.now(); if (!saat) this.hinfahren(q); }
-    h.classList.toggle('da', !!t); const w = q?.weg ?? []; if (!w.length || (saat && w.length < 2)) { p.classList.remove('da'); return; }
+    h.classList.toggle('da', !!t); h.classList.toggle('unten', saat); const w = q?.weg ?? []; this.beleuchten(lernt && t && !saat && performance.now() - this.beruehrt > 5000 ? w : []); if (!w.length || (saat && w.length < 2)) { p.classList.remove('da'); return; }
     // ein Punkt: antippen. Mehrere: Die Hand drückt, fährt den Weg entlang, lässt los und fängt von vorn an.
     let x = w[0].x, y = w[0].y; p.classList.toggle('zieht', w.length > 1);
     if (w.length > 1) {
@@ -112,9 +114,20 @@ class Ui {
     } else p.style.opacity = '1';
     p.style.transform = `translate(${Math.min(innerWidth - 30, Math.max(20, x))}px,${Math.min(innerHeight - 40, Math.max(20, y))}px)`; p.classList.toggle('kopfueber', y > innerHeight - 85); p.classList.add('da');
   }
+  /** Alles außer dem Ziel wird etwas dunkler. Sperrt nichts und verschwindet, sobald man selbst etwas tut. */
+  private beleuchten(w: Punkt[]) {
+    const l = $('#licht'), an = w.length > 0; l.classList.toggle('da', an); if (!an) return;
+    const x0 = Math.min(...w.map((p) => p.x)), x1 = Math.max(...w.map((p) => p.x)), y0 = Math.min(...w.map((p) => p.y)), y1 = Math.max(...w.map((p) => p.y)), m = `${Math.round((x0 + x1) / 2)}px ${Math.round((y0 + y1) / 2)}px`, r = `${Math.round((x1 - x0) / 2 + 86)}px ${Math.round((y1 - y0) / 2 + 74)}px`;
+    if (l.dataset.m !== m + r) { l.dataset.m = m + r; l.style.background = `radial-gradient(ellipse ${r} at ${m}, #0000 72%, #24123c8c 100%)`; }
+  }
   /** liegt das Ziel am Rand oder außerhalb, gleitet die Kamera einmal dorthin */
-  private hinfahren(q: Zeig) { if (q.farm && q.weg.some((w) => w.x < 150 || w.x > innerWidth - 150 || w.y < 90 || w.y > innerHeight - 150)) { this.farm.kamera.hin(q.farm.x, q.farm.y); this.farm.wecken(); } }
-  melden(t: string) { const m = $('#meldung'); m.textContent = t; m.classList.add('da'); $('#hilfe').classList.add('leise'); this.meldeZeit = performance.now() + 2600; }
+  private hinfahren(q: Zeig) { if (q.farm && q.weg.some((w) => w.x < 150 || w.x > innerWidth - 150 || w.y < 185 || w.y > innerHeight - 90)) { this.farm.kamera.hin(q.farm.x, q.farm.y - 62 / this.farm.kamera.zoom); this.farm.wecken(); } }
+  melden(t: string) { const m = $('#meldung'); m.textContent = t; m.classList.add('da'); this.meldeZeit = performance.now() + 2600; }
+  /** Baumaterial gefunden: zeigen, was es ist und wofür man es braucht */
+  private baumaterial(l: [Ware, number][]) {
+    const wozu = (w: Ware) => { const [k, g] = Object.entries(MATERIAL).find(([, q]) => (q.dinge as string[]).includes(w)) ?? []; return k === 'ernte' ? 'für den Kornspeicher' : k === 'lager' ? 'für das Lagerhaus' : k === 'land' ? 'für neues Land' : k === 'mine' ? 'für die Mine' : g ? 'für Bäume und Felsen' : ''; };
+    this.melden(''); $('#meldung').innerHTML = l.map(([w, n]) => `${icon(w, 'fund')}<span><b>Gefunden: ${menge(w, n)}</b><br>${wozu(w)}</span>`).join(''); this.meldeZeit = performance.now() + 3600;
+  }
   /** etwas für die Sammlung gefunden */
   private fundstueck(id: string, neu: boolean) { const m = $('#meldung'), [name] = FUND_TEXTE[id]; this.melden(''); m.innerHTML = neu ? `${icon(id, 'fund')}<span><b>Neues Fundstück!</b><br>${name}</span>` : `${icon(id, 'fund')}<span>${name} doppelt: +2 ${icon('staub')}</span>`; this.meldeZeit = performance.now() + 3600; if (neu) { klang.spiele('geschenk'); this.flug(id, { x: innerWidth / 2, y: innerHeight - 90 }, '#dorfknopf', 900); } }
   /** Freundschaftspunkte steigen als Herzchen auf */
@@ -230,7 +243,7 @@ class Ui {
 
   // ---------- Fenster ----------
   lager(wo?: Speicher) { this.oeffnen(lagerFenster(wo)); } tafel() { this.oeffnen(tafelFenster()); } schiff() { this.oeffnen(schiffFenster()); } besuch(nr: number) { this.oeffnen(besuchFenster(nr)); } markt() { this.oeffnen(marktFenster()); } mine(nr: number) { this.oeffnen(mineFenster(nr)); } see() { this.oeffnen(seeFenster()); } botin() { this.oeffnen(botinFenster()); } werk(nr: number) { this.oeffnen(werkFenster(nr)); } gehege(nr: number) { this.oeffnen(gehegeFenster(nr)); }
-  oeffnen(f: Fenster) { if (this.farm.bau.an) this.farm.bau.ende(); this.zu(); this.fenster?.zu?.(); this.fenster = f; this.bild = ''; this.zeichnen(true); $('#schleier').classList.add('da'); this.zeigeHilfe(); }
+  oeffnen(f: Fenster) { if (this.farm.bau.an) this.farm.bau.ende(); this.zu(); this.fenster?.zu?.(); this.fenster = f; this.bild = ''; this.frisch = true; this.zeichnen(true); $('#schleier').classList.add('da'); this.zeigeHilfe(); }
   schliessen() { this.fenster?.zu?.(); this.fenster = null; $('#schleier').classList.remove('da'); this.zeigeHilfe(); }
   neu() { this.zeichnen(true); }
   get offen() { return this.fenster?.id ?? null; }
@@ -238,14 +251,19 @@ class Ui {
     const f = this.fenster; if (!f) return;
     const marke = JSON.stringify(f.marke?.() ?? 0); if (!sofort && marke === this.bild) return;
     this.bild = marke; const e = $('#fenster'); e.className = 'f-' + f.id;
-    e.innerHTML = `<h2>${f.titel}</h2>${f.id === 'aufstieg' ? '' : '<button class="x" data-tu="zu" aria-label="Schließen"></button>'}${f.html()}`;
-    e.querySelectorAll<HTMLElement>('.wischen').forEach((w) => { w.scrollLeft = (this.seite.get(w.dataset.w!) ?? 0) * w.clientWidth; this.geblaettert(w); });
-    this.passen(); this.balken(); f.gezeichnet?.(e);
+    const neu = document.createElement('div'), vorher = new Map([...e.querySelectorAll<HTMLElement>('.wischen')].map((w) => [w, w.dataset.w]));
+    neu.innerHTML = `<h2>${f.titel}</h2>${f.id === 'aufstieg' ? '' : '<button class="x" data-tu="zu" aria-label="Schließen"></button>'}<div class="inhalt">${f.html()}</div>`; abgleich(e, neu);
+    this.passen();
+    e.querySelectorAll<HTMLElement>('.wischen').forEach((w) => { if (this.frisch || vorher.get(w) !== w.dataset.w) w.scrollLeft = (this.seite.get(w.dataset.w!) ?? 0) * w.clientWidth; this.geblaettert(w); });
+    this.frisch = false; this.balken(); f.gezeichnet?.(e);
   }
-  /** Fenster so weit verkleinern, dass es ganz auf den Bildschirm passt */
+  /** Der Rahmen bleibt stehen, solange ein Fenster offen ist. Passt etwas nicht hinein, wird nur der Inhalt kleiner. */
   private passen() {
-    const s = $('#schleier'), f = $('#fenster'), z = Math.min(1, innerHeight / 430, innerWidth / 860); s.style.setProperty('--z', String(z)); if (!this.fenster) return;
-    const hoch = f.offsetHeight + 68; if (hoch > innerHeight / z) s.style.setProperty('--z', String(innerHeight / hoch));
+    const s = $('#schleier'), f = $('#fenster'), i = f.querySelector<HTMLElement>('.inhalt'), z = Math.min(1, innerHeight / 430, innerWidth / 860); s.style.setProperty('--z', String(z)); if (!this.fenster || !i) return;
+    const blatt = f.querySelector('.reiter .an')?.textContent ?? '', setze = () => { i.style.width = `${100 / this.klein}%`; i.style.transform = `scale(${this.klein})`; }; if (this.frisch || blatt !== this.blatt) this.klein = 1;
+    this.blatt = blatt; i.style.height = f.style.height = ''; setze(); const a = getComputedStyle(s), rand = f.offsetHeight - i.offsetHeight, platz = innerHeight / z - parseFloat(a.paddingTop) - parseFloat(a.paddingBottom) - rand, hoch = i.offsetHeight;
+    if (this.frisch) this.hoehe = blatt ? Math.min(platz, 304) : 0; this.hoehe = Math.max(this.hoehe, Math.min(hoch * this.klein, platz));
+    if (hoch * this.klein > this.hoehe + .5) { this.klein = this.hoehe / hoch; setze(); } f.style.height = `${this.hoehe + rand}px`; i.style.height = `${this.hoehe / this.klein}px`;
   }
   private geblaettert(w: HTMLElement) {
     if (!w.classList?.contains('wischen') || !w.clientWidth) return; const n = Math.round(w.scrollLeft / w.clientWidth), max = w.children.length - 1; this.seite.set(w.dataset.w!, n);
@@ -275,7 +293,8 @@ class Ui {
       }
     }
     if (this.marlene.an) this.zeigeHilfe();
-    if (this.meldeZeit && t > this.meldeZeit) { this.meldeZeit = 0; $('#meldung').classList.remove('da'); $('#hilfe').classList.remove('leise'); }
+    if (this.meldeZeit && t > this.meldeZeit) { this.meldeZeit = 0; $('#meldung').classList.remove('da'); }
+    if (!this.fenster && !this.ziehen && this.marlene.lernt && !document.querySelector('#start') && this.marlene.gruss()) { this.beruehrt = -9999; this.oeffnen(grussFenster()); }
     if (this.aufstiege.length && !this.fenster && !this.ziehen && !this.farm.bau.an) { const l = this.aufstiege; this.aufstiege = []; this.oeffnen(aufstiegFenster(l)); }
     if (t - this.takt > 250) { this.takt = t; if (uhrFaellig(spiel.stand, spiel.jetzt()) || spiel.stand.zuletzt - spiel.jetzt() > 60_000) spiel.tu({ art: 'uhr' }); this.zeichnen(); this.balken(); this.anzahl('#freude', freudeZahl(spiel.stand, spiel.jetzt())); this.anzahl('#dorfknopf', dorfZahl(spiel.stand)); }
   }

@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "goldschmied": "goldschmied.png"
+ },
+ "boden": true,
+ "feld": {
+  "goldschmied": {
+   "gross": 1.08
+  }
+ }
+}

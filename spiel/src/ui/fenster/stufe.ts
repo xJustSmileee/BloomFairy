@@ -1,10 +1,10 @@
 import { belohnung, epBis, neuAb, STUFE_MAX, type Neues } from '../../regeln/daten';
 import { spiel } from '../../spiel';
-import { icon, knopf, objektBild, seiten, zahl } from '../bausteine';
+import { ganz, icon, knopf, objektBild, seiten, zahl } from '../bausteine';
 import { HINWEISE } from '../einfuehrung';
 import type { Fenster } from '../fenster';
 import { ui } from '../ui';
-const karte = (n: Neues) => `<div class="neu">${n.art === 'ware' ? icon(n.ware, 'gross') : objektBild(n.typ, 74, 62)}<small>${n.text}</small></div>`;
+const karte = (n: Neues) => `<div class="neu">${n.art === 'ware' ? icon(n.ware, 'gross') : objektBild(n.typ, 74, 62)}<small>${ganz(n.text)}</small></div>`;
 /** Übersicht: wie weit bin ich, was kommt als Nächstes */
 export function stufeFenster(): Fenster {
   return {

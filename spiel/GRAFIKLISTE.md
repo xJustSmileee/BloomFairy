@@ -1,6 +1,6 @@
 # Grafikliste
 
-Fertig gemalt: Zauberbaum-Mühle, Brioche-Bäckerei, Eichel-Lagerhaus, Pilzhut-Auftragstafel, Eierhaus-Hühnergehege, die drei Hühner, der Weizen mit seinem Symbol, die Möhren, die Ackererde sowie seit dem 29.12.2026 alle Symbole, Menüteile, Wiese, Bäume, Büsche, Steine, die 17 weiteren Feldpflanzen, Mondkühe, Schweine, Schafe und Ziegen (ihre Einträge unten sind erledigt; was noch fehlt, steht mit fertigem Auftrag in `grafik/AUFTRAEGE_OFFEN.md`). Alles andere ist ein eigener Platzhalter und wird nach und nach ersetzt, von oben nach unten.
+Seit dem 30.12.2026 ist alles gemalt und im Spiel. Die Einträge unten bleiben als Vorbild für neue Bilder stehen.
 Bei jedem Bild `files/stilvorlage.png` nur als Stilvorbild und `grafik/muehle2/muehle2_gemalt_v2.png` als fertiges Gebäude mit hochladen. Die Kennung im Spiel bleibt gleich, nur die Datei wird getauscht.
 
 ## 1. Waren und Münze
@@ -598,7 +598,7 @@ DETAILS TO ADD: open sacks with grain, a wooden chute, sparrows, spilled grains,
 No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
 ```
 
-## 53. Futterküche
+## 53. Futtermühle
 Kennung: `futterkueche`, Vorlage: `grafik/platzhalter/futterkueche.png`
 
 ```

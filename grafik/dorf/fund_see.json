@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "fund_see": "fund_see.png"
+ },
+ "boden": true,
+ "feld": {
+  "fund_see": {
+   "gross": 1.05
+  }
+ }
+}

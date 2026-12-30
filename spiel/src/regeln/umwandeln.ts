@@ -37,6 +37,12 @@ const SCHRITTE: Record<number, (s: Roh, jetzt: number) => Roh> = {
   7: (s: Roh) => ({ ...s, version: 8, woche: null, saison: { punkte: {}, geholt: {} }, see: { koeder: 5, ab: 0, haken: null, buch: {} } }),
   // 8 -> 9: Freundschaften, Dorfbau, Fundstücke, Zaubertränke, Tagesaufgaben. Wer schon Besuchern geholfen hat, fängt nicht als Fremder an.
   8: (s: Roh) => ({ ...s, version: 9, tage: null, freunde: FREUNDE.map(() => ({ p: Math.min(FREUND.herzen[0], Math.floor((s.zaehler?.besucher ?? 0) * 1.5) || 0), ab: 0, geholt: 0 })), dorf: { fertig: 0, gegeben: {} }, sammlung: { buch: {}, geholt: {} }, staub: 0, traenke: {} }),
+  // 9 -> 10: Alles Tierfutter kommt aus der Futtermühle, die jetzt jeder von Anfang an hat. Wer sie schon gekauft hat, bekommt die Münzen zurück.
+  9: (s: Roh) => {
+    s.version = 10; const da = s.dinge.find((d: Roh) => d?.typ === 'futterkueche'); if (da || s.kiste?.futterkueche) { if (da) delete da.bau; s.muenzen += 250; return s; }
+    const p = freierPlatz(s, 2, 35, 4); if (p) s.dinge.push(neuesDing(s.naechsteNr++, 'futterkueche', p.x, p.y)); else s.kiste = { ...s.kiste, futterkueche: 1 };
+    return s;
+  },
 };
 /** Einzelne kaputte Stellen werden repariert, damit eine Farm nie ganz verloren geht: Unbekanntes fällt weg, krumme Zahlen werden gerade. */
 function heilen(s: Stand): Stand {

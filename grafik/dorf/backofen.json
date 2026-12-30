@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "backofen": "backofen.png"
+ },
+ "boden": true,
+ "feld": {
+  "backofen": {
+   "gross": 1.05
+  }
+ }
+}

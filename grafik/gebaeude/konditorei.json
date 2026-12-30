@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "konditorei": "konditorei.png"
+ },
+ "boden": true,
+ "feld": {
+  "konditorei": {
+   "gross": 1.08
+  }
+ }
+}

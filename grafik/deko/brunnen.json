@@ -1,0 +1,12 @@
+{
+ "bilder": {
+  "brunnen": "brunnen.png"
+ },
+ "boden": true,
+ "feld": {
+  "brunnen": {
+   "gross": 1.4,
+   "dy": 36
+  }
+ }
+}

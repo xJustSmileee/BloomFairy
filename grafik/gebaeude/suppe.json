@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "suppe": "suppe_2.png"
+ },
+ "boden": true,
+ "feld": {
+  "suppe": {
+   "gross": 1.08
+  }
+ }
+}

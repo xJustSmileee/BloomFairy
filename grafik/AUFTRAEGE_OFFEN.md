@@ -1,4 +1,5 @@
-# Offene Malaufträge für ChatGPT
+# Malaufträge für ChatGPT (Archiv)
+Alle Aufträge bis 104 sind seit dem 30.12.2026 gemalt und im Spiel. Die Texte bleiben als Vorbild für neue Aufträge stehen.
 Erledigte stehen in BOEGEN.md. Hochgeladene Vorlagen kommen aus grafik/vorlagen (Bögen) und grafik/platzhalter (Gebäude). Im Chat immer „Fertig: name“ abwarten.
 
 ## 39. tier_raupe

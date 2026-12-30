@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "heuwagen": "heuwagen.png"
+ },
+ "boden": true,
+ "feld": {
+  "heuwagen": {
+   "gross": 1.05
+  }
+ }
+}

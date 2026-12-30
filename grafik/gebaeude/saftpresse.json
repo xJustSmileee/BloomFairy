@@ -1,0 +1,15 @@
+{
+ "bilder": {
+  "saftpresse": "saftpresse.png"
+ },
+ "boden": true,
+ "feld": {
+  "saftpresse": {
+   "gross": 1.08,
+   "scher": [
+    564,
+    17
+   ]
+  }
+ }
+}

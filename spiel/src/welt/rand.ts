@@ -13,10 +13,10 @@ const STEG = 31.5, /** hier kann eine Überraschungstruhe liegen */ TRUHEN = [[3
 export class Rand {
   private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private schiff: Bild; private schiffBlase: Blase; private steg: Bild; private schiffX = 14; private wellen: Bild[] = []; private gaeste = new Map<number, { f: Figur; platz: number; geht: boolean }>(); private start = true; private truhe: Bild; private see: Bild; private huette: Bild; private boot: Bild; private ole: Bild; private oleBlase: Blase; private truheOrt: number | null = null;
   constructor(private farm: Farm) {
-    for (let x = -3; x < 60; x += 6) { const p = bild(x, FLUSS); gib(farm.add.image(p.x, p.y, 'leer'), 'fluss').setDepth(-4.5); }
-    for (let y = 1; y < 49; y += 6) { const p = bild(STRASSE, y); gib(farm.add.image(p.x, p.y, 'leer'), 'strasse').setDepth(-5); }
+    for (let x = -3; x < 60; x += 6) { const p = bild(x, FLUSS); gib(farm.add.image(p.x, p.y, 'leer'), (x + 3) % 12 ? 'fluss_2' : 'fluss').setDepth(-4.5); }
+    for (let y = 1; y < 49; y += 6) { const p = bild(STRASSE, y); gib(farm.add.image(p.x, p.y, 'leer'), (y - 1) % 12 ? 'strasse_2' : 'strasse').setDepth(-5); }
     this.steg = this.fest('steg', STEG, -.95, 1, true); this.fest('laterne', STEG - 1.1, -.5); this.fest('schilf', STEG + 2.6, -1.35); this.fest('schilf', STEG - 3.4, -1.4, 1.15); this.fest('schilf', STEG + 5.7, -4.5, 1.2);
-    const m = bild(SEE.x, SEE.y); this.see = gib(farm.add.image(m.x, m.y, 'leer'), 'see').setDepth(-4.2); this.huette = this.fest('angelhuette', SEE.x - 2.6, SEE.y + 4.5); this.boot = this.fest('ruderboot', SEE.x + .9, SEE.y + .7); this.ole = this.fest('fischer', SEE.x - 3.75, SEE.y + 1.7, 1.05); this.oleBlase = new Blase(farm); this.fest('schilf', SEE.x + 2.2, SEE.y - 3.1, 1.1); this.fest('schilf', SEE.x - 2.2, SEE.y - 3.3);
+    const m = bild(SEE.x, SEE.y); this.see = gib(farm.add.image(m.x, m.y, 'leer'), 'see').setDepth(-4.2); this.huette = this.fest('angelhuette', SEE.x - 2.1, SEE.y + 3.5); this.boot = this.fest('ruderboot', SEE.x - .2, SEE.y - .74); this.ole = this.fest('fischer', SEE.x - 2.15, SEE.y + 1.45, 1.05); this.oleBlase = new Blase(farm);
     this.truhe = gib(farm.add.image(0, 0, 'leer'), 'truhe', .8).setVisible(false);
     this.karrenSchatten = farm.add.image(0, 0, 'schatten').setAlpha(.8).setScale(.95).setDepth(2); this.karren = farm.add.image(0, 0, 'leer'); this.karrenBlase = new Blase(farm);
     this.schiff = gib(farm.add.image(0, 0, 'leer'), 'schiff', 1.25); this.schiffBlase = new Blase(farm);
@@ -59,7 +59,7 @@ export class Rand {
     this.besuch(s, zeit, dt);
     if (s.truhe.ort !== this.truheOrt) { this.truheOrt = s.truhe.ort; const o = TRUHEN[s.truhe.ort ?? -1]; this.truhe.setVisible(!!o); if (o) { const p = bild(o[0], o[1]); this.truhe.setPosition(p.x, p.y).setDepth(randTiefe(p.y)); } }
     if (this.truhe.visible) { const a = Math.max(0, Math.sin(zeit / 160)) * Number(zeit % 4200 < 1000), m = this.truhe.getData('my') as number; this.truhe.setScale(m * (1 - a * .04), m * (1 + a * .09)); if (zeit % 4200 < dt) this.farm.funken(this.truhe.x, this.truhe.y - 24, 4); }
-    const b = bild(SEE.x + .9, SEE.y + .7); this.boot.setPosition(b.x + Math.sin(zeit / 2100) * 7, b.y + Math.sin(zeit / 1300) * 2).setRotation(Math.sin(zeit / 1500) * .025); this.oleBlase.zeige(s.stufe >= SEE_REGELN.ab && s.see.koeder >= 5 ? 's_angel' : '', this.ole.x, this.ole.y - 100, zeit);
+    const b = bild(SEE.x - .2, SEE.y - .74); this.boot.setPosition(b.x + Math.sin(zeit / 2100) * 7, b.y + Math.sin(zeit / 1300) * 2).setRotation(Math.sin(zeit / 1500) * .025); this.oleBlase.zeige(s.stufe >= SEE_REGELN.ab && s.see.koeder >= 5 ? 's_angel' : '', this.ole.x, this.ole.y - 100, zeit);
     const w = s.wagen; let y = KARREN_Y, hin = false, da = true;
     if (w && w.fertig > jetzt) { const teil = Math.min(9000, (w.fertig - w.ab) * .4), raus = (jetzt - w.ab) / teil, rein = (w.fertig - jetzt) / teil; hin = raus < 1; da = raus < 1 || rein < 1; y = KARREN_Y + Math.min(1, hin ? raus : rein) * (FERN - KARREN_Y); }
     const p = bild(STRASSE, y), faehrt = !!w && w.fertig > jetzt, name = hin ? 'wagen_h' : 'wagen'; if (this.karren.getData('name') !== name) gib(this.karren, name, .92, !hin);

@@ -1,0 +1,11 @@
+{
+ "bilder": {
+  "fund_wald": "fund_wald.png"
+ },
+ "boden": true,
+ "feld": {
+  "fund_wald": {
+   "gross": 1.05
+  }
+ }
+}

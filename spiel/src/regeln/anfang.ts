@@ -2,7 +2,7 @@
 import { ANFANG, FREUNDE, LAND, MARKT, PFLANZEN, SEE_REGELN, START } from './daten';
 import { neuesDing, type Stand } from './stand';
 import { ersteAuftraege } from './teile/auftraege';
-export const VERSION = 9;
+export const VERSION = 10;
 export function neuerStand(jetzt: number, saat = Math.floor(Math.random() * 2 ** 31)): Stand {
   const s: Stand = {
     version: VERSION, saat, naechsteNr: 1, zuletzt: jetzt, muenzen: START.muenzen, splitter: START.splitter, ep: 0, stufe: 1,

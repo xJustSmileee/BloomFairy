@@ -1,0 +1,15 @@
+{
+ "bilder": {
+  "marktstand": "marktstand.png"
+ },
+ "boden": true,
+ "feld": {
+  "marktstand": {
+   "gross": 1.0,
+   "scher": [
+    815,
+    17.6
+   ]
+  }
+ }
+}

@@ -44,6 +44,16 @@ export function waldrand(): Zier[] {
   }
   return l;
 }
+/** Kleine Büschel der Jahreszeit an Straße, Fluss und See: Blüten, Gänseblümchen, Herbstlaub oder Schnee */
+export function jahresschmuck(zeit: string): Zier[] {
+  const r = wuerfel(5), l: Zier[] = [], n = LAND.groesse;
+  for (let i = 0; i < 4000 && l.length < 70; i++) {
+    const x = -6 + r() * (n + 12), y = -7 + r() * (n + 8);
+    if (bewuchs(x, y) !== 1 || Math.max(-x, -y, x - n, y - n) < .25 || l.some((q) => Math.hypot(q.x - x, q.y - y) < 1.7)) continue;
+    l.push({ id: 'j' + i, bild: 'busch_' + zeit, x, y, gross: .85 + r() * .4 });
+  }
+  return l;
+}
 /** Bild eines Hindernisses. Bäume wechseln je nach Standort. */
 export const hindernisBild = (typ: string, x: number, y: number) => typ === 'wildbaum' ? BAUMSORTEN[(x * 5 + y * 7) % 12] : typ === 'gestruepp' ? BUSCHSORTEN[(x + y * 2) % 3] : typ === 'felsbrocken' ? FELSSORTEN[(x + y * 2) % 3] : typ;
 /** So sieht eine noch nicht gekaufte Parzelle aus: genau das, was man nach dem Kauf wegräumen kann */

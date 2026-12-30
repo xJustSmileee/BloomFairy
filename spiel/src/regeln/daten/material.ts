@@ -4,6 +4,8 @@ export const MATERIAL_NAMEN = {
   grenzstein: 'Grenzsteine', landkarte: 'Landkarten', feenkompass: 'Feenkompasse', axt: 'Äxte', saege: 'Sägen', donnerpulver: 'Donnerpulver', schaufel: 'Schaufeln', spitzhacke: 'Spitzhacken',
 };
 export type Material = keyof typeof MATERIAL_NAMEN;
+/** ein einzelnes Stück, wo es anders heißt */
+export const MATERIAL_EINZAHL: Partial<Record<Material, string>> = { eichenbrett: 'Eichenbrett', messingnagel: 'Messingnagel', zauberseil: 'Zauberseil', kupferband: 'Kupferband', grenzstein: 'Grenzstein', landkarte: 'Landkarte', feenkompass: 'Feenkompass', axt: 'Axt', saege: 'Säge', schaufel: 'Schaufel', spitzhacke: 'Spitzhacke' };
 /** wofür es gebraucht wird, in dieser Reihenfolge in der Werkzeugkiste */
 export const MATERIAL: Record<string, { name: string; ab: number; dinge: Material[] }> = {
   lager: { name: 'Lagerhaus', ab: 1, dinge: ['eichenbrett', 'messingnagel', 'zauberseil'] },
