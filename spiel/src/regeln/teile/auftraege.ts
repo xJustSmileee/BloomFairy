@@ -2,7 +2,7 @@
 import { KARREN, MATERIAL, TAFEL, WAREN, eintraege, epFuer, verkaeuflich, type Menge, type Ware } from '../daten';
 import { waehle, zufall, type Kontext, type Regeln, type Uhr } from '../kontext';
 import { hat, moeglich, vorteil, type Auftrag, type Stand } from '../stand';
-export type AuftragAktion = { art: 'liefern'; nr: number } | { art: 'ablehnen'; nr: number } | { art: 'karrenLeeren' };
+export type AuftragAktion = { art: 'liefern'; nr: number; trotz?: true } | { art: 'ablehnen'; nr: number } | { art: 'karrenLeeren' };
 
 export const lohnFuer = (m: Menge, bonus = 1) => Math.round(eintraege(m).reduce((n, [w, a]) => n + WAREN[w].wert * a, 0) * bonus);
 export const lohnEp = (m: Menge) => Math.max(1, Math.round(eintraege(m).reduce((n, [w, a]) => n + epFuer(w) * a, 0) * .6));
@@ -18,7 +18,7 @@ function neuerAuftrag(s: Stand, ab: number): Auftrag {
   const vorrat = bestellbar(s), posten: Menge = {}, arten = Math.min(vorrat.length, 1 + Math.floor(zufall(s) * (2.25 + Math.min(1.5, s.stufe / 20))));
   for (let i = 0; i < arten; i++) {
     // Oft wird nach etwas gefragt, das schon im Lager liegt. Sonst passen bei vollem Lager irgendwann keine Bestellungen mehr.
-    const da = vorrat.filter((w) => hat(s, w) > 0), w = waehle(s, da.length && zufall(s) < 0.6 ? da : vorrat);
+    const da = vorrat.filter((w) => hat(s, w) > 0 && !s.schutz.includes(w)), w = waehle(s, da.length && zufall(s) < 0.6 ? da : vorrat);
     vorrat.splice(vorrat.indexOf(w), 1);
     posten[w] = 1 + Math.floor(zufall(s) * hoechstens(w, s.stufe));
   }
@@ -36,7 +36,7 @@ export const auftraege: Regeln<AuftragAktion> = {
   liefern(k, a) { // steht der Karren mit Lohn da, wird er dabei gleich mit ausgeladen
     const i = suche(k, a.nr), x = k.s.auftraege[i]; if (!x) return 'ungueltig';
     if (k.s.wagen && k.s.wagen.fertig > k.jetzt) return 'karrenWeg';
-    const nein = k.raus(x.posten); if (nein) return nein;
+    const nein = k.hergeben(x.posten, a.trotz); if (nein) return nein;
     if (k.s.wagen) lohnAbholen(k);
     k.s.wagen = { ab: k.jetzt, fertig: k.jetzt + Math.round(KARREN.dauer(k.s.stufe) * (1 - vorteil(k.s, 'karren'))) * 1000, lohn: x.lohn, ep: x.ep * (k.trank('stern') ? 2 : 1), ...(x.extra && { extra: x.extra }), ...(x.splitter && { splitter: x.splitter }) }; k.zaehle('auftraege');
     k.s.auftraege[i] = neuerAuftrag(k.s, k.jetzt + TAFEL.neuNachLiefern * 1000);

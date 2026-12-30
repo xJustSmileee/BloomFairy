@@ -1,7 +1,7 @@
-import { ERFOLG_LOHN, ERFOLGE, MATERIAL, RAD, TAG, TRUHE, geschenke, type ErfolgArt, type Preis } from '../daten';
+import { ERFOLG_LOHN, ERFOLGE, MATERIAL, RAD, TAG, TRUHE, geschenke, radTag, type ErfolgArt, type Preis } from '../daten';
 import { ganz, waehle, zufall, type Kontext, type Regeln, type Uhr } from '../kontext';
 import type { Stand } from '../stand';
-export type FreudeAktion = { art: 'geschenkHolen' } | { art: 'radDrehen' } | { art: 'truheOeffnen' } | { art: 'erfolgHolen'; id: ErfolgArt };
+export type FreudeAktion = { art: 'geschenkHolen' } | { art: 'truheOeffnen' } | { art: 'erfolgHolen'; id: ErfolgArt };
 export const material = (s: Stand) => Object.values(MATERIAL).filter((g) => g.ab <= s.stufe).flatMap((g) => g.dinge);
 /** einen Preis gutschreiben */
 export function beschenke(k: Kontext, p: Preis) {
@@ -15,10 +15,7 @@ export const belohnungen: Regeln<FreudeAktion> = {
   geschenkHolen(k) {
     const g = k.s.geschenk; if (g.ab > k.jetzt) return 'nichtFertig'; const l = geschenke(k.s.stufe);
     beschenke(k, l[g.tag % l.length]); k.s.geschenk = { ab: k.jetzt + TAG * 1000, tag: g.tag + 1 }; k.zaehle('geschenke');
-  },
-  radDrehen(k) {
-    if (k.s.rad.ab > k.jetzt) return 'nichtFertig'; let r = zufall(k.s) * RAD.reduce((n, f) => n + f.chance, 0); const i = Math.max(0, RAD.findIndex((f) => (r -= f.chance) < 0));
-    beschenke(k, RAD[i].preis(k.s.stufe)); k.s.rad = { ab: k.jetzt + TAG * 1000, feld: i }; k.zaehle('rad');
+    if (radTag(g.tag)) { let r = zufall(k.s) * RAD.reduce((n, f) => n + f.chance, 0); const i = Math.max(0, RAD.findIndex((f) => (r -= f.chance) < 0)); beschenke(k, RAD[i].preis(k.s.stufe)); k.s.rad = { feld: i }; k.zaehle('rad'); }
   },
   truheOeffnen(k) {
     if (k.s.truhe.ort === null) return 'ungueltig'; const r = zufall(k.s);

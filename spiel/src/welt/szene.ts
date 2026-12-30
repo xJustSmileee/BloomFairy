@@ -214,7 +214,7 @@ export class Farm extends Phaser.Scene {
   private werk(d: Ding) {
     if (!fertige(d.arbeit, spiel.jetzt()).length) { ui.werk(d.nr); return; }
     const p = this.ansichten.get(d.nr)?.blasenOrt ?? mitte(d), e = spiel.tu({ art: 'abholen', ding: d.nr });
-    if (e.ok) { this.funken(p.x, p.y, 10); ui.fliegen(e.plus, p.x, p.y, 0, e.ep); }
+    if (e.ok) { this.funken(p.x, p.y, 10); ui.fliegen(e.plus, p.x, p.y, 0, e.ep); if (!fertige(dingVon(e.stand, d.nr)?.arbeit, spiel.jetzt()).length) ui.nochmal(d.nr, p.x, p.y - 14); }
   }
   private gehege(d: Ding) {
     const v = this.ansichten.get(d.nr) as GehegeAnsicht, jetzt = spiel.jetzt(), t = d.tiere ?? [], art = TIERE[tierArt(d)!], p = mitte(d);

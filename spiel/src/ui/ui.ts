@@ -1,6 +1,6 @@
 // Menüs als HTML über dem Spielfeld: Kopfleiste, Knöpfe, Meldungen, Säen und der Rahmen für alle Fenster.
-import { eintraege, epBis, FREUND, FUND, FUND_TEXTE, HINDERNISSE, MATERIAL, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Speicher, type Ware, type WunderId, WUNDER } from '../regeln/daten';
-import { anteil, belegt, dingVon, hat, platz, uhrFaellig, type Aktion, type Ding, type Ergebnis } from '../regeln/kern';
+import { eintraege, epBis, FREUND, FUND, FUND_TEXTE, HINDERNISSE, MATERIAL, objekt, PFLANZEN, PRODUKTE, WAREN, type Menge, type Pflanze, type Speicher, type Ware, type WunderId, WUNDER } from '../regeln/daten';
+import { anteil, belegt, dingVon, hat, platz, reicht, uhrFaellig, type Aktion, type Ding, type Ergebnis } from '../regeln/kern';
 import { belebenPreis } from '../regeln/teile/baeume';
 import { einlagerbar, splitterFuer } from '../regeln/teile/bauen';
 import { klang } from '../klang';
@@ -8,7 +8,7 @@ import { spiel } from '../spiel';
 import { datei } from '../welt/grafik';
 import type { Farm } from '../welt/szene';
 import { abgleich } from './abgleich';
-import { $, aufzaehlen, dauer, haus, icon, menge, zahl } from './bausteine';
+import { $, aufzaehlen, dauer, haus, icon, menge, warenBilder, zahl } from './bausteine';
 import { Einfuehrung, type Zeig } from './einfuehrung';
 import type { Fenster, Punkt } from './fenster';
 import { feldTempo } from '../regeln/teile/felder';
@@ -18,7 +18,7 @@ import { dorfFenster, dorfZahl } from './fenster/dorf';
 import { besuchFenster } from './fenster/besuch';
 import { botinFenster } from './fenster/botin';
 import { farmFenster } from './fenster/farm';
-import { freudeFenster, freudeZahl } from './fenster/freude';
+import { freudeFenster, freudeOffen, geschenkDa } from './fenster/freude';
 import { grussFenster } from './fenster/gruss';
 import { gehegeFenster } from './fenster/gehege';
 import { ladenFenster } from './fenster/laden';
@@ -94,6 +94,7 @@ class Ui {
       case 'fehlt': this.melden(a.art === 'fuettern' ? `Deine Tiere haben Hunger. Es fehlt: ${eintraege(e.fehlt ?? {}).map(([w]) => WAREN[w].name).join(', ')}` : 'Es fehlt noch: ' + aufzaehlen(e.fehlt ?? {})); break;
       case 'keineBlumen': this.melden('Hier blüht nichts. Pflanze Blumen oder Bäume neben den Bienenstock.'); break;
       case 'leer': if (a.art === 'auswerfen') this.melden('Deine Köderdose ist leer.'); break;
+      case 'geschuetzt': { const l = eintraege(e.fehlt ?? {}).map(([w]) => WAREN[w].name); this.melden(`Geschützt: ${l.join(' und ')}. Zum Hergeben noch einmal tippen.`, 4200); break; }
       case 'karrenWeg': this.melden('Warte, bis der Schneckenkarren zurück ist.'); break;
       case 'belegt': if (a.art === 'einlagern') this.melden('Das kannst du gerade nicht einlagern.'); break;
     }
@@ -124,7 +125,16 @@ class Ui {
   }
   /** liegt das Ziel am Rand oder außerhalb, gleitet die Kamera einmal dorthin */
   private hinfahren(q: Zeig) { if (q.farm && q.weg.some((w) => w.x < 150 || w.x > innerWidth - 150 || w.y < 185 || w.y > innerHeight - 90)) { this.farm.kamera.hin(q.farm.x, q.farm.y - 62 / this.farm.kamera.zoom); this.farm.wecken(); } }
-  melden(t: string) { const m = $('#meldung'); m.textContent = t; m.classList.add('da'); this.meldeZeit = performance.now() + 2600; }
+  melden(t: string, ms = 2600) { const m = $('#meldung'); m.textContent = t; m.classList.add('da'); this.meldeZeit = performance.now() + ms; }
+  private gefragt = { was: '', bis: 0 };
+  /** Waren weggeben: verkaufen, liefern, verschenken. Geschützte erst beim zweiten Tippen. */
+  hergeben(a: Extract<Aktion, { trotz?: true }>): Ergebnis {
+    const was = JSON.stringify(a), ja = this.frage === was, e = spiel.tu(ja ? { ...a, trotz: true } : a);
+    this.gefragt = { was: !e.ok && e.grund === 'geschuetzt' ? was : '', bis: performance.now() + 5000 }; if (ja && e.ok) { this.meldeZeit = 0; $('#meldung').classList.remove('da'); } this.zeichnen(true); return e;
+  }
+  /** wurde gerade gefragt, ob man genau das wirklich hergeben möchte? Dann sagt der Knopf „Trotzdem“. */
+  fragt(a: Extract<Aktion, { trotz?: true }>) { return this.frage === JSON.stringify(a); }
+  private get frage() { return performance.now() < this.gefragt.bis ? this.gefragt.was : ''; }
   /** Baumaterial gefunden: zeigen, was es ist und wofür man es braucht */
   private baumaterial(l: [Ware, number][]) {
     const wozu = (w: Ware) => { const [k, g] = Object.entries(MATERIAL).find(([, q]) => (q.dinge as string[]).includes(w)) ?? []; return k === 'ernte' ? 'für den Kornspeicher' : k === 'lager' ? 'für das Lagerhaus' : k === 'land' ? 'für neues Land' : k === 'mine' ? 'für die Mine' : g ? 'für Bäume und Felsen' : ''; };
@@ -187,12 +197,20 @@ class Ui {
     const d = dingVon(spiel.stand, nr), h = d && objekt(d.typ)?.hindernis; if (!h) return; const i = HINDERNISSE[h], n = hat(spiel.stand, i.werkzeug);
     this.zeigeChip({ text: i.name, ab: 0, ende: () => (dingVon(spiel.stand, nr) ? Infinity : 0), x, y, ding: nr, mehr: `<div class="wahl">${n ? `<button class="eil gut" data-c="raeumen">${icon(i.werkzeug)}${i.tun} (${n} da)</button>` : `<button class="eil" data-c="werkzeug" data-w="${i.werkzeug}">${icon(i.werkzeug)}holen für ${FUND.splitter}${icon('splitter')}</button>`}</div>` });
   }
+  /** gerade eingesammelt: dasselbe gleich noch einmal */
+  nochmal(nr: number, x: number, y: number) {
+    const d = dingVon(spiel.stand, nr), l = d?.vorhin; if (!l?.length || this.marlene.lernt || !l.some((w) => reicht(spiel.stand, PRODUKTE[w].braucht as Menge))) return;
+    this.zeigeChip({ text: 'Noch einmal?', ab: 0, ende: () => Infinity, x, y, ding: nr, mehr: `<div class="wahl"><button class="eil gut" data-c="nochmal">${warenBilder(l)}</button></div>` });
+  }
+  /** meldet, was von „Noch einmal“ geklappt hat */
+  wieder(nr: number): boolean { const vor = dingVon(spiel.stand, nr)?.arbeit?.length ?? 0, soll = dingVon(spiel.stand, nr)?.vorhin?.length ?? 0, e = spiel.tu({ art: 'nochmal', ding: nr }); if (!e.ok) return false; const n = dingVon(e.stand, nr)!.arbeit!.length - vor; if (n < soll) this.melden(`${n} von ${soll} angefangen. Für mehr reicht es gerade nicht.`); return true; }
   landKaufen(p: string) { this.oeffnen(landFenster(p)); }
   private zeigeChip(c: Omit<NonNullable<Ui['chip']>, 'bis'>) { this.chip = { ...c, bis: performance.now() + (c.ding ? 5000 : 2600) }; $('#chip').innerHTML = `<b></b><span class="balken"><i></i></span>${c.mehr ?? (c.ding ? '<button class="eil"></button>' : '')}`; $('#chip').classList.toggle('ohne', !!c.mehr); }
   private chipKlick(e: Event) {
-    const c = this.chip, w = (e.target as HTMLElement).closest<HTMLElement>('[data-c]')?.dataset.c as 'beleben' | 'roden' | 'raeumen' | 'werkzeug' | undefined;
+    const c = this.chip, w = (e.target as HTMLElement).closest<HTMLElement>('[data-c]')?.dataset.c as 'beleben' | 'roden' | 'raeumen' | 'werkzeug' | 'nochmal' | undefined;
+    if (c?.ding && w === 'nochmal') { if (this.wieder(c.ding)) { this.farm.federn(c.ding); this.farm.funken(c.x, c.y + 40, 10); this.zu(); } return; }
     if (c?.ding && w === 'werkzeug') { const n = (e.target as HTMLElement).closest<HTMLElement>('[data-w]')!.dataset.w as Ware; if (spiel.tu({ art: 'materialHolen', menge: { [n]: 1 } }).ok) this.hindernis(c.ding, c.x, c.y); return; }
-    if (c?.ding && w && w !== 'werkzeug') { const e = spiel.tu({ art: w, ding: c.ding }); if (e.ok) { if (e.ep) this.fliegen({}, c.x, c.y + 40, 0, e.ep); this.farm.funken(c.x, c.y + 50, 14); this.zu(); } return; }
+    if (c?.ding && w && w !== 'werkzeug' && w !== 'nochmal') { const e = spiel.tu({ art: w, ding: c.ding }); if (e.ok) { if (e.ep) this.fliegen({}, c.x, c.y + 40, 0, e.ep); this.farm.funken(c.x, c.y + 50, 14); this.zu(); } return; }
     if (c?.ding && (e.target as HTMLElement).closest('.eil')) { if (spiel.tu({ art: 'bauBeschleunigen', ding: c.ding }).ok) this.zu(); }
   }
 
@@ -261,7 +279,7 @@ class Ui {
   get offen() { return this.fenster?.id ?? null; }
   private zeichnen(sofort = false) {
     const f = this.fenster; if (!f) return;
-    const marke = JSON.stringify(f.marke?.() ?? 0); if (!sofort && marke === this.bild) return;
+    const marke = JSON.stringify([f.marke?.(), this.frage]); if (!sofort && marke === this.bild) return;
     this.bild = marke; const e = $('#fenster'); e.className = 'f-' + f.id;
     const neu = document.createElement('div'), vorher = new Map([...e.querySelectorAll<HTMLElement>('.wischen')].map((w) => [w, w.dataset.w]));
     neu.innerHTML = `<h2>${f.titel}</h2>${f.id === 'aufstieg' ? '' : '<button class="x" data-tu="zu" aria-label="Schließen"></button>'}<div class="inhalt">${f.html()}</div>`; abgleich(e, neu);
@@ -300,7 +318,7 @@ class Ui {
       const e = $('#chip'), j = spiel.jetzt(), ende = c.ende();
       if (t > c.bis || ende <= j) { this.chip = null; e.classList.remove('da'); }
       else {
-        const p = this.farm.kamera.schirm(c.x, c.y), eil = c.mehr ? null : e.querySelector<HTMLElement>('.eil'), preis = `Sofort fertig ${splitterFuer(ende - j)}`; e.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-100%)`; e.firstElementChild!.textContent = c.mehr ? c.text : `${c.text}: ${dauer(ende - j)}`; (e.querySelector('i') as HTMLElement).style.width = `${anteil(c, ende, j) * 100}%`; e.classList.add('da');
+        const p = this.farm.kamera.schirm(c.x, c.y), eil = c.mehr ? null : e.querySelector<HTMLElement>('.eil'), preis = `Sofort fertig ${splitterFuer(ende - j)}`; e.style.transform = `translate(${Math.min(innerWidth - e.offsetWidth / 2 - 8, Math.max(e.offsetWidth / 2 + 8, p.x))}px,${Math.max(e.offsetHeight + 66, p.y)}px) translate(-50%,-100%)`; e.firstElementChild!.textContent = c.mehr ? c.text : `${c.text}: ${dauer(ende - j)}`; (e.querySelector('i') as HTMLElement).style.width = `${anteil(c, ende, j) * 100}%`; e.classList.add('da');
         if (eil && eil.dataset.p !== preis) { eil.dataset.p = preis; eil.innerHTML = preis + icon('splitter'); }
       }
     }
@@ -308,7 +326,7 @@ class Ui {
     if (this.meldeZeit && t > this.meldeZeit) { this.meldeZeit = 0; $('#meldung').classList.remove('da'); }
     if (!this.fenster && !this.ziehen && this.marlene.lernt && !document.querySelector('#start') && this.marlene.gruss()) { this.beruehrt = -9999; this.oeffnen(grussFenster()); }
     if (this.aufstiege.length && !this.fenster && !this.ziehen && !this.farm.bau.an) { const l = this.aufstiege; this.aufstiege = []; this.oeffnen(aufstiegFenster(l)); }
-    if (t - this.takt > 250) { this.takt = t; if (uhrFaellig(spiel.stand, spiel.jetzt()) || spiel.stand.zuletzt - spiel.jetzt() > 60_000) spiel.tu({ art: 'uhr' }); this.zeichnen(); this.balken(); this.anzahl('#freude', freudeZahl(spiel.stand, spiel.jetzt())); this.anzahl('#dorfknopf', dorfZahl(spiel.stand)); }
+    if (t - this.takt > 250) { this.takt = t; if (uhrFaellig(spiel.stand, spiel.jetzt()) || spiel.stand.zuletzt - spiel.jetzt() > 60_000) spiel.tu({ art: 'uhr' }); this.zeichnen(); this.balken(); const da = geschenkDa(spiel.stand, spiel.jetzt()); this.anzahl('#freude', Number(da)); $('#freude').classList.toggle('leise', !da && freudeOffen(spiel.stand)); this.anzahl('#dorfknopf', dorfZahl(spiel.stand)); }
   }
 }
 export const ui = new Ui();

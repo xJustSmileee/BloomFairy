@@ -18,8 +18,8 @@ export function marktFenster(): Fenster {
         return kopf + seiten('zeitung', l, 5, 'fuenf') + `<div class="fuss"><p class="satz">Angebote aus der Nachbarschaft. Neue Zeitung in <b data-rest="${s.zeitung?.bis ?? 0}"></b></p></div>`;
       }
       if (blick === 'waehlen') {
-        const l = (Object.keys(WAREN) as Ware[]).filter((w) => verkaeuflich(w) && hat(s, w) > 0).sort((a, b) => hat(s, b) - hat(s, a));
-        return (l.length ? seiten('marktwahl', l.map((w) => `<button class="fach" data-tu="ware" data-w="${w}">${icon(w)}<b>${hat(s, w)}</b><small>${WAREN[w].name}</small></button>`), 14, 'regal') : '<p class="leer">Dein Lager ist leer. Ernte etwas oder stelle etwas her!</p>') + `<div class="fuss"><p class="satz">Was möchtest du verkaufen?</p><button class="knopf ruhig" data-tu="zurueck">Zurück</button></div>`;
+        const zu = s.schutz.filter((w) => hat(s, w)).length, l = (Object.keys(WAREN) as Ware[]).filter((w) => verkaeuflich(w) && hat(s, w) > 0 && !s.schutz.includes(w)).sort((a, b) => hat(s, b) - hat(s, a));
+        return '<div>' + (zu && l.length ? `<p class="satz mittig oben">${icon('herz')} ${zu === 1 ? 'Eine geschützte Ware ist' : `${zu} geschützte Waren sind`} hier ausgeblendet.</p>` : '') + (l.length ? seiten('marktwahl', l.map((w) => `<button class="fach" data-tu="ware" data-w="${w}">${icon(w)}<b>${hat(s, w)}</b><small>${WAREN[w].name}</small></button>`), 14, 'regal') : `<p class="leer">${zu ? 'Gerade hast du nur geschützte Waren.' : 'Dein Lager ist leer.'} Ernte etwas oder stelle etwas her!</p>`) + `</div><div class="fuss"><p class="satz">Was möchtest du verkaufen?</p><button class="knopf ruhig" data-tu="zurueck">Zurück</button></div>`;
       }
       if (blick === 'preis') {
         const q = preisSpanne(ware, n), stufe = p <= q.normal * .8 ? 'Das ist schnell weg.' : p <= q.normal * 1.1 ? 'Ein fairer Preis.' : p <= q.normal * 1.3 ? 'Das kann etwas dauern.' : 'Dafür braucht es Geduld.';
@@ -38,7 +38,7 @@ export function marktFenster(): Fenster {
       if (tu === 'neu') blick = 'waehlen'; if (tu === 'zurueck') blick = blick === 'preis' ? 'waehlen' : 'liste'; if (tu === 'ware') waehle(b.dataset.w as Ware);
       if (tu === 'n+' || tu === 'n-') { const alt = p / preisSpanne(ware, n).normal; n = Math.max(1, Math.min(MARKT.menge, hat(s, ware), n + (tu === 'n+' ? 1 : -1))); const q = preisSpanne(ware, n); p = Math.min(q.bis, Math.max(q.von, Math.round(q.normal * alt))); }
       if (tu === 'p+' || tu === 'p-') { const q = preisSpanne(ware, n), w = Math.max(1, Math.round(q.normal * .05)); p = Math.min(q.bis, Math.max(q.von, p + (tu === 'p+' ? w : -w))); }
-      if (tu === 'anbieten' && spiel.tu({ art: 'anbieten', ware, menge: n, preis: p }).ok) blick = 'liste';
+      if (tu === 'anbieten' && ui.hergeben({ art: 'anbieten', ware, menge: n, preis: p }).ok) blick = 'liste';
       if (tu === 'platz') spiel.tu({ art: 'marktPlatz' });
       if (tu === 'holen') { const e = spiel.tu({ art: 'marktHolen', nr: Number(b.dataset.nr) }); if (e.ok) { if (e.muenzen > 0) ui.lohn(e, von); else ui.insLager(e, von); } }
       ui.neu();

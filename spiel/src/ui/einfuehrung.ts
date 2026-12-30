@@ -69,5 +69,6 @@ export const HILFE: [string, string, string][] = [
   ['herz', 'Freunde', 'Beschenke die Leute im Dorf einmal am Tag. Mit jedem Herz erzählen sie dir etwas und zahlen mehr.'], ['dorf', 'Dorfbau', 'Lege Waren in die Körbe, auch nach und nach. Fertige Projekte helfen deiner Farm für immer.'], ['hufeisen', 'Fundstücke', 'Beim Ernten, Pflücken, Angeln und Graben findest du Schätze. Volle Reihen bringen Deko.'],
   ['trank_sonne', 'Zaubertränke', 'Sie wirken für eine Anzahl Handgriffe, nicht auf Zeit. Es verfällt also nichts.'], ['staub', 'Sternenstaub', 'Du bekommst ihn für Tagesaufgaben, neue Herzen und doppelte Fundstücke.'], ['blatt', 'Farm ansehen', 'Unter „Farm“ blendest du alle Menüs aus und machst ein Bild von deiner Farm.'],
   ['wunder', 'Kleine Wunder', 'Stell Dinge schön zusammen, dann passiert manchmal etwas Zauberhaftes. Das Wunderbuch gibt dir Hinweise.'],
+  ['herz', 'Lieblingswaren', 'Tippe im Lager eine Ware an, dann bekommt sie ein Herz. So gibst du sie nicht aus Versehen her. Für Rezepte geht sie weiter.'],
   ['stern', 'Als App', 'In Safari auf „Teilen“ und dann „Zum Home-Bildschirm“ tippen. Dann geht es auch ohne Internet.'],
 ];

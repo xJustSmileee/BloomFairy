@@ -56,7 +56,7 @@ export class Bot {
     if (t - this.letzte > 120_000 * this.faul || ((['ernte', 'lager'] as const).some((o) => belegt(this.s, o) > platz(this.s, o) - 4) && t - this.letzte > 30_000 * this.faul)) { const a = this.s.auftraege.filter((x) => x.ab <= t); if (a.length) this.v({ art: 'ablehnen', nr: a[Math.floor(t / 1000) % a.length].nr }); }
   }
   freude() {
-    const s = this.s, j = this.t; if (s.geschenk.ab <= j) this.v({ art: 'geschenkHolen' }); if (s.rad.ab <= j) this.v({ art: 'radDrehen' }); if (s.truhe.ort !== null) this.v({ art: 'truheOeffnen' }); for (const id of erfolgeOffen(s)) this.v({ art: 'erfolgHolen', id });
+    const s = this.s, j = this.t; if (s.geschenk.ab <= j) this.v({ art: 'geschenkHolen' }); if (s.truhe.ort !== null) this.v({ art: 'truheOeffnen' }); for (const id of erfolgeOffen(s)) this.v({ art: 'erfolgHolen', id });
     const m = s.dinge.find((d) => d.typ === 'mine' && !d.bau); if (m) { if (hat(this.s, 'spitzhacke')) this.v({ art: 'graben', ding: m.nr, hacke: true }); if (!m.ruhe || m.ruhe.fertig <= j) this.v({ art: 'graben', ding: m.nr }); }
     if (this.s.botin.weg && this.s.botin.weg.fertig <= j) this.v({ art: 'botinHolen' });
   }

@@ -25,7 +25,11 @@ export function objektBild(typ: Typ, w: number, h: number) {
   if (OBJEKTE[typ].gruppe === 'gehege') return haus(typ + '_hinten', w, h);
   return haus(typ === 'haus' ? 'speicher' : G[typ] ? typ : G[typ + '_2'] ? typ + '_2' : 'baustelle_' + OBJEKTE[typ].b, w, h);
 }
-export const posten = (s: Stand, m: Menge) => `<div class="posten">${eintraege(m).map(([w, n]) => `<div class="${hat(s, w) >= n ? 'ok' : ''}">${icon(w)}<b>${hat(s, w)}/${n}</b></div>`).join('')}</div>`;
+/** kleines Herz an Lieblingswaren, überall wo sie die Farm verlassen würden */
+export const schutzHerz = (s: Stand, w: Ware) => (s.schutz.includes(w) ? icon('herz', 'liebt') : '');
+export const posten = (s: Stand, m: Menge, weg = false) => `<div class="posten">${eintraege(m).map(([w, n]) => `<div class="${hat(s, w) >= n ? 'ok' : ''}">${icon(w)}<b>${hat(s, w)}/${n}</b>${weg ? schutzHerz(s, w) : ''}</div>`).join('')}</div>`;
+/** Bilder mehrerer Waren, gleiche zusammengefasst: Brot ×2 */
+export const warenBilder = (l: readonly Ware[], ab = 2) => [...new Set(l)].slice(0, 3).map((w) => { const n = l.filter((q) => q === w).length; return `<span class="mal">${icon(w)}${n >= ab ? `×${n}` : ''}</span>`; }).join('');
 /** Seiten zum Wischen. Jede Seite hat pro Karten, darunter Punkte und an den Seiten Pfeile. */
 export function seiten(name: string, karten: string[], pro: number, klasse = '') {
   const l: string[] = []; for (let i = 0; i < karten.length; i += pro) l.push(`<div class="seite ${klasse}">${karten.slice(i, i + pro).join('')}</div>`);

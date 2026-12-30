@@ -1,6 +1,6 @@
-# Damit man auch nach Monaten gern spielt (Schritt 1 gebaut, der Rest ist ein Vorschlag)
+# Damit man auch nach Monaten gern spielt (Schritt 1 und 2 gebaut, der Rest ist ein Vorschlag)
 
-Am 2026-12-30 mit ChatGPT besprochen und mit anderen Spielen verglichen. Schritt 1 (Wunderbuch und die sechs Wunder der ersten Woche) ist gebaut, über den Rest entscheidet der Nutzer.
+Am 2026-12-30 mit ChatGPT besprochen und mit anderen Spielen verglichen. Schritt 1 (Wunderbuch und die sechs Wunder der ersten Woche) und Schritt 2 (Aufräumen und Bequemes) sind gebaut, über den Rest entscheidet der Nutzer.
 
 ## Was gemessen wurde
 Testspieler aus `spiel/tests/tempo.ts`, 30 Tage, je ein Durchlauf (Saat 1):

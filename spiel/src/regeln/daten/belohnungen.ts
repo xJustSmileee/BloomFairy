@@ -1,16 +1,18 @@
-// Tägliche Geschenke, Glücksrad, Überraschungstruhen, Erfolge. Alles nur zum Freuen, nichts verfällt.
+// Tägliche Geschenke (jedes siebte ist das Glücksrad), Überraschungstruhen, Erfolge. Alles nur zum Freuen, nichts verfällt.
 import type { Typ } from './objekte';
 export interface Preis { muenzen?: number; splitter?: number; material?: number; ep?: number; /** Sternenstaub für Zaubertränke */ staub?: number; /** kommt in den Schuppen */ deko?: Typ }
 /** Münzen passen zum Level */
 const m = (stufe: number, k: number) => Math.round((30 + 18 * stufe) * k / 5) * 5;
 /** 20 Stunden statt 24, damit sich die Uhrzeit nicht jeden Tag weiter nach hinten schiebt */
 export const TAG = 20 * 3600;
-/** sieben Geschenke, danach geht es von vorn los. Wer einen Tag auslässt, macht einfach weiter. */
-export const geschenke = (stufe: number): Preis[] => [{ muenzen: m(stufe, 1) }, { splitter: 2 }, { material: 2 }, { muenzen: m(stufe, 2) }, { splitter: 3 }, { material: 4 }, { splitter: 8, muenzen: m(stufe, 3) }];
-/** acht Felder im Uhrzeigersinn, chance = Gewicht */
+/** sieben Geschenke, danach geht es von vorn los. Wer einen Tag auslässt, macht einfach weiter. Beim siebten dreht sich dazu das Glücksrad. */
+export const geschenke = (stufe: number): Preis[] => [{ muenzen: m(stufe, 2) }, { splitter: 3 }, { material: 3 }, { muenzen: m(stufe, 5) }, { splitter: 4 }, { material: 5, muenzen: m(stufe, 2) }, { splitter: 8 }];
+/** ist das nächste Geschenk das Glücksrad? */
+export const radTag = (tag: number) => tag % 7 === 6;
+/** acht Felder im Uhrzeigersinn, chance = Gewicht. Das Rad kommt nur einmal in sieben Geschenken, deshalb sind die Gewinne groß. */
 export const RAD: { chance: number; preis: (stufe: number) => Preis }[] = [
-  { chance: 20, preis: (s) => ({ muenzen: m(s, 1) }) }, { chance: 14, preis: () => ({ splitter: 1 }) }, { chance: 18, preis: () => ({ material: 1 }) }, { chance: 12, preis: (s) => ({ muenzen: m(s, 2.5) }) },
-  { chance: 13, preis: (s) => ({ ep: 10 + 6 * s }) }, { chance: 4, preis: () => ({ splitter: 6 }) }, { chance: 12, preis: () => ({ material: 3 }) }, { chance: 7, preis: (s) => ({ muenzen: m(s, 5) }) }];
+  { chance: 20, preis: (s) => ({ muenzen: m(s, 4) }) }, { chance: 14, preis: () => ({ splitter: 4 }) }, { chance: 18, preis: () => ({ material: 4 }) }, { chance: 12, preis: (s) => ({ muenzen: m(s, 7) }) },
+  { chance: 13, preis: (s) => ({ ep: 40 + 24 * s }) }, { chance: 4, preis: () => ({ splitter: 12 }) }, { chance: 12, preis: () => ({ material: 6 }) }, { chance: 7, preis: (s) => ({ muenzen: m(s, 12) }) }];
 export const TRUHE = { ab: 2, /** Stunden bis zur nächsten */ pause: [2, 5], orte: 8 };
 export interface Erfolg { name: string; text: string; ziele: number[] }
 /** Der Schlüssel ist der Zähler im Spielstand. {n} im Text wird zur Zahl. Stern i bringt ERFOLG_LOHN[i] Splitter. */

@@ -1,6 +1,6 @@
 // Spielstände lesen. Ältere Fassungen werden Schritt für Schritt auf den neuesten Aufbau gebracht, nie weggeworfen.
 import { neuerStand, VERSION } from './anfang';
-import { ANFANG, AUFGABEN, BESUCHER, ERFOLGE, FISCHE, FREUND, FREUNDE, FUNDORTE, FUND_TEXTE, LAND, MARKT, PFLANZEN, PRODUKTE, PROJEKTE, RAD, SAISON, STUFE_MAX, TRAENKE, TRANK_VOLL, TRUHE, WAREN, WUNDER, objekt, type Menge, type Trank } from './daten';
+import { ANFANG, AUFGABEN, BESUCHER, ERFOLGE, FISCHE, FREUND, FREUNDE, FUNDORTE, FUND_TEXTE, LAND, MARKT, PFLANZEN, PRODUKTE, PROJEKTE, RAD, SAISON, SCHLANGE, STUFE_MAX, TRAENKE, TRANK_VOLL, TRUHE, WAREN, WUNDER, objekt, verkaeuflich, type Menge, type Produkt, type Trank } from './daten';
 import { freierPlatz, neuesDing, type Arbeit, type Auftrag, type Beet, type Stand, type Zeit } from './stand';
 import { lohnEp } from './teile/auftraege';
 
@@ -45,6 +45,8 @@ const SCHRITTE: Record<number, (s: Roh, jetzt: number) => Roh> = {
   },
   // 10 -> 11: das Buch der kleinen Wunder
   10: (s: Roh) => ({ ...s, version: 11, wunder: {} }),
+  // 11 -> 12: Glücksrad und Tagesgeschenk sind eins, war eines davon schon bereit, bleibt es das. Dazu geschützte Lieblingswaren.
+  11: (s: Roh) => ({ ...s, version: 12, schutz: [], rad: { feld: s.rad?.feld ?? 0 }, geschenk: { ...s.geschenk, ab: Math.min(Number(s.geschenk?.ab) || 0, Number(s.rad?.ab) || 0) } }),
 };
 /** Einzelne kaputte Stellen werden repariert, damit eine Farm nie ganz verloren geht: Unbekanntes fällt weg, krumme Zahlen werden gerade. */
 function heilen(s: Stand): Stand {
@@ -60,10 +62,11 @@ function heilen(s: Stand): Stand {
     if (!d.nr || nummern.has(d.nr)) d.nr = s.naechsteNr++; nummern.add(d.nr); const neu = neuesDing(d.nr, d.typ, d.x, d.y) as Roh; if (d.bau && !zeit(d.bau)) delete d.bau;
     if ('beet' in neu && !(objekteIn(d.beet) && Object.hasOwn(PFLANZEN, d.beet.pflanze) && zahl(d.beet.ab) && zahl(d.beet.reif))) d.beet = null; if ('arbeit' in neu) d.arbeit = Array.isArray(d.arbeit) ? d.arbeit.filter((x: Roh) => zeit(x) && Object.hasOwn(PRODUKTE, x.ware) && Number.isInteger(x.anzahl) && x.anzahl > 0) : [];
     if ('tiere' in neu) d.tiere = Array.isArray(d.tiere) ? d.tiere.map((x: Roh) => (zeit(x) ? x : null)) : []; if ('baum' in neu && !(objekteIn(d.baum) && ['ab', 'reif', 'rest'].every((k) => zahl(d.baum[k])))) d.baum = neu.baum; if ('honig' in neu && !zeit(d.honig)) d.honig = null; if ('ruhe' in neu && !zeit(d.ruhe)) d.ruhe = null; for (const k of ['plaetze', 'benutzt']) if (k in d && !zahl(d[k])) delete d[k];
+    if ('vorhin' in d) { d.vorhin = Array.isArray(d.vorhin) ? d.vorhin.filter((w: Roh) => typeof w === 'string' && Object.hasOwn(PRODUKTE, w) && PRODUKTE[w as Produkt].werk === objekt(d.typ)!.werk).slice(0, SCHLANGE.max) : []; if (!d.vorhin.length) delete d.vorhin; }
   }
   s.auftraege = s.auftraege.filter((a) => objekteIn(a) && zahl(a.nr) && zahl(a.ab) && zahl(a.lohn) && zahl(a.ep) && menge(a.posten) && (!a.extra || menge(a.extra))); if (s.wagen && !fahrt(s.wagen)) s.wagen = null; if (s.schiff && !(zahl(s.schiff.ab) && zahl(s.schiff.bis) && Array.isArray(s.schiff.kisten) && s.schiff.kisten.length && s.schiff.kisten.every(ware))) s.schiff = null;
   s.besuch = { ab: heil(s.besuch.ab), gaeste: s.besuch.gaeste.filter((g) => ware(g) && zahl(g.nr) && zahl(g.preis) && !!BESUCHER[g.wer]) }; s.markt = { plaetze: heil(s.markt.plaetze, MARKT.plaetze), angebote: s.markt.angebote.filter((a) => ware(a) && zeit(a) && zahl(a.nr) && zahl(a.preis)) }; if (s.zeitung && !(zahl(s.zeitung.bis) && Array.isArray(s.zeitung.angebote) && s.zeitung.angebote.every((a) => ware(a) && zahl(a.preis)))) s.zeitung = null;
-  s.geschenk = { ab: heil(s.geschenk.ab), tag: heil(s.geschenk.tag) }; s.rad = { ab: heil(s.rad.ab), feld: Math.min(RAD.length - 1, heil(s.rad.feld)) }; s.truhe = { ab: heil(s.truhe.ab), ort: s.truhe.ort === null ? null : Math.min(TRUHE.orte - 1, heil(s.truhe.ort)) }; const b = s.botin; if (b.weg && !(zeit(b.weg) && ware(b.weg))) b.weg = null; if (b.ruhe && !zeit(b.ruhe)) b.ruhe = null;
+  s.geschenk = { ab: heil(s.geschenk.ab), tag: heil(s.geschenk.tag) }; s.schutz = [...new Set(s.schutz)].filter((w) => typeof w === 'string' && Object.hasOwn(WAREN, w) && verkaeuflich(w)); s.rad = { feld: Math.min(RAD.length - 1, heil(s.rad.feld)) }; s.truhe = { ab: heil(s.truhe.ab), ort: s.truhe.ort === null ? null : Math.min(TRUHE.orte - 1, heil(s.truhe.ort)) }; const b = s.botin; if (b.weg && !(zeit(b.weg) && ware(b.weg))) b.weg = null; if (b.ruhe && !zeit(b.ruhe)) b.ruhe = null;
   for (const w of ['woche', 'tage'] as const) { const q = s[w]; if (q && !(zahl(q.bis) && Array.isArray(q.aufgaben) && q.aufgaben.length && q.aufgaben.every((a) => objekteIn(a) && Object.hasOwn(AUFGABEN, a.id) && zahl(a.ziel) && zahl(a.start)))) s[w] = null; }
   s.freunde = FREUNDE.map((_, i) => { const f = s.freunde[i] as Roh, p = heil(f?.p); return { p, ab: heil(f?.ab), geholt: Math.min(FREUND.herzen.filter((n) => p >= n).length, heil(f?.geholt)) }; });
   s.dorf = { fertig: Math.min(PROJEKTE.length, heil(s.dorf.fertig)), gegeben: paar(s.dorf.gegeben, (w) => Object.hasOwn(WAREN, w)) }; s.staub = heil(s.staub); s.traenke = paar(s.traenke, (t) => Object.hasOwn(TRAENKE, t)); for (const t of Object.keys(s.traenke) as Trank[]) if (!(s.traenke[t] = Math.min(TRAENKE[t].male * TRANK_VOLL, s.traenke[t]!))) delete s.traenke[t];

@@ -25,11 +25,11 @@ function freunde(s: Stand, j: number) {
 }
 function einFreund(s: Stand, j: number, i: number) {
   const f = FREUNDE[i], q = s.freunde[i], kann = q.ab <= j, kennt = kenntLieblinge(s, i), n = q.geholt;
-  const l = (Object.keys(WAREN) as Ware[]).filter((w) => WAREN[w].ort !== 'kiste' && verkaeuflich(w) && hat(s, w) > 0), rang = (w: Ware) => { const k = f.liebt.indexOf(w); return k >= 0 && k < kennt ? k - 9 : 0; };
+  const l = (Object.keys(WAREN) as Ware[]).filter((w) => WAREN[w].ort !== 'kiste' && verkaeuflich(w) && hat(s, w) > 0 && !s.schutz.includes(w)), rang = (w: Ware) => { const k = f.liebt.indexOf(w); return k >= 0 && k < kennt ? k - 9 : 0; };
   l.sort((a, b) => rang(a) - rang(b) || hat(s, b) - hat(s, a));
   const texte = [...f.sagt.slice(0, n)].reverse(), sagt = dank ? [dank] : texte.length ? texte : [`${BESUCHER[i]}, ${f.beruf}. Ihr kennt euch noch kaum. Ein kleines Geschenk wäre ein schöner Anfang.`];
   return `<div class="freundin"><div class="portrait">${bild(i, 104, 132)}${herzReihe(s, i)}<span class="balken"><i style="width:${weit(s, i) * 100}%"></i></span></div><div class="mitte"><div class="sprech">${seiten('sagt' + i, sagt.map((t) => `<p>${t}</p>`), 1)}</div><div class="mag"><span>${BESUCHER[i]} mag:</span>${f.liebt.map((w, k) => (k < kennt ? `<div>${icon(w)}<small>${WAREN[w].name}</small></div>` : `<div class="geheim"><b>?</b><small>ab ${k === 1 ? '1 Herz' : '3 Herzen'}</small></div>`)).join('')}</div></div></div>
-    ${herzOffen(s, i) ? `<div class="fuss mitte">${knopf('herz', 'Neues Herz abholen', true, `data-i="${i}"`)}</div>` : kann ? (l.length ? `<p class="satz mittig oben">Was möchtest du verschenken?</p>${seiten('gabe', l.map((w) => `<button class="fach" data-tu="gabe" data-w="${w}">${icon(w)}<b>${hat(s, w)}</b>${rang(w) < 0 ? icon('herz', 'liebt') : ''}</button>`), 8, 'achter')}` : '<p class="leer">Dein Lager ist leer. Bring später etwas Schönes mit!</p>') : `<p class="satz mittig oben">Das nächste Geschenk kannst du in <b data-rest="${q.ab}"></b> überreichen.</p>`}
+    ${herzOffen(s, i) ? `<div class="fuss mitte">${knopf('herz', 'Neues Herz abholen', true, `data-i="${i}"`)}</div>` : kann ? (l.length ? `<p class="satz mittig oben">Was möchtest du verschenken?</p>${seiten('gabe', l.map((w) => `<button class="fach" data-tu="gabe" data-w="${w}">${icon(w)}<b>${hat(s, w)}</b>${rang(w) < 0 ? icon('herz', 'liebt') : ''}</button>`), 8, 'achter')}` : `<p class="leer">${s.schutz.some((w) => hat(s, w)) ? 'Gerade hast du nur geschützte Waren.' : 'Dein Lager ist leer.'} Bring später etwas Schönes mit!</p>`) : `<p class="satz mittig oben">Das nächste Geschenk kannst du in <b data-rest="${q.ab}"></b> überreichen.</p>`}
     <button class="zurueck" data-tu="zurueck" aria-label="Zurück"></button>`;
 }
 function bau(s: Stand) {
@@ -37,7 +37,7 @@ function bau(s: Stand) {
   if (!p) return weg + `<div class="geschafft">${bild(5, 90, 130)}<div class="sprech"><b>${DORF_NAME} strahlt!</b> Alle sechs Projekte sind geschafft. Das hilft dir für immer:<ul>${PROJEKTE.map((q) => `<li>${VORTEIL[q.vorteil].text}</li>`).join('')}</ul></div></div>`;
   if (p.ab > s.stufe) return weg + `<div class="geschafft">${bild(p.wer, 90, 130)}<div class="sprech"><b>${p.name}</b><br>„${p.bitte}“<br><small>Dieses Projekt beginnt mit Level ${p.ab}.</small></div></div>`;
   const voll = projektVoll(s);
-  return `${weg}<div class="bitte">${bild(p.wer, 54, 80)}<div class="sprech"><b>${p.name}.</b> ${voll ? 'Alle Körbe sind voll! Zeit zum Feiern.' : p.bitte}</div></div><div class="koerbe">${p.koerbe.map((k) => { const f = korbVoll(s, k); return `<div class="korb ${f ? 'voll' : ''}"><b>${k.name}</b><div>${eintraege(k.will).map(([w, n]) => { const g = s.dorf.gegeben[w] ?? 0, da = hat(s, w); return `<button data-tu="korb" data-w="${w}" class="${g >= n ? 'fertig' : da ? 'geht' : ''}" ${g >= n ? 'disabled' : ''}>${icon(w)}<b>${g >= n ? icon('haken', 'klein') : `${g}/${n}`}</b><small>${g >= n ? '' : `${zahl(da)} da`}</small></button>`; }).join('')}</div></div>`; }).join('')}</div>
+  return `${weg}<div class="bitte">${bild(p.wer, 54, 80)}<div class="sprech"><b>${p.name}.</b> ${voll ? 'Alle Körbe sind voll! Zeit zum Feiern.' : p.bitte}</div></div><div class="koerbe">${p.koerbe.map((k) => { const f = korbVoll(s, k); return `<div class="korb ${f ? 'voll' : ''}"><b>${k.name}</b><div>${eintraege(k.will).map(([w, n]) => { const g = s.dorf.gegeben[w] ?? 0, da = hat(s, w); return `<button data-tu="korb" data-w="${w}" class="${g >= n ? 'fertig' : da ? 'geht' : ''}" ${g >= n ? 'disabled' : ''}>${icon(w)}<b>${g >= n ? icon('haken', 'klein') : `${g}/${n}`}</b><small>${g >= n ? '' : ui.fragt({ art: 'korbFuellen', ware: w }) ? 'Trotzdem?' : `${zahl(da)} da`}</small></button>`; }).join('')}</div></div>`; }).join('')}</div>
     <div class="fuss mitte dorffuss">${voll ? knopf('feiern', 'Fest feiern') : `<p class="satz mittig">Belohnung: ${kurz(projektLohn(s.stufe, p.deko))} und ${OBJEKTE[p.deko].name}. ${VORTEIL[p.vorteil].text}</p>`}</div>`;
 }
 function sammlung(s: Stand) {
@@ -62,10 +62,10 @@ export function dorfFenster(wohin?: Seite): Fenster {
       if (tu === 'zurueck') { freund = null; ui.neu(); }
       if (tu === 'herz') { const e = spiel.tu({ art: 'herzHolen', wer: i }); if (e.ok) { freund = i; dank = ''; ui.anfang('sagt' + i); ui.gewinn(e, von); ui.neu(); } }
       if (tu === 'gabe' && freund !== null) {
-        const w = b.dataset.w as Ware, vor = spiel.stand.freunde[freund].p, e = spiel.tu({ art: 'schenken', wer: freund, ware: w });
+        const w = b.dataset.w as Ware, vor = spiel.stand.freunde[freund].p, e = ui.hergeben({ art: 'schenken', wer: freund, ware: w });
         if (e.ok) { const lieb = FREUNDE[freund].liebt.includes(w); dank = `„${lieb ? FREUNDE[freund].dank : 'Oh, danke! Wie lieb, dass du an mich denkst.'}“`; ui.plusHerz(e.stand.freunde[freund].p - vor, von); ui.neu(); if (lieb) klang.spiele('herz'); }
       }
-      if (tu === 'korb') { const e = spiel.tu({ art: 'korbFuellen', ware: b.dataset.w as Ware }); if (e.ok) { ui.gewinn(e, von); if (e.splitter > 0) ui.melden('Ein Korb ist voll! Das Dorf bedankt sich.'); } }
+      if (tu === 'korb') { const e = ui.hergeben({ art: 'korbFuellen', ware: b.dataset.w as Ware }); if (e.ok) { ui.gewinn(e, von); if (e.splitter > 0) ui.melden('Ein Korb ist voll! Das Dorf bedankt sich.'); } }
       if (tu === 'feiern') { const p = projekt(spiel.stand)!, e = spiel.tu({ art: 'projektFeiern' }); if (e.ok) { ui.gewinn(e, von); ui.schliessen(); ui.oeffnen(projektFest(p)); } }
       if (tu === 'reihe') { const r = b.dataset.r as Fundort, e = spiel.tu({ art: 'reiheHolen', reihe: r }); if (e.ok) { ui.gewinn(e, von); ui.melden(`${OBJEKTE[FUNDORTE[r].deko].name} liegt im Laden unter „Deko“ für dich bereit.`); } }
       if (tu === 'brauen') { const t = b.dataset.t as Trank; if (spiel.tu({ art: 'brauen', trank: t }).ok) ui.melden(`${TRAENKE[t].name} gebraut! Er wirkt ab sofort.`); }

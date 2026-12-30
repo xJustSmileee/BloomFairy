@@ -2,7 +2,7 @@
 import { MARKT, MATERIAL, NACHBARN, WAREN, ZEITUNG, verkaeuflich, type Ware } from '../daten';
 import { ganz, waehle, zufall, type Regeln, type Uhr } from '../kontext';
 import { gebaut, vorteil, type Anzeige, type Stand } from '../stand';
-export type MarktAktion = { art: 'anbieten'; ware: Ware; menge: number; preis: number } | { art: 'marktHolen'; nr: number } | { art: 'marktPlatz' } | { art: 'zeitungKaufen'; i: number };
+export type MarktAktion = { art: 'anbieten'; ware: Ware; menge: number; preis: number; trotz?: true } | { art: 'marktHolen'; nr: number } | { art: 'marktPlatz' } | { art: 'zeitungKaufen'; i: number };
 /** kleinster, üblicher und größter Preis */
 export const preisSpanne = (w: Ware, n: number) => { const v = WAREN[w].wert * n; return { von: Math.max(1, Math.round(v * MARKT.faktor[0])), normal: Math.max(1, Math.round(v)), bis: Math.max(1, Math.floor(v * MARKT.faktor[1])) }; };
 function neueZeitung(s: Stand): Anzeige[] {
@@ -18,7 +18,7 @@ export const markt: Regeln<MarktAktion> = {
     if (!gebaut(k.s, 'marktstand') || !Object.hasOwn(WAREN, a.ware) || !verkaeuflich(a.ware) || !Number.isInteger(a.menge) || a.menge < 1 || a.menge > MARKT.menge || !Number.isInteger(a.preis)) return 'ungueltig';
     const p = preisSpanne(a.ware, a.menge); if (a.preis < p.von || a.preis > p.bis) return 'ungueltig';
     if (k.s.markt.angebote.length >= k.s.markt.plaetze) return 'schlangeVoll';
-    const nein = k.raus({ [a.ware]: a.menge }); if (nein) return nein;
+    const nein = k.hergeben({ [a.ware]: a.menge }, a.trotz); if (nein) return nein;
     const f = a.preis / (WAREN[a.ware].wert * a.menge), dauer = MARKT.dauer * f ** 4 * (.5 + zufall(k.s)) * (1 + Math.log10(1 + a.preis) / 3) * (1 - vorteil(k.s, 'markt'));
     k.s.markt.angebote.push({ nr: k.s.naechsteNr++, ware: a.ware, menge: a.menge, preis: a.preis, ab: k.jetzt, fertig: k.jetzt + Math.round(dauer * 1000), kaeufer: ganz(k.s, 0, NACHBARN.length - 1) }); k.zaehle('angeboten');
   },

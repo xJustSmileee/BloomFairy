@@ -1,7 +1,7 @@
 // Werkzeug für alle Aktionen: darf den (schon kopierten) Stand ändern und merkt sich, was dazugekommen ist.
 import { epFuer, FUND, FUNDORTE, FUNDSTUECK, MATERIAL, SAISON_PUNKTE, WAREN, eintraege, saisonVon, type Fundort, type Menge, type Trank, type Ware } from './daten';
 import { belegt, fehlend, hat, platz, vorteil, type Stand } from './stand';
-export type Grund = 'ungueltig' | 'nichtFertig' | 'belegt' | 'lagerVoll' | 'fehlt' | 'zuWenigMuenzen' | 'zuWenigSplitter' | 'zuWenigStaub' | 'schlangeVoll' | 'stufeZuNiedrig' | 'keinPlatz' | 'genug' | 'imBau' | 'nochTiere' | 'leer' | 'keineBlumen' | 'karrenWeg';
+export type Grund = 'ungueltig' | 'nichtFertig' | 'belegt' | 'lagerVoll' | 'fehlt' | 'zuWenigMuenzen' | 'zuWenigSplitter' | 'zuWenigStaub' | 'schlangeVoll' | 'stufeZuNiedrig' | 'keinPlatz' | 'genug' | 'imBau' | 'nochTiere' | 'leer' | 'keineBlumen' | 'karrenWeg' | 'geschuetzt';
 export type Antwort = Grund | { grund: Grund; fehlt?: Menge } | void;
 
 /** Zufall mit festem Ablauf je Spielstand, zwischen 0 und 1 */
@@ -44,6 +44,11 @@ export class Kontext {
   raus(m: Menge): Antwort {
     const f = fehlend(this.s, m); if (Object.keys(f).length) return { grund: 'fehlt', fehlt: f };
     for (const [w, n] of eintraege(m)) this.s.lager[w] = hat(this.s, w) - n;
+  }
+  /** wie raus, aber für alles, was die Farm verlässt: Lieblingswaren nur, wenn es wirklich so gemeint ist */
+  hergeben(m: Menge, trotz?: boolean): Antwort {
+    const l = eintraege(m).filter(([w]) => this.s.schutz.includes(w)); if (l.length && !trotz && !Object.keys(fehlend(this.s, m)).length) return { grund: 'geschuetzt', fehlt: Object.fromEntries(l) };
+    return this.raus(m);
   }
   zahle(n: number): Antwort { if (this.s.muenzen < n) return 'zuWenigMuenzen'; this.s.muenzen -= n; }
   splitter(n: number): Antwort { if (this.s.splitter < n) return 'zuWenigSplitter'; this.s.splitter -= n; }

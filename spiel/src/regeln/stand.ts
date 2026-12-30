@@ -19,17 +19,17 @@ export interface Schiff { ab: number; bis: number; kisten: Kiste[] }
 /** Ein Ding auf der Farm. x, y = Ecke mit den kleinsten Werten, d = gespiegelt. Je nach Art sind nur einige Angaben gesetzt. */
 export interface Ding {
   nr: number; typ: Typ; x: number; y: number; d?: 1; bau?: Zeit;
-  beet?: Beet | null; tiere?: (Zeit | null)[]; arbeit?: Arbeit[]; plaetze?: number; /** so viele Waren schon hergestellt */ benutzt?: number;
+  beet?: Beet | null; tiere?: (Zeit | null)[]; arbeit?: Arbeit[]; plaetze?: number; /** so viele Waren schon hergestellt */ benutzt?: number; /** zuletzt eingesammelt, für „Noch einmal“ */ vorhin?: Produkt[];
   /** rest = so oft trägt der Baum noch, 0 = verdorrt */ baum?: { ab: number; reif: number; rest: number }; honig?: Zeit | null; /** Haustier: satt und müde bis */ ruhe?: Zeit | null;
 }
 export interface Stand {
   version: number; saat: number; naechsteNr: number; zuletzt: number;
   muenzen: number; splitter: number; ep: number; stufe: number;
-  lager: Menge; lagerStufe: number; speicherStufe: number;
+  lager: Menge; lagerStufe: number; speicherStufe: number; /** Lieblingswaren: werden nicht aus Versehen verkauft oder verschenkt */ schutz: Ware[];
   dinge: Ding[]; land: string[]; /** eingelagerte Dinge nach Art */ kiste: Record<string, number>;
   auftraege: Auftrag[]; /** unterwegs oder mit Lohn zurück */ wagen: Fahrt | null; schiff: Schiff | null;
   /** ab = dann kommt der nächste Besucher */ besuch: { ab: number; gaeste: Gast[] }; markt: { plaetze: number; angebote: Angebot[] }; zeitung: { ab: number; bis: number; angebote: Anzeige[] } | null;
-  geschenk: { ab: number; tag: number }; /** feld = letzter Gewinn */ rad: { ab: number; feld: number }; /** ort = hier liegt gerade eine Truhe */ truhe: { ab: number; ort: number | null }; /** so viele Sterne sind schon abgeholt */ erfolge: Record<string, number>;
+  geschenk: { ab: number; tag: number }; /** feld = letzter Gewinn */ rad: { feld: number }; /** ort = hier liegt gerade eine Truhe */ truhe: { ab: number; ort: number | null }; /** so viele Sterne sind schon abgeholt */ erfolge: Record<string, number>;
   botin: { weg: (Zeit & { ware: Ware; menge: number }) | null; ruhe: Zeit | null };
   /** Name der Farm */ name: string;
   woche: { bis: number; aufgaben: Wochenziel[]; alle?: true } | null; /** drei kleine Aufgaben für heute */ tage: { bis: number; aufgaben: Wochenziel[]; alle?: true } | null; saison: { punkte: Partial<Record<Saison, number>>; geholt: Partial<Record<Saison, number>> };

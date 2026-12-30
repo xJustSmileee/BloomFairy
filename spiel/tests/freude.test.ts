@@ -1,6 +1,6 @@
 // Geschenke, Glücksrad, Truhen, Erfolge, Mine, Botin
 import { describe, expect, it } from 'vitest';
-import { BESUCH, BOTIN, ERFOLG_LOHN, ERFOLGE, MARKT, MINE, RAD, SCHIFF, SCHOEN, TAG, WAREN, ZEITUNG, geschenke, type ErfolgArt } from '../src/regeln/daten';
+import { BESUCH, BOTIN, ERFOLG_LOHN, ERFOLGE, MARKT, MINE, RAD, SCHIFF, SCHOEN, TAG, WAREN, ZEITUNG, geschenke, radTag, type ErfolgArt } from '../src/regeln/daten';
 import { hat, type Stand } from '../src/regeln/kern';
 import { bestellbar } from '../src/regeln/teile/auftraege';
 import { erfolgeOffen } from '../src/regeln/teile/belohnungen';
@@ -8,12 +8,20 @@ import { besorgbar, botinMenge, botinPreis } from '../src/regeln/teile/helfer';
 import { gesund, grund, H, ja, reich, S, T } from './hilfe';
 const uhr = (s: Stand, t = T) => ja(s, { art: 'uhr' }, t).stand;
 describe('Belohnungen', () => {
-  it('Tagesgeschenk: einmal in 20 Stunden, auslassen schadet nicht', () => {
-    let s = reich(10), t = T; for (let i = 0; i < 9; i++) { const e = ja(s, { art: 'geschenkHolen' }, t), p = geschenke(10)[i % 7]; expect(e.muenzen).toBe(p.muenzen ?? 0); expect(e.splitter).toBe(p.splitter ?? 0); expect(Object.values(e.plus).reduce((a, b) => a + b!, 0)).toBe(p.material ?? 0); s = e.stand; expect(grund(s, { art: 'geschenkHolen' }, t + TAG * S - 1)).toBe('nichtFertig'); t += (TAG + i * 86400) * S; }
+  it('Tagesgeschenk: einmal in 20 Stunden, auslassen schadet nicht, beim siebten dreht sich das Rad', () => {
+    let s = reich(10), t = T; for (let i = 0; i < 9; i++) {
+      const e = ja(s, { art: 'geschenkHolen' }, t), p = geschenke(10)[i % 7], rad = radTag(i) ? RAD[e.stand.rad.feld].preis(10) : {}; expect(radTag(i)).toBe(i === 6);
+      if (!e.aufstieg.length) { expect(e.muenzen).toBe((p.muenzen ?? 0) + (rad.muenzen ?? 0)); expect(e.splitter).toBe((p.splitter ?? 0) + (rad.splitter ?? 0)); } expect(Object.values(e.plus).reduce((a, b) => a + b!, 0)).toBe((p.material ?? 0) + (rad.material ?? 0));
+      s = Object.assign(e.stand, { stufe: 10, ep: 0 }); expect(grund(s, { art: 'geschenkHolen' }, t + TAG * S - 1)).toBe('nichtFertig'); t += (TAG + i * 86400) * S;
+    }
   });
-  it('Glücksrad trifft alle Felder und passt zum Gewinn', () => {
-    const da = new Set<number>(); let s = reich(12), t = T; for (let i = 0; i < 300; i++) { const e = ja(s, { art: 'radDrehen' }, t); const p = RAD[e.stand.rad.feld].preis(s.stufe); if (!e.aufstieg.length) { expect(e.muenzen).toBe(p.muenzen ?? 0); expect(e.splitter).toBe(p.splitter ?? 0); } da.add(e.stand.rad.feld); s = e.stand; expect(grund(s, { art: 'radDrehen' }, t)).toBe('nichtFertig'); t += TAG * S; }
+  it('Glücksrad trifft alle Felder', () => {
+    const da = new Set<number>(); let s = reich(12), t = T; for (let i = 0; i < 300; i++) { s.geschenk.tag = 6; s = ja(s, { art: 'geschenkHolen' }, t).stand; da.add(s.rad.feld); t += TAG * S; }
     expect(da.size).toBe(8); expect(gesund(s)).toEqual([]);
+  });
+  it('sieben Geschenke bringen zusammen ungefähr so viel wie früher Geschenk und Rad einzeln', () => {
+    const gewicht = RAD.reduce((n, f) => n + f.chance, 0), summe = (k: 'muenzen' | 'splitter' | 'material') => geschenke(10).reduce((n, p) => n + (p[k] ?? 0), 0) + RAD.reduce((n, f) => n + (f.preis(10)[k] ?? 0) * f.chance, 0) / gewicht;
+    const muenzen = summe('muenzen') / (30 + 18 * 10); expect(muenzen).toBeGreaterThan(10); expect(muenzen).toBeLessThan(13); expect(summe('splitter')).toBeGreaterThan(14); expect(summe('splitter')).toBeLessThan(18); expect(summe('material')).toBeGreaterThan(8.5); expect(summe('material')).toBeLessThan(11);
   });
   it('Truhe erscheint, wird geöffnet, die nächste kommt später', () => { let s = uhr(reich(5), T + H); expect(s.truhe.ort).not.toBeNull(); s = ja(s, { art: 'truheOeffnen' }, T + H).stand; expect(s.truhe.ort).toBeNull(); expect(grund(s, { art: 'truheOeffnen' }, T + H)).toBe('ungueltig'); expect(uhr(s, T + 2.9 * H).truhe.ort).toBeNull(); expect(uhr(s, T + 7 * H).truhe.ort).not.toBeNull(); });
   it('Erfolge: jeder Stern genau einmal', () => {

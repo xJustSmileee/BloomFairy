@@ -3,7 +3,7 @@ import { FREUND, FREUNDE, FUNDORTE, FUNDSTUECK, KORB_FREUDE, PROJEKTE, TRAENKE, 
 import type { Regeln } from '../kontext';
 import { hat, herzen, type Stand } from '../stand';
 import { beschenke } from './belohnungen';
-export type DorfAktion = { art: 'schenken'; wer: number; ware: Ware } | { art: 'herzHolen'; wer: number } | { art: 'korbFuellen'; ware: Ware } | { art: 'projektFeiern' } | { art: 'reiheHolen'; reihe: Fundort } | { art: 'brauen'; trank: Trank };
+export type DorfAktion = { art: 'schenken'; wer: number; ware: Ware; trotz?: true } | { art: 'herzHolen'; wer: number } | { art: 'korbFuellen'; ware: Ware; trotz?: true } | { art: 'projektFeiern' } | { art: 'reiheHolen'; reihe: Fundort } | { art: 'brauen'; trank: Trank };
 /** das Projekt, an dem gerade gebaut wird, oder nichts, wenn alle fertig sind */
 export const projekt = (s: Stand): Projekt | undefined => PROJEKTE[s.dorf.fertig];
 export const korbVoll = (s: Stand, k: Projekt['koerbe'][number]) => eintraege(k.will).every(([w, n]) => (s.dorf.gegeben[w] ?? 0) >= n);
@@ -17,7 +17,7 @@ export const dorf: Regeln<DorfAktion> = {
   schenken(k, a) {
     const f = k.s.freunde[a.wer]; if (!f || !FREUNDE[a.wer] || !Object.hasOwn(WAREN, a.ware) || WAREN[a.ware].ort === 'kiste' || !verkaeuflich(a.ware)) return 'ungueltig';
     if (k.s.stufe < FREUND.ab) return 'stufeZuNiedrig'; if (f.ab > k.jetzt) return 'nichtFertig';
-    const nein = k.raus({ [a.ware]: 1 }); if (nein) return nein;
+    const nein = k.hergeben({ [a.ware]: 1 }, a.trotz); if (nein) return nein;
     f.ab = k.jetzt + FREUND.pause * 1000; k.freundlich(a.wer, FREUNDE[a.wer].liebt.includes(a.ware) ? FREUND.liebling : FREUND.geschenk); k.lerne(5 + epFuer(a.ware)); k.zaehle('verschenkt');
   },
   herzHolen(k, a) {
@@ -28,7 +28,7 @@ export const dorf: Regeln<DorfAktion> = {
     const p = projekt(k.s), korb = p?.koerbe.find((q) => Object.hasOwn(q.will, a.ware)); if (!p || !korb) return 'ungueltig'; if (p.ab > k.s.stufe) return 'stufeZuNiedrig';
     const g = k.s.dorf.gegeben, rest = korb.will[a.ware]! - (g[a.ware] ?? 0); if (rest <= 0) return 'belegt';
     const n = Math.min(rest, hat(k.s, a.ware)); if (!n) return { grund: 'fehlt', fehlt: { [a.ware]: rest } };
-    k.raus({ [a.ware]: n }); g[a.ware] = (g[a.ware] ?? 0) + n; k.lerne(Math.ceil(epFuer(a.ware) * n * .7));
+    const nein = k.hergeben({ [a.ware]: n }, a.trotz); if (nein) return nein; g[a.ware] = (g[a.ware] ?? 0) + n; k.lerne(Math.ceil(epFuer(a.ware) * n * .7));
     if (korbVoll(k.s, korb)) { beschenke(k, korbLohn(k.s.stufe)); k.freundlich(p.wer, KORB_FREUDE); k.zaehle('koerbe'); }
   },
   projektFeiern(k) {

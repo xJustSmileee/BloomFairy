@@ -3,7 +3,7 @@ import { MATERIAL, SCHIFF, WAREN, epFuer, type Menge, type Ware } from '../daten
 import { waehle, zufall, type Regeln, type Uhr } from '../kontext';
 import type { Kiste, Schiff, Stand } from '../stand';
 import { bestellbar, hoechstens } from './auftraege';
-export type SchiffAktion = { art: 'kisteFuellen'; i: number } | { art: 'schiffAblegen' };
+export type SchiffAktion = { art: 'kisteFuellen'; i: number; trotz?: true } | { art: 'schiffAblegen' };
 export const kisteLohn = (q: Kiste) => Math.round(WAREN[q.ware].wert * q.menge * SCHIFF.kiste);
 export const schiffBonus = (f: Schiff) => Math.round(f.kisten.reduce((n, q) => n + WAREN[q.ware].wert * q.menge, 0) * SCHIFF.bonus);
 export const amSteg = (s: Stand, jetzt: number) => !!s.schiff && s.schiff.ab <= jetzt && s.schiff.bis > jetzt;
@@ -15,7 +15,7 @@ function neuesSchiff(s: Stand, ab: number): Schiff {
 export const schiff: Regeln<SchiffAktion> = {
   kisteFuellen(k, a) {
     const q = amSteg(k.s, k.jetzt) ? k.s.schiff!.kisten[a.i] : undefined; if (!q) return 'ungueltig'; if (q.voll) return 'belegt';
-    const nein = k.raus({ [q.ware]: q.menge }); if (nein) return nein; q.voll = true;
+    const nein = k.hergeben({ [q.ware]: q.menge }, a.trotz); if (nein) return nein; q.voll = true;
     k.verdiene(kisteLohn(q)); k.lerne(Math.round(epFuer(q.ware) * q.menge * .7)); k.zaehle('kisten'); k.fund('himmel', 'kiste');
   },
   schiffAblegen(k) {
