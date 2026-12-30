@@ -1,6 +1,6 @@
 # Grafikliste
 
-Seit dem 30.12.2026 ist alles gemalt und im Spiel. Die Einträge unten bleiben als Vorbild für neue Bilder stehen.
+Seit dem 30.12.2026 ist alles gemalt und im Spiel, nur die Bilder für Lindenwinkel ganz unten sind noch Platzhalter. Die übrigen Einträge unten bleiben als Vorbild für neue Bilder stehen.
 Bei jedem Bild `files/stilvorlage.png` nur als Stilvorbild und `grafik/muehle2/muehle2_gemalt_v2.png` als fertiges Gebäude mit hochladen. Die Kennung im Spiel bleibt gleich, nur die Datei wird getauscht.
 
 ## 1. Waren und Münze
@@ -1645,4 +1645,93 @@ Kennung: `fund_berg`, Vorlage: `grafik/platzhalter/fund_berg.png`
 PICTURE 104, name it fund_berg.png. I attached a simple 3D blockout from my game. Paint over it so that it becomes finished, richly detailed artwork in the same style as all pictures before. KEEP the camera angle, the position, the size and the outline: isometric 2:1 view without perspective, vertical lines stay vertical. NO plinth, no base plate: it stands directly on the ground, with a few single stones and small tufts of grass at the foot. Same picture size as my blockout, transparent background, no lawn, no shadow on the ground. Many small loving details that tell a story.
 THE OBJECT: a nest of branches with a big violet dragon egg with golden dots, covering 1 x 1 tile.
 DETAILS TO ADD: light blue and pink crystals, a tiny crack with warm light, soft moss
+```
+
+## 143. Lindenwinkel: Teehaus
+Kennung: `teehaus`, Vorlage: `grafik/platzhalter/teehaus.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a cosy fairy-tale tea house whose roof is a huge round tea pot with spout and handle, covering 3 x 3 tiles
+DETAILS TO ADD: steam curling from the spout, tiny porcelain flowers painted on the roof, a bay window with cups, a small round table with a lace cloth, a kettle on a hook, tea herbs drying under the eaves, a cat asleep on the window sill
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 144. Lindenwinkel: Blütenstube
+Kennung: `bluetenstube`, Vorlage: `grafik/platzhalter/bluetenstube.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a small fairy-tale flower shop whose roof is one big violet blossom, covering 3 x 3 tiles
+DETAILS TO ADD: overlapping petals with fine veins, a golden blossom centre with a bee, buckets of cut flowers, lavender bundles, candles in the window, a watering can, a tiny wooden ladder with pots, ribbons on a nail
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 145. Lindenwinkel: Haltestelle
+Kennung: `haltestelle`, Vorlage: `grafik/platzhalter/haltestelle.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a small open coach stop with a leafy green roof and a round sign with a hare head, covering 2 x 1 tiles
+DETAILS TO ADD: moss and tiny flowers on the roof, a bench with a cushion, two old suitcases, a lantern, a flower pot, a forgotten umbrella
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 146. Lindenwinkel: Hasenkutsche
+Kennung: `kutsche, kutsche_h, kutsche_kaputt`, Vorlage: `grafik/platzhalter/kutsche.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a round little fairy-tale coach drawn by two big meadow hares with red scarves, seen from the front
+DETAILS TO ADD: carved wood, a violet cloth roof with small golden bells, a heart on the door, a lantern, luggage at the back, soft fur, alert ears
+Afterwards paint the same coach from behind (blockout kutsche_h.png) and once broken without hares: one wheel off, leaning, overgrown with grass and flowers (blockout kutsche_kaputt.png).
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 147. Lindenwinkel: Stammgäste
+Kennung: `besucher_7 bis besucher_10, je _geht, _h, _h_geht`, Vorlage: `grafik/platzhalter/besucher_7.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint four fairy-tale village guests, one per row, four poses per row, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: row 1: a cheerful man with dark hair, a small moustache, a green cap, an orange coat and house slippers, carrying a parcel; row 2: a young post woman with red hair, a red cap, a light blue dress and a letter bag; row 3: an elegant grey-haired gentleman with a black top hat, a violet coat and a very large curled moustache; row 4: a gentle teacher with a bun, a green dress, round glasses and tiny glass bottles with rain drops on her belt.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Front view and back view of the same person, walking pose and standing pose, looking to the right. Same proportions as the other people of my game: big head, small body, friendly face.
+No text, no letters, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
+```
+
+## 148. Lindenwinkel: Wohnhäuser
+Kennung: `wohnhaus_1 bis wohnhaus_3`, Vorlage: `grafik/platzhalter/wohnhaus_1.png`
+
+```
+I attached three images. Image 1 is a simple 3D blockout for my game. Image 2 is a finished building from the same game. Image 3 is my style sheet.
+Paint over image 1 so that it becomes finished, richly detailed artwork that looks as if it was painted together with image 2.
+KEEP FROM IMAGE 1: camera angle, position, size and outline. Isometric 2:1 view without perspective: vertical lines stay vertical, edges running to the right side fall or rise by exactly 26.6 degrees. No plinth and no base plate, the object stands directly on the ground.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+THE OBJECT: a very small quiet fairy-tale cottage covering 2 x 2 tiles
+DETAILS TO ADD: crooked chimney, ivy, a round window with a curtain, a wood pile, a milk can, a washing line with tiny socks
+Paint all three cottages with different roofs and different little stories (blockouts wohnhaus_1.png to wohnhaus_3.png).
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Same picture size as image 1.
+```
+
+## 149. Lindenwinkel: Zeichen
+Kennung: `s_ansehen, s_kutsche, s_gaestebuch`, Vorlage: `grafik/platzhalter/s_ansehen.png`
+
+```
+I attached two images. Image 1 is a finished building from my game, image 2 is my style sheet.
+Paint three small game icons, all in exactly the same style, size and light, neatly separated in a grid with plenty of empty space between them: a golden star with a pink linden blossom in its centre, a friendly brown hare head with a red scarf, a thick violet guest book with a golden heart and a ribbon.
+STYLE: hand-painted storybook look with smooth soft shading and clean, slightly darker coloured outlines; rounded, chunky, friendly shapes; light from the top left; rich violet, warm wood, cream stone and gold, fresh green leaves. Do not copy any object from the style sheet, only the style.
+Each icon must be readable at 40 pixels: big simple shape, few details, strong contrast.
+No text, no letters, no people, no ground, no grass around it, no shadow on the ground, no glow. PNG with real transparency: the background pixels must be fully transparent (alpha 0). Check the file before you deliver it. Square picture.
 ```

@@ -47,7 +47,8 @@ Technik: eine Liste mit Bedingungen, nicht 24 einzelne Programme. Kurze Szenen a
 
 Vor dem Bauen prüfen: Liegt das Ruderboot nahe genug an Bauland für eine Laterne?
 
-## Säule 2: Zauberpflanzen züchten
+## Säule 2: Zauberpflanzen züchten (verworfen)
+Der Nutzer am 2026-12-30: weicht zu stark vom klassischen Farmspiel ab. Stattdessen das Dorf zum Hinfahren, Plan in `DORFPLAN.md`.
 Ab Level 25 bis 30 zwei Samen kreuzen, zum Beispiel Mondlavendel oder Regenbogenmöhre. Zwölf Sorten zu entdecken, ein Zuchtbuch gibt Hinweise, passende Paare klappen immer. Die schönsten erst nach Level 36, damit dort wieder Neues kommt.
 
 ## Säule 3: Freunde, die sich erinnern
@@ -66,5 +67,5 @@ Nach dem fünften Herz reden sie weiter: über Wetter, Jahreszeit, das Haustier,
 ## Reihenfolge
 1. Sechs Wunder für die erste Woche mit Buch, dann vom Nutzer spielen lassen.
 2. Aufräumen und Bequemes.
-3. Zauberpflanzen.
+3. Das Dorf zum Hinfahren (`DORFPLAN.md`), statt der Zauberpflanzen.
 4. Die übrigen 18 Wunder und die Sätze der Freunde.

@@ -1,6 +1,6 @@
 // Spielstände lesen. Ältere Fassungen werden Schritt für Schritt auf den neuesten Aufbau gebracht, nie weggeworfen.
-import { neuerStand, VERSION } from './anfang';
-import { ANFANG, AUFGABEN, BESUCHER, ERFOLGE, FISCHE, FREUND, FREUNDE, FUNDORTE, FUND_TEXTE, LAND, MARKT, PFLANZEN, PRODUKTE, PROJEKTE, RAD, SAISON, SCHLANGE, STUFE_MAX, TRAENKE, TRANK_VOLL, TRUHE, WAREN, WUNDER, objekt, verkaeuflich, type Menge, type Produkt, type Trank } from './daten';
+import { neuerOrt, neuerStand, VERSION } from './anfang';
+import { ANFANG, ANSEHEN, AUFGABEN, BEGEGNUNGEN, BESUCHER, ERFOLGE, FISCHE, FREUND, FREUNDE, FUNDORTE, FUND_TEXTE, GAST_NAMEN, LAEDEN, LAND, MARKT, ORT_PLATZ, PFLANZEN, PRODUKTE, PROJEKTE, RAD, SAISON, SCHLANGE, STUFE_MAX, TRAENKE, TRANK_VOLL, TRUHE, WAREN, WUNDER, objekt, verkaeuflich, type Menge, type Produkt, type Trank } from './daten';
 import { freierPlatz, neuesDing, type Arbeit, type Auftrag, type Beet, type Stand, type Zeit } from './stand';
 import { lohnEp } from './teile/auftraege';
 
@@ -47,6 +47,8 @@ const SCHRITTE: Record<number, (s: Roh, jetzt: number) => Roh> = {
   10: (s: Roh) => ({ ...s, version: 11, wunder: {} }),
   // 11 -> 12: Glücksrad und Tagesgeschenk sind eins, war eines davon schon bereit, bleibt es das. Dazu geschützte Lieblingswaren.
   11: (s: Roh) => ({ ...s, version: 12, schutz: [], rad: { feld: s.rad?.feld ?? 0 }, geschenk: { ...s.geschenk, ab: Math.min(Number(s.geschenk?.ab) || 0, Number(s.rad?.ab) || 0) } }),
+  // 12 -> 13: Lindenwinkel zum Hinfahren
+  12: (s: Roh) => ({ ...s, version: 13, ort: neuerOrt() }),
 };
 /** Einzelne kaputte Stellen werden repariert, damit eine Farm nie ganz verloren geht: Unbekanntes fällt weg, krumme Zahlen werden gerade. */
 function heilen(s: Stand): Stand {
@@ -72,6 +74,13 @@ function heilen(s: Stand): Stand {
   s.dorf = { fertig: Math.min(PROJEKTE.length, heil(s.dorf.fertig)), gegeben: paar(s.dorf.gegeben, (w) => Object.hasOwn(WAREN, w)) }; s.staub = heil(s.staub); s.traenke = paar(s.traenke, (t) => Object.hasOwn(TRAENKE, t)); for (const t of Object.keys(s.traenke) as Trank[]) if (!(s.traenke[t] = Math.min(TRAENKE[t].male * TRANK_VOLL, s.traenke[t]!))) delete s.traenke[t];
   s.sammlung = { buch: paar(s.sammlung.buch, (d) => Object.hasOwn(FUND_TEXTE, d)), geholt: Object.fromEntries(Object.keys(objekteIn(s.sammlung.geholt) ? s.sammlung.geholt : {}).filter((r) => Object.hasOwn(FUNDORTE, r)).map((r) => [r, 1])) }; for (const d of Object.keys(s.sammlung.buch)) if (!s.sammlung.buch[d]) delete s.sammlung.buch[d];
   s.wunder = Object.fromEntries(Object.entries(s.wunder).filter(([w, q]) => Object.hasOwn(WUNDER, w) && zahl(q?.ab)));
+  const o = s.ort as Roh, gast = (i: string) => !!GAST_NAMEN[Number(i)], wunschGut = (w: Roh) => ware(w) && Object.hasOwn(LAEDEN, w.laden) && zahl(w.preis) && (w.bis === undefined || zahl(w.bis));
+  s.ort = {
+    flott: o.flott === true, ab: heil(o.ab), stufe: Math.min(ANSEHEN.length, heil(o.stufe, 1)), punkte: heil(o.punkte), platz: [...new Set((Array.isArray(o.platz) ? o.platz : []) as number[])].filter((i) => Number.isInteger(i) && i >= 0 && i < ORT_PLATZ), pakete: heil(o.pakete),
+    laeden: { ...Object.fromEntries(Object.keys(objekteIn(o.laeden) ? o.laeden : {}).filter((l) => Object.hasOwn(LAEDEN, l)).map((l) => [l, 1])), ...(o.flott === true && { teehaus: 1 }) }, besuche: paar(o.besuche, gast), gehoert: paar(o.gehoert, gast),
+    gaeste: (Array.isArray(o.gaeste) ? o.gaeste : []).filter((g: Roh, i: number, l: Roh[]) => objekteIn(g) && zahl(g.nr) && zahl(g.ab) && gast(g.wer) && l.findIndex((q) => q?.wer === g.wer) === i && Array.isArray(g.wunsch) && g.wunsch.length > 0 && g.wunsch.every(wunschGut)),
+    treffen: Object.fromEntries(Object.entries(objekteIn(o.treffen) ? o.treffen : {}).filter(([b, q]) => Object.hasOwn(BEGEGNUNGEN, b) && zahl((q as Roh)?.ab))) as Stand['ort']['treffen'],
+  };
   const e = s.see; e.koeder = heil(e.koeder); e.ab = heil(e.ab); if (e.haken && !(Object.hasOwn(FISCHE, e.haken.fisch) && zahl(e.haken.cm))) e.haken = null; e.buch = Object.fromEntries(Object.entries(e.buch).filter(([f, q]) => Object.hasOwn(FISCHE, f) && zahl(q?.n) && zahl(q?.cm)));
   return s;
 }

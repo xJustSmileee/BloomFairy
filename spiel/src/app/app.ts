@@ -9,7 +9,7 @@ let frage: Frage | null = null, dann: (() => void) | null = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); frage = e as Frage; dann?.(); dann = null; });
 export const kannFragen = () => !!frage;
 export async function installieren() { const f = frage; frage = null; await f?.prompt(); }
-const gezeigt = () => { try { return localStorage.getItem(ort + '.app') !== null; } catch { return true; } };
+const gezeigt = () => { if (ort.endsWith('.dorf')) return true; try { return localStorage.getItem(ort + '.app') !== null; } catch { return true; } };
 /** einmal beim ersten Start auf dem Handy, bevor das Spielen losgeht: die App hat ihren eigenen Spielstand */
 export function beimStart(zeigen: () => void) {
   if (alsApp() || gezeigt()) return;

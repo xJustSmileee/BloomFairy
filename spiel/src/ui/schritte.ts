@@ -58,6 +58,7 @@ export const KENNT_SICH_AUS = 4;
 export const NEUES: Record<number, { text: string; knopf: string }> = {
   3: { text: 'Hier triffst du deine Freunde im Dorf. Bring ihnen etwas mit!', knopf: '#dorfknopf' }, 6: { text: 'Hier gibt es ab jetzt jeden Morgen drei kleine Aufgaben.', knopf: '#freude' }, 8: { text: 'Im Dorf kannst du jetzt Zaubertränke brauen.', knopf: '#dorfknopf' },
   4: { text: 'Hier warten ab jetzt deine fünf Wochenaufgaben.', knopf: '#freude' }, 5: { text: 'Mondkühe! Ihren Stall findest du im Laden.', knopf: '#laden' }, 7: { text: 'Im Laden wartet dein eigener Marktstand.', knopf: '#laden' },
+  34: { text: 'An der Straße steht eine alte Hasenkutsche. Sie fuhr früher nach Lindenwinkel!', knopf: '#dorfknopf' },
   10: { text: 'Botin Fenja sucht ein Baumhaus. Schau in den Laden!', knopf: '#laden' }, 14: { text: 'Im Laden findest du jetzt die Kristallmine.', knopf: '#laden' } };
 /** Neue Tiere und noch nie ihr Futter gemacht: zeigen, wo es herkommt. Hilft auch lange nach der Einführung. */
 export function futterTipp(s: Stand): { text: string; ziel: Ziel; id: string } | null {

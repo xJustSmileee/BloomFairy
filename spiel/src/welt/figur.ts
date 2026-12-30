@@ -1,7 +1,7 @@
 // Figuren und Blasen am Rand der Farm: Besucher, Karren, Botin.
 import { G, gib, holen, type Bild } from './grafik';
 import { bild } from './karte';
-import type { Farm } from './szene';
+import type { Buehne } from './buehne';
 /** alles am Rand liegt vor der Farm, weiter vorn ist höher */
 export const randTiefe = (y: number) => 30000 + (y + 2000) * .01;
 /** fertig = golden mit Haken: Hier kann man etwas abholen. Sonst weiß: ein Wunsch oder Hinweis. unten = so tief darf die Blase rutschen, wenn das Dach nicht im Bild ist. */
@@ -9,7 +9,7 @@ export interface BlasenArt { fertig?: boolean; zahl?: number; unten?: number; nr
 /** Blase mit einer Ware darin. Liegt vor allen Gebäuden und bleibt aus jeder Entfernung gut lesbar. */
 export class Blase {
   private teile?: { dunkel: Bild; hell: Bild; b: Bild; s: Bild; haken: Bild; zahl: Bild; n: Phaser.GameObjects.Text; schein: Phaser.GameObjects.Image }; private ware = ''; private fertig = false; private zahl = 0; private seit = 0; private glanz = -9999; private breit = 0;
-  constructor(private farm: Farm) {}
+  constructor(private farm: Buehne) {}
   private bauen() {
     const f = this.farm, neu = (n: string) => gib(f.add.image(0, 0, 'leer'), n);
     return { schein: f.add.image(0, 0, 'schein').setBlendMode('ADD').setTint(0xffd76a).setVisible(false), dunkel: neu('blase').setTintFill(0x3a2410).setAlpha(.38), hell: neu('blase').setTintFill(0xffffff), b: neu('blase'), s: neu('blase'), haken: neu('haken'), zahl: neu('zahl'), n: f.add.text(0, 0, '', { fontFamily: getComputedStyle(document.body).fontFamily, fontSize: '56px', fontStyle: '800', color: '#fff3d5' }).setOrigin(.5) };
@@ -44,7 +44,7 @@ export class Blase {
 /** läuft über Wegpunkte. name = Bild von vorn, name_h = Bild von hinten, dazu _geht = mitten im Schritt */
 export class Figur {
   im: Bild; private schatten: Bild; private blase: Blase; private t = Math.random() * 6; private bildName = ''; private ziele: [number, number][] = []; private blick: [number, number] = [0, -1]; private lief = false;
-  constructor(private farm: Farm, private name: string, public x: number, public y: number, private mass = 1, private tempo = .0013, private tiefe?: () => number) {
+  constructor(private farm: Buehne, private name: string, public x: number, public y: number, private mass = 1, private tempo = .0013, private tiefe?: () => number) {
     this.im = farm.add.image(0, 0, 'leer'); this.schatten = farm.add.image(0, 0, 'schatten').setAlpha(.8).setScale(.34 * mass); this.blase = new Blase(farm); this.schau(0, -1); for (const n of [name + '_h', name + '_geht', name + '_h_geht']) if (G[n]) holen(farm, n, () => {});
   }
   /** Blickrichtung in Feldern. Es gibt nur zwei Bilder, gespiegelt werden daraus vier. */
@@ -52,6 +52,7 @@ export class Figur {
     const quer = Math.abs(dx) >= Math.abs(dy), hinten = quer ? dx < 0 : dy > 0, b = hinten && G[this.name + '_h'] ? this.name + '_h' : this.name, n = schritt && G[b + '_geht'] && this.farm.textures.exists(b + '_geht') ? b + '_geht' : b, spiegel = quer ? dx < 0 : dy < 0;
     if (this.bildName !== n + spiegel) { this.bildName = n + spiegel; gib(this.im, n, this.mass, spiegel); }
   }
+  trifftBlase(x: number, y: number) { return this.blase.trifft(x, y); }
   geh(...z: [number, number][]) { this.ziele = z; }
   get steht() { return !this.ziele.length; }
   schritt(zeit: number, dt: number, ware = '') {

@@ -4,7 +4,7 @@ import { wahl } from '../einstellungen';
 import { klang } from '../klang';
 import { objekt } from '../regeln/daten';
 import { spiel } from '../spiel';
-import type { Farm } from './szene';
+import type { Buehne } from './buehne';
 import { bild, mitte, wuerfel } from './karte';
 import { Schnee } from './schnee';
 type Im = Phaser.GameObjects.Image;
@@ -17,11 +17,15 @@ const HIMMEL: [number, number, number][] = [[0, 0xfff0dc, 0], [.05, 0xffffff, 0]
 const misch = (a: number, b: number, t: number) => [16, 8, 0].reduce((n, s) => n | Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * t) << s, 0);
 const BLATT: Record<Jahreszeit, { bild: string; farben: number[]; n: number }> = { fruehling: { bild: 'blatt', farben: [0xffc4dd, 0xffe3ef, 0xffb0cf], n: 14 }, sommer: { bild: 'punkt', farben: [0xfffbe0, 0xffffff], n: 10 }, herbst: { bild: 'blatt', farben: [0xf08a2c, 0xd9542b, 0xf2c13a], n: 16 }, winter: { bild: 'punkt', farben: [0xffffff], n: 0 } };
 interface Teil { im: Im; x: number; y: number; v: number; w: number; farbe: number }
+/** so weit wurde die Uhr vorgedreht. Farm und Dorf haben dieselbe Uhrzeit und dasselbe Wetter. */
+let vor = 0; const saat = Math.floor(Math.random() * 1e6);
+/** andere Bühne als die Farm: wo dort Schmetterlinge fliegen und Lichter leuchten [x, y, Größe, Kraft] */
+export interface Gegend { ort(): { x: number; y: number }; lichter(): [number, number, number, number][] }
 export class Leben {
-  /** so weit wurde die Uhr der Farm vorgedreht */ private vor = 0; private eile: { bis: number; tempo: number } | null = null;
+   private eile: { bis: number; tempo: number } | null = null;
   dunkel = 0; /** 'sonne', 'wolken' oder 'regen' */ wetter: 'sonne' | 'wolken' | 'regen' = 'sonne'; zeit: Jahreszeit = jahreszeit(); /** nur zum Prüfen */ fest: { tag?: number; wetter?: Leben['wetter'] } = {};
-  private nacht: Im; private lichter: { im: Im; stark: number; w: number }[] = []; private regen: Teil[] = []; private blaetter: Teil[] = []; private schatten: Im[] = []; private falter: { im: Im; x: number; y: number; zx: number; zy: number; t: number }[] = []; private gluehen: Im[] = []; private nass = 0; private schnee?: Schnee; private wolkig = 0; private saat = Math.floor(Math.random() * 1e6);
-  constructor(private farm: Farm) {
+  private nacht: Im; private lichter: { im: Im; stark: number; w: number }[] = []; private regen: Teil[] = []; private blaetter: Teil[] = []; private schatten: Im[] = []; private falter: { im: Im; x: number; y: number; zx: number; zy: number; t: number }[] = []; private gluehen: Im[] = []; private nass = 0; private schnee?: Schnee; private wolkig = 0;
+  constructor(private farm: Buehne, private gegend?: Gegend) {
     this.malen('weiss', 4, 4, (c) => { c.fillStyle = '#fff'; c.fillRect(0, 0, 4, 4); });
     this.malen('schein', 128, 128, (c) => { const g = c.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,214,130,1)'); g.addColorStop(.35, 'rgba(255,178,84,.42)'); g.addColorStop(1, 'rgba(255,150,60,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
     this.malen('tropfen', 4, 34, (c) => { const g = c.createLinearGradient(0, 0, 0, 34); g.addColorStop(0, 'rgba(220,240,255,0)'); g.addColorStop(1, 'rgba(225,243,255,.95)'); c.fillStyle = g; c.fillRect(.8, 0, 2.4, 34); });
@@ -35,27 +39,27 @@ export class Leben {
     if (this.zeit !== 'winter') for (const f of [0xffb7dd, 0xfff08a, 0xa9d8ff, 0xffffff]) { const p = this.ort(); this.falter.push({ im: a.image(p.x, p.y, 'falter').setDepth(37000).setTint(f), x: p.x, y: p.y, zx: p.x, zy: p.y, t: Math.random() * 9 }); }
     for (let i = 0; i < 16; i++) { const p = this.ort(); this.gluehen.push(a.image(p.x, p.y, 'punkt').setDepth(39600).setTint(0xe8ff8a).setBlendMode('ADD').setVisible(false).setData('p', p)); }
   }
-  private malen(n: string, b: number, h: number, f: (c: CanvasRenderingContext2D) => void) { const t = this.farm.textures.createCanvas(n, b, h); if (t) { f(t.context); t.refresh(); } }
+  private malen(n: string, b: number, h: number, f: (c: CanvasRenderingContext2D) => void) { if (this.farm.textures.exists(n)) return; const t = this.farm.textures.createCanvas(n, b, h); if (t) { f(t.context); t.refresh(); } }
   /** irgendwo auf dem eigenen Land */
-  private ort() { const l = spiel.stand.land, [i, j] = l[Math.floor(Math.random() * l.length)].split(',').map(Number), p = bild((i + Math.random()) * 6, (j + Math.random()) * 6); return { x: p.x, y: p.y - 26 }; }
+  private ort() { if (this.gegend) return this.gegend.ort(); const l = spiel.stand.land, [i, j] = l[Math.floor(Math.random() * l.length)].split(',').map(Number), p = bild((i + Math.random()) * 6, (j + Math.random()) * 6); return { x: p.x, y: p.y - 26 }; }
   /** Fenster und Laternen leuchten. Wird aufgerufen, wenn sich auf der Farm etwas ändert. */
   leuchten() {
     const l: [number, number, number, number][] = [];
-    for (const d of spiel.stand.dinge) {
+    if (this.gegend) l.push(...this.gegend.lichter()); else for (const d of spiel.stand.dinge) {
       if (d.bau) continue; const o = objekt(d.typ), m = mitte(d);
       if (d.typ === 'laterne') l.push([m.x, m.y - 52, 2, .95]); else if (d.typ === 'pilze') l.push([m.x, m.y - 26, 1.4, .5]); else if (d.typ === 'pavillon' || d.typ === 'ballon') l.push([m.x, m.y - 46, 2.6, .6]);
       else if (o?.gruppe === 'werk' || (o?.gruppe === 'haus' && o.b > 1)) l.push([m.x, m.y - 26, 3.1, .42]); else if (o?.gruppe === 'gehege') l.push([m.x, m.y - 64, 2.8, .34]);
     }
-    const s = bild(30.4, -.5); l.push([s.x, s.y - 52, 2, .95]);
+    if (!this.gegend) { const s = bild(30.4, -.5); l.push([s.x, s.y - 52, 2, .95]); }
     while (this.lichter.length > l.length) this.lichter.pop()!.im.destroy();
     l.forEach(([x, y, g, k], i) => { const q = this.lichter[i] ??= { im: this.farm.add.image(0, 0, 'schein').setBlendMode('ADD').setDepth(39100).setVisible(false), stark: 0, w: i * 1.7 }; q.im.setPosition(x, y).setScale(g); q.stark = k; });
   }
   /** Der Abend oder der Morgen kommt sanft in wenigen Sekunden herbei */
   zurZeit(wann: 'tag' | 'nacht') { const t = this.uhr(), weit = ((wann === 'nacht' ? .76 : .06) - t + 1) % 1; this.eile = { bis: weit, tempo: weit / 7 }; }
-  private uhr() { return this.fest.tag ?? (performance.now() / TAG + .02 + this.vor) % 1; }
-  private welches(): Leben['wetter'] { if (this.fest.wetter) return this.fest.wetter; if (!wahl.wetter) return 'sonne'; const r = wuerfel(this.saat + Math.floor(performance.now() / SCHLITZ) * 31)(); return performance.now() < SCHLITZ / 2 || r < .56 ? 'sonne' : r < .8 ? 'wolken' : 'regen'; }
+  private uhr() { return this.fest.tag ?? (performance.now() / TAG + .02 + vor) % 1; }
+  private welches(): Leben['wetter'] { if (this.fest.wetter) return this.fest.wetter; if (!wahl.wetter) return 'sonne'; const r = wuerfel(saat + Math.floor(performance.now() / SCHLITZ) * 31)(); return performance.now() < SCHLITZ / 2 || r < .56 ? 'sonne' : r < .8 ? 'wolken' : 'regen'; }
   schritt(zeit: number, dt: number) {
-    const k = this.farm.kamera, z = k.zoom, b = innerWidth / z, h = innerHeight / z, x0 = k.x - b / 2, y0 = k.y - h / 2, s = dt / 1000, t = this.uhr(); if (this.eile) { const n = Math.min(this.eile.bis, this.eile.tempo * Math.min(s, .1)); this.vor += n; this.farm.wecken(); if ((this.eile.bis -= n) <= 0) this.eile = null; }
+    const k = this.farm.kamera, z = k.zoom, b = innerWidth / z, h = innerHeight / z, x0 = k.x - b / 2, y0 = k.y - h / 2, s = dt / 1000, t = this.uhr(); if (this.eile) { const n = Math.min(this.eile.bis, this.eile.tempo * Math.min(s, .1)); vor += n; this.farm.wecken(); if ((this.eile.bis -= n) <= 0) this.eile = null; }
     // Himmel
     let i = HIMMEL.findIndex((q) => q[0] > t); if (i < 1) i = HIMMEL.length - 1; const [ta, fa, da] = HIMMEL[i - 1], [tb, fb, db] = HIMMEL[i], m = wahl.nacht ? (t - ta) / (tb - ta) : 0; let farbe = wahl.nacht ? misch(fa, fb, m) : 0xffffff; this.dunkel = wahl.nacht ? da + (db - da) * m : 0;
     this.wetter = this.welches(); this.nass += Math.max(-s / 4, Math.min(s / 4, Number(this.wetter === 'regen') - this.nass)); this.wolkig += Math.max(-s / 5, Math.min(s / 5, Number(this.wetter !== 'sonne') - this.wolkig));

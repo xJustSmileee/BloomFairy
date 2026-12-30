@@ -1,7 +1,8 @@
 // Was am Rand der Farm lebt: Straße mit Schneckenkarren, Fluss mit Steg und Lieferschiff.
 import type Phaser from 'phaser';
-import { SCHIFF, SEE_REGELN } from '../regeln/daten';
+import { ORT, SCHIFF, SEE_REGELN } from '../regeln/daten';
 import { hat, type Stand } from '../regeln/kern';
+import { erfuellbar } from '../regeln/teile/ort';
 import { amSteg } from '../regeln/teile/schiff';
 import { spiel } from '../spiel';
 import { dauer } from '../ui/bausteine';
@@ -9,13 +10,14 @@ import { ui } from '../ui/ui';
 import { Blase, Figur, randTiefe } from './figur';
 import { gib, trifftBild, type Bild } from './grafik';
 import { bild, FLUSS, SEE, STRASSE, uferpflanzen } from './karte';
+import { hinfahren } from './reise';
 import { flussLegen, seeBewegen } from './wasser';
 import type { Farm } from './szene';
-const STEG = 31.5, /** hier kann eine Überraschungstruhe liegen */ TRUHEN = [[36.25, 9.2], [36.2, 11.4], [36.2, 1.7], [39.1, 2.4], [39, 10.2], [26.4, -.45], [28.6, -.5], [34.5, .3]], KARREN_Y = 1.4, FERN = 17, TOR = [3.6, 5.5, 7.4];
+const STEG = 31.5, /** hier kann eine Überraschungstruhe liegen */ TRUHEN = [[36.25, 9.2], [36.2, 11.4], [36.2, 1.7], [39.1, 2.4], [39, 10.2], [26.4, -.45], [28.6, -.5], [34.5, .3]], KARREN_Y = 1.4, FERN = 17, TOR = [3.6, 5.5, 7.4], KUTSCHE_Y = 12.6;
 /** Durchhängendes Seil zwischen zwei Punkten, mit dunklem Rand wie gemalt */
 const seil = (g: Phaser.GameObjects.Graphics, ax: number, ay: number, bx: number, by: number, durch: number) => { g.clear(); for (const [w, f] of [[4.2, 0x6b4a26], [2.4, 0xe6cb90]]) { g.lineStyle(w, f).beginPath().moveTo(ax, ay); for (let i = 1; i <= 10; i++) { const q = i / 10; g.lineTo(ax + (bx - ax) * q, ay + (by - ay) * q + Math.sin(q * Math.PI) * durch); } g.strokePath(); } };
 export class Rand {
-  private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private schiff: Bild; private schiffSpiegel: Bild; private bootSpiegel: Bild; private schiffBlase: Blase; private steg: Bild; private planke: Bild; private tau: Phaser.GameObjects.Graphics; private schiffX = 14; private halme: [Bild, Bild, number][] = []; private gaeste = new Map<number, { f: Figur; platz: number; geht: boolean }>(); private start = true; private truhe: Bild; private see: Bild; private seil: Phaser.GameObjects.Graphics; private boot: Bild; private ole: Bild; private oleBlase: Blase; private truheOrt: number | null = null;
+  private karren: Bild; private karrenSchatten: Bild; private karrenBlase: Blase; private kutsche: Bild; private standplatz: Bild; private kutscheBlase: Blase; private schiff: Bild; private schiffSpiegel: Bild; private bootSpiegel: Bild; private schiffBlase: Blase; private steg: Bild; private planke: Bild; private tau: Phaser.GameObjects.Graphics; private schiffX = 14; private halme: [Bild, Bild, number][] = []; private gaeste = new Map<number, { f: Figur; platz: number; geht: boolean }>(); private start = true; private truhe: Bild; private see: Bild; private seil: Phaser.GameObjects.Graphics; private boot: Bild; private ole: Bild; private oleBlase: Blase; private truheOrt: number | null = null;
   constructor(private farm: Farm) {
     for (let x = -3; x < 60; x += 6) { const p = bild(x, FLUSS); gib(farm.add.image(p.x, p.y, 'leer'), (x + 3) % 12 ? 'fluss_2' : 'fluss').setDepth(-4.5); }
     flussLegen(farm);
@@ -31,7 +33,7 @@ export class Rand {
     const m = bild(SEE.x, SEE.y), t = randTiefe(m.y - 80); this.see = seeBewegen(gib(farm.add.image(m.x, m.y, 'leer'), 'see').setDepth(t)); this.boot = gib(farm.add.image(m.x, m.y, 'leer'), 'ruderboot').setDepth(t + .1); this.bootSpiegel = gib(farm.add.image(m.x, m.y, 'leer'), 'ruderboot_s').setDepth(t + .05); this.seil = farm.add.graphics().setDepth(t + .2);
     this.ole = gib(farm.add.image(m.x - 40, m.y - 22, 'leer'), 'fischer', .95).setDepth(t + .3); this.oleBlase = new Blase(farm);
     this.truhe = gib(farm.add.image(0, 0, 'leer'), 'truhe', .8).setVisible(false);
-    this.karrenSchatten = farm.add.image(0, 0, 'schatten').setAlpha(.8).setScale(.95).setDepth(2); this.karren = farm.add.image(0, 0, 'leer'); this.karrenBlase = new Blase(farm);
+    this.karrenSchatten = farm.add.image(0, 0, 'schatten').setAlpha(.8).setScale(.95).setDepth(2); this.karren = farm.add.image(0, 0, 'leer'); this.karrenBlase = new Blase(farm); this.kutsche = this.fest('kutsche', STRASSE + 1, KUTSCHE_Y).setVisible(false); this.kutscheBlase = new Blase(farm); const sp = bild(STRASSE + .9, KUTSCHE_Y); this.standplatz = gib(farm.add.image(sp.x, sp.y, 'leer'), 'ladeplatz', .62).setDepth(-4.85).setVisible(false) as Bild;
     this.schiff = gib(farm.add.image(0, 0, 'leer'), 'schiff', 1); this.schiffSpiegel = gib(farm.add.image(0, 0, 'leer'), 'schiff_s').setDepth(-3.9); this.schiffBlase = new Blase(farm);
     if (spiel.stand.schiff && amSteg(spiel.stand, spiel.jetzt())) this.schiffX = STEG;
   }
@@ -54,6 +56,7 @@ export class Rand {
     for (const [nr, q] of this.gaeste) if (!q.geht && trifftBild(q.f.im, x, y)) { ui.besuch(nr); return true; }
     if (this.truhe.visible && trifftBild(this.truhe, x, y)) { const e = spiel.tu({ art: 'truheOeffnen' }), p = this.truhe; if (e.ok) { this.farm.funken(p.x, p.y - 20, 26); ui.gewinn(e, this.farm.kamera.schirm(p.x, p.y - 30)); ui.melden('Eine Überraschungstruhe! Was für ein Glück.'); } return true; }
     if ([this.ole, this.boot, this.see].some((b) => trifftBild(b, x, y))) { if (spiel.stand.stufe < SEE_REGELN.ab) ui.melden(`Ab Level ${SEE_REGELN.ab} kannst du hier mit Fischer Ole angeln.`); else ui.see(); return true; }
+    if (this.kutsche.visible && (this.kutscheBlase.trifft(x, y) || trifftBild(this.kutsche, x, y))) { hinfahren(); return true; }
     if (trifftBild(this.karren, x, y)) { this.karrenTipp(); return true; }
     if (trifftBild(this.schiff, x, y) || trifftBild(this.steg, x, y)) { this.schiffTipp(); return true; }
     return false;
@@ -71,6 +74,8 @@ export class Rand {
     this.besuch(s, zeit, dt);
     if (s.truhe.ort !== this.truheOrt) { this.truheOrt = s.truhe.ort; const o = TRUHEN[s.truhe.ort ?? -1]; this.truhe.setVisible(!!o); if (o) { const p = bild(o[0], o[1]); this.truhe.setPosition(p.x, p.y).setDepth(randTiefe(p.y)); } }
     if (this.truhe.visible) { const a = Math.max(0, Math.sin(zeit / 160)) * Number(zeit % 4200 < 1000), m = this.truhe.getData('my') as number; this.truhe.setScale(m * (1 - a * .04), m * (1 + a * .09)); if (zeit % 4200 < dt) this.farm.funken(this.truhe.x, this.truhe.y - 24, 4); }
+    const kp = bild(STRASSE + 1, KUTSCHE_Y), kn = s.ort.flott ? 'kutsche' : 'kutsche_kaputt', kz = s.ort.pakete + erfuellbar(s); if (s.stufe >= ORT.ab && this.kutsche.getData('name') !== kn) { gib(this.kutsche, kn, 1); this.kutsche.scaleX = -Math.abs(this.kutsche.scaleX); } this.kutsche.setVisible(s.stufe >= ORT.ab); this.standplatz.setVisible(s.stufe >= ORT.ab);
+    this.kutscheBlase.zeige(s.stufe < ORT.ab ? '' : !s.ort.flott ? 's_hammer' : kz ? 's_gaestebuch' : '', kp.x, kp.y - 142, zeit, { zahl: s.ort.flott ? kz : 0 });
     const b = bild(SEE.x, SEE.y), bx = b.x - 159 + Math.sin(zeit / 2100) * 2.5, by = b.y + 25 + Math.sin(zeit / 1300) * 1.5; this.boot.setPosition(bx, by).setRotation(Math.sin(zeit / 1500) * .02); this.bootSpiegel.setPosition(bx + Math.sin(zeit / 800) * .5, by);
     seil(this.seil, b.x - 101, b.y + 15, bx + 38, by - 5, 6);
     this.oleBlase.zeige(s.stufe >= SEE_REGELN.ab && s.see.koeder >= 5 ? 's_angel' : '', this.ole.x, this.ole.y - 100, zeit);

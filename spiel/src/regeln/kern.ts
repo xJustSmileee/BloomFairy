@@ -16,6 +16,7 @@ import { helfer, type HelferAktion } from './teile/helfer';
 import { land, type LandAktion } from './teile/land';
 import { lager, type LagerAktion } from './teile/lager';
 import { markt, zeitungUhr, type MarktAktion } from './teile/markt';
+import { ort, ortUhr, type OrtAktion } from './teile/ort';
 import { schiff, schiffUhr, type SchiffAktion } from './teile/schiff';
 import { tiere, type TierAktion } from './teile/tiere';
 import { werke, type WerkAktion } from './teile/werke';
@@ -25,9 +26,9 @@ export { neuerStand, VERSION } from './anfang';
 export { lesen, zeitHeilen } from './umwandeln';
 export type { Grund } from './kontext';
 
-export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | BesuchAktion | MarktAktion | FreudeAktion | HelferAktion | AufgabenAktion | AngelAktion | DorfAktion | WunderAktion | { art: 'uhr' };
-const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, ...besucher, ...markt, ...belohnungen, ...helfer, ...aufgaben, ...angeln, ...dorf, ...wunder, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
-const UHREN: Uhr[] = [tafelUhr, schiffUhr, besuchUhr, zeitungUhr, truheUhr, wocheUhr, tageUhr, koederUhr];
+export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | BesuchAktion | MarktAktion | FreudeAktion | HelferAktion | AufgabenAktion | AngelAktion | DorfAktion | WunderAktion | OrtAktion | { art: 'uhr' };
+const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, ...besucher, ...markt, ...belohnungen, ...helfer, ...aufgaben, ...angeln, ...dorf, ...wunder, ...ort, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
+const UHREN: Uhr[] = [tafelUhr, schiffUhr, besuchUhr, zeitungUhr, truheUhr, wocheUhr, tageUhr, koederUhr, ortUhr];
 /** true: von selbst ist etwas fällig, dann soll die Anzeige die Aktion „uhr“ schicken */
 export const uhrFaellig = (s: Stand, jetzt: number) => UHREN.some((u) => u.naechste(s, jetzt) <= jetzt);
 const uhrLauf = (k: Kontext) => { for (const u of UHREN) if (u.naechste(k.s, k.jetzt) <= k.jetzt) u.lauf(k); };

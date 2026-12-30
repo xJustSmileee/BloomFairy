@@ -6,15 +6,16 @@ export interface Grafik { anker: number[]; groesse: number[]; mass: number; sich
 export const G = liste as Record<string, Grafik>;
 export const datei = (n: string) => `grafik/${n}.webp`;
 const wartend = new Map<string, (() => void)[]>();
+/** Holt ein Bild und sagt Bescheid, wenn es da ist. Hängt an keiner Bühne: Farm und Dorf teilen sich die Bilder, auch wenn eine davon gerade ruht. */
 export function holen(s: Phaser.Scene, name: string, dann: () => void) {
-  if (s.textures.exists(name)) { dann(); return; }
+  const t = s.textures; if (t.exists(name)) { dann(); return; }
   const w = wartend.get(name); if (w) { w.push(dann); return; }
   wartend.set(name, [dann]);
   // Kam das Bild nicht an (schlechtes Netz), nach einer Pause noch einmal versuchen. Sonst bliebe hier für immer eine Lücke.
-  let versuch = 0; const fehlt = (f: { key: string }) => { if (f.key === name) setTimeout(() => { if (!s.textures.exists(name)) { s.load.image(name, datei(name)); if (!s.load.isLoading()) s.load.start(); } }, Math.min(20000, 1000 * 2 ** versuch++)); };
-  s.load.on('loaderror', fehlt);
-  s.load.once(`filecomplete-image-${name}`, () => { s.load.off('loaderror', fehlt); const l = wartend.get(name) ?? []; wartend.delete(name); for (const f of l) f(); });
-  s.load.image(name, datei(name)); if (!s.load.isLoading()) s.load.start();
+  let versuch = 0; const los = () => {
+    const im = new Image(); im.onerror = () => { setTimeout(los, Math.min(20000, 1000 * 2 ** versuch++)); };
+    im.onload = () => { if (!t.exists(name)) t.addImage(name, im); const l = wartend.get(name) ?? []; wartend.delete(name); for (const f of l) f(); }; im.src = datei(name);
+  }; los();
 }
 /** trifft der Finger wirklich gemalte Stellen? Durchsichtige Ecken lassen ihn durch. */
 export function trifftBild(im: Bild, x: number, y: number) {

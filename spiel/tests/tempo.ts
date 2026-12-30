@@ -1,14 +1,15 @@
 // Spieltempo messen: ein Spieler mit Fingern statt Zauberhand. Jeder Handgriff kostet Zeit, er spart auf neue Gebäude und legt das Handy auch mal weg.
-import { eintraege, HINDERNISSE, LAND, landPreis, MARKT, OBJEKTE, SCHLANGE, TIERE, verkaeuflich, WAREN, type Typ, type Ware } from '../src/regeln/daten';
+import { BEGEGNUNG_NAMEN, eintraege, HINDERNISSE, LADEN_NAMEN, LAEDEN, ORT, ORT_PLATZ, LAND, landPreis, MARKT, OBJEKTE, SCHLANGE, TIERE, verkaeuflich, WAREN, type Typ, type Ware } from '../src/regeln/daten';
 import { ausbauMaterial, belegt, fehlend, freierPlatz, gebaut, gehegePlatz, hat, neuerStand, objektVon, plaetze, platz, reicht, type Aktion, type Stand } from '../src/regeln/kern';
 import { anzahl, preis, splitterFuer } from '../src/regeln/teile/bauen';
 import { landFrei } from '../src/regeln/teile/land';
 import { materialPreis } from '../src/regeln/teile/lager';
 import { preisSpanne } from '../src/regeln/teile/markt';
+import { erfuellbar, ortFest, platzFrei, treffenDa, willErzaehlen } from '../src/regeln/teile/ort';
 import { Bot } from './bot';
 const MIN = 60_000, H = 3_600_000;
 /** Sekunden je Handgriff. Wischen geht schnell, in Fenstern dauert es länger. */
-const DAUER: Record<string, number> = { ernten: .5, saeen: .5, fuettern: .5, einsammeln: .5, pfluecken: 1, abholen: 1.5, herstellen: 2.5, liefern: 3, karrenLeeren: 1, kaufen: 6, uhr: 0 };
+const DAUER: Record<string, number> = { ernten: .5, saeen: .5, fuettern: .5, einsammeln: .5, pfluecken: 1, abholen: 1.5, herstellen: 2.5, liefern: 3, karrenLeeren: 1, kaufen: 6, uhr: 0, ortRaeumen: 1.5, gastGeben: 3, paketeHolen: 2, erzaehlen: 8, begegnen: 9 };
 /** Spielzeiten: Minuten beim ersten Mal, danach [Uhrzeit nach dem Start in Stunden, Minuten] an jedem Tag */
 export const ARTEN = {
   kurz: { erst: 15, tag: [[9, 6], [13, 6]] }, gemuetlich: { erst: 25, tag: [[3, 8], [8, 10], [12, 12]] }, fleissig: { erst: 45, tag: [[2, 12], [5, 12], [8, 15], [12, 20]] },
@@ -19,6 +20,17 @@ export class Mensch extends Bot {
   stufen: { stufe: number; aktiv: number; tag: number }[] = []; kauf: { typ: string; ab: number; aktiv: number; tag: number }[] = []; frei: Record<string, number> = {}; muenzVoll = 0; schritte = 0; je: Record<number, { ruhig: number; aktiv: number }> = {};
   constructor(s: Stand, start: number) { super(s, start); this.grenze = .7; this.null0 = start; this.stand(); }
   null0: number;
+  /** Besuche in Lindenwinkel: Tag, Sekunden, Münzen, erfüllte und offene Wünsche */ fahrten: { tag: number; s: number; muenzen: number; gab: number; offen: number; stufe: number }[] = []; dorfstufen: number[] = [];
+  /** einmal je Spielzeit ins Dorf, wenn sich die Fahrt lohnt */
+  insDorf() {
+    const s = () => this.s; if (!s().ort.flott) { if (s().stufe < ORT.ab || s().muenzen < ORT.kutsche * 1.2 || !this.v({ art: 'kutscheFlott' })) return; this.dorfstufen[1] = this.tag(); } this.v({ art: 'uhr' }); if (!erfuellbar(s()) && !s().ort.pakete && platzFrei(s())) return;
+    const ab = this.t, vor = s().muenzen; let gab = 0; this.zeit(5000);
+    for (let i = 0; i < ORT_PLATZ; i++) if (!s().ort.platz.includes(i)) this.v({ art: 'ortRaeumen', stelle: i });
+    if (s().ort.pakete) this.v({ art: 'paketeHolen' }); for (const b of BEGEGNUNG_NAMEN) if (!s().ort.treffen[b] && treffenDa(s(), b)) this.v({ art: 'begegnen', id: b });
+    for (const g of [...s().ort.gaeste]) { if (willErzaehlen(s(), g.wer)) this.v({ art: 'erzaehlen', wer: g.wer }); g.wunsch.forEach((w, i) => { if (!w.bis && hat(s(), w.ware) >= w.menge && this.v({ art: 'gastGeben', nr: g.nr, i })) gab++; }); }
+    const verdient = s().muenzen - vor; while (ortFest(s()) && this.v({ art: 'ortFeiern' })) this.dorfstufen[s().ort.stufe] = this.tag(); for (const l of LADEN_NAMEN) if (!s().ort.laeden[l] && s().ort.stufe >= LAEDEN[l].ab && s().muenzen > LAEDEN[l].preis * 1.2) this.v({ art: 'ladenOeffnen', laden: l });
+    this.zeit(3000); this.fahrten.push({ tag: this.tag(), s: (this.t - ab) / 1000, muenzen: verdient, gab, offen: s().ort.gaeste.reduce((n, g) => n + g.wunsch.filter((w) => !w.bis).length, 0), stufe: s().ort.stufe });
+  }
   tag() { return Math.floor((this.t - this.null0) / (24 * H)) + 1; }
   stand() { while (this.stufen.length < this.s.stufe) { const n = this.stufen.length + 1; this.stufen.push({ stufe: n, aktiv: this.aktiv, tag: this.tag() }); for (const [t, o] of Object.entries(OBJEKTE)) if (o.ab === n && (o.gruppe === 'werk' || o.gruppe === 'gehege') && !anzahl(this.s, t)) this.frei[t] = this.aktiv; } }
   zeit(ms: number) { this.t += ms; this.aktiv += ms; const j = (this.je[this.s.stufe] ??= { ruhig: 0, aktiv: 0 }); j.aktiv += ms; return j; }
@@ -57,8 +69,8 @@ export class Mensch extends Bot {
     }
   }
   sitzung(minuten: number) {
-    const ende = this.t + minuten * MIN; this.letzte = this.t; this.warten = 0;
-    while (this.t < ende) { const vor = this.tat; this.schritt(); this.splittern(); this.schritte++; if (this.tat === vor) { const j = this.zeit(2000); j.ruhig += 2000; this.ruhig += 2000; this.warten += 2000; } else { if (this.warten >= 30_000) this.wartezeiten.push({ stufe: this.s.stufe, s: this.warten / 1000 }); this.laengste = Math.max(this.laengste, this.warten); this.warten = 0; this.zeit(500); } }
+    const ende = this.t + minuten * MIN; this.letzte = this.t; this.warten = 0; let dort = false;
+    while (this.t < ende) { const vor = this.tat; this.schritt(); this.splittern(); this.schritte++; if (!dort && this.t > ende - minuten * MIN / 2) { dort = true; this.insDorf(); } if (this.tat === vor) { const j = this.zeit(2000); j.ruhig += 2000; this.ruhig += 2000; this.warten += 2000; } else { if (this.warten >= 30_000) this.wartezeiten.push({ stufe: this.s.stufe, s: this.warten / 1000 }); this.laengste = Math.max(this.laengste, this.warten); this.warten = 0; this.zeit(500); } }
     this.laengste = Math.max(this.laengste, this.warten);
   }
 }

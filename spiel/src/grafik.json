@@ -12778,5 +12778,365 @@
    254
   ],
   "platzhalter": false
+ },
+ "besucher_10": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   215,
+   252,
+   439
+  ],
+  "platzhalter": true
+ },
+ "besucher_10_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   227,
+   282,
+   437
+  ],
+  "platzhalter": true
+ },
+ "besucher_7": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   139,
+   233,
+   277,
+   443
+  ],
+  "platzhalter": true
+ },
+ "besucher_7_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   100,
+   233,
+   252,
+   437
+  ],
+  "platzhalter": true
+ },
+ "besucher_8": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   133,
+   233,
+   252,
+   439
+  ],
+  "platzhalter": true
+ },
+ "besucher_8_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   134,
+   233,
+   262,
+   437
+  ],
+  "platzhalter": true
+ },
+ "besucher_9": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   133,
+   187,
+   271,
+   439
+  ],
+  "platzhalter": true
+ },
+ "besucher_9_h": {
+  "anker": [
+   192,
+   420
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   133,
+   187,
+   271,
+   437
+  ],
+  "platzhalter": true
+ },
+ "bluetenstube": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   114,
+   223,
+   412,
+   468
+  ],
+  "platzhalter": true
+ },
+ "haltestelle": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   131,
+   204,
+   360,
+   458
+  ],
+  "platzhalter": true
+ },
+ "kutsche": {
+  "anker": [
+   512,
+   700
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   212,
+   272,
+   796,
+   833
+  ],
+  "platzhalter": true
+ },
+ "kutsche_h": {
+  "anker": [
+   512,
+   700
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   212,
+   355,
+   807,
+   832
+  ],
+  "platzhalter": true
+ },
+ "kutsche_kaputt": {
+  "anker": [
+   512,
+   700
+  ],
+  "groesse": [
+   1024,
+   1024
+  ],
+  "mass": 0.33333,
+  "sichtbar": [
+   259,
+   331,
+   751,
+   832
+  ],
+  "platzhalter": true
+ },
+ "s_ansehen": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   44,
+   47,
+   212,
+   208
+  ],
+  "platzhalter": true
+ },
+ "s_gaestebuch": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   50,
+   38,
+   205,
+   217
+  ],
+  "platzhalter": true
+ },
+ "s_kutsche": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.25,
+  "sichtbar": [
+   70,
+   14,
+   186,
+   241
+  ],
+  "platzhalter": true
+ },
+ "teehaus": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   89,
+   199,
+   410,
+   468
+  ],
+  "platzhalter": true
+ },
+ "wohnhaus_1": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   121,
+   207,
+   409,
+   458
+  ],
+  "platzhalter": true
+ },
+ "wohnhaus_2": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   121,
+   207,
+   409,
+   459
+  ],
+  "platzhalter": true
+ },
+ "wohnhaus_3": {
+  "anker": [
+   256.0,
+   395.0
+  ],
+  "groesse": [
+   512,
+   512
+  ],
+  "mass": 0.66667,
+  "sichtbar": [
+   122,
+   207,
+   409,
+   469
+  ],
+  "platzhalter": true
  }
 }

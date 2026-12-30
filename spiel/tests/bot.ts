@@ -25,6 +25,7 @@ export class Bot {
     for (const a of s.auftraege) for (const [w, n] of eintraege(a.posten)) will(w, n);
     for (const d of s.dinge) { const o = objektVon(d); if (o?.tier && d.tiere?.length && !d.bau) will(TIERE[o.tier].futter as Ware, d.tiere.length * 2); }
     const pr = projekt(s); if (pr && pr.ab <= s.stufe) for (const [w, n] of pr.koerbe.flatMap((k) => eintraege(k.will))) { const r = n - (s.dorf.gegeben[w] ?? 0); if (r > 0) will(w, Math.min(r, 5)); }
+    for (const g of s.ort.gaeste) for (const w of g.wunsch) if (!w.bis) will(w.ware, w.menge);
     for (const w of bestellbar(s)) if (!voll[WAREN[w].ort]) will(w, PRODUKTE[w as Produkt] ? 1 : 3);
     return m;
   }

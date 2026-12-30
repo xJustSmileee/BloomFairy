@@ -1,6 +1,7 @@
 // Das Dorf Lindenwinkel: Freunde, Dorfbau, Sammlung und Zaubertränke in einem Fenster.
-import { BESUCHER, DORF_NAME, FREUND, FREUNDE, FUNDORTE, FUNDORT_NAMEN, FUNDSTUECK, FUND_TEXTE, OBJEKTE, PROJEKTE, TRAENKE, TRANK_AB, TRANK_VOLL, VORTEIL, WAREN, eintraege, projektLohn, verkaeuflich, type Fundort, type Trank, type Ware } from '../../regeln/daten';
+import { BESUCHER, DORF_NAME, FREUND, FREUNDE, FUNDORTE, FUNDORT_NAMEN, FUNDSTUECK, FUND_TEXTE, OBJEKTE, ORT, PROJEKTE, TRAENKE, TRANK_AB, TRANK_VOLL, VORTEIL, WAREN, eintraege, projektLohn, verkaeuflich, type Fundort, type Trank, type Ware } from '../../regeln/daten';
 import { hat, herzen, type Stand } from '../../regeln/kern';
+import { hinfahren } from '../../welt/reise';
 import { herzOffen, kenntLieblinge, korbVoll, projekt, projektVoll, reiheOffen } from '../../regeln/teile/dorf';
 import { klang } from '../../klang';
 import { spiel } from '../../spiel';
@@ -21,7 +22,7 @@ function weit(s: Stand, i: number) { const n = herzen(s, i), p = s.freunde[i].p,
 function freunde(s: Stand, j: number) {
   if (freund !== null) return einFreund(s, j, freund);
   return seiten('freunde', FREUNDE.map((_, i) => { const auf = herzOffen(s, i), kann = s.freunde[i].ab <= j; return `<div class="freund ${auf ? 'offen' : ''}"><button class="wer" data-tu="freund" data-i="${i}">${bild(i, 62, 96)}</button><div><b>${BESUCHER[i]}</b>${herzReihe(s, i)}<span class="balken"><i style="width:${weit(s, i) * 100}%"></i></span>${auf ? knopf('herz', 'Neues Herz', true, `data-i="${i}"`) : kann ? knopf('freund', 'Beschenken', true, `data-i="${i}"`) : `<button class="knopf ruhig" data-tu="freund" data-i="${i}">Besuchen</button>`}</div></div>`; }), 6, 'sechs')
-    + `<p class="satz mittig unten">Freunde gewinnst du mit Geschenken und erfüllten Wünschen. Je Herz zahlen sie dir ${FREUND.mehr * 100} % mehr.</p>`;
+    + (s.stufe >= ORT.ab && !ui.dorf ? `<div class="fuss mitte hinfuss">${knopf('hin', s.ort.flott ? 'Nach Lindenwinkel fahren' : 'Die Hasenkutsche ansehen')}</div>` : '') + `<p class="satz mittig unten">Freunde gewinnst du mit Geschenken und erfüllten Wünschen. Je Herz zahlen sie dir ${FREUND.mehr * 100} % mehr.</p>`;
 }
 function einFreund(s: Stand, j: number, i: number) {
   const f = FREUNDE[i], q = s.freunde[i], kann = q.ab <= j, kennt = kenntLieblinge(s, i), n = q.geholt;
@@ -58,6 +59,7 @@ export function dorfFenster(wohin?: Seite): Fenster {
     klick(tu, b, von) {
       const i = Number(b.dataset.i);
       if (tu === 'reiter') { aktiv = b.dataset.k as Seite; freund = null; ui.neu(); }
+      if (tu === 'hin') hinfahren();
       if (tu === 'freund') { freund = i; dank = ''; ui.neu(); }
       if (tu === 'zurueck') { freund = null; ui.neu(); }
       if (tu === 'herz') { const e = spiel.tu({ art: 'herzHolen', wer: i }); if (e.ok) { freund = i; dank = ''; ui.anfang('sagt' + i); ui.gewinn(e, von); ui.neu(); } }

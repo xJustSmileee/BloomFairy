@@ -1,17 +1,17 @@
 // Schneeflocken in drei Tiefen: hinten viele kleine und langsame, vorn wenige große und weiche.
 // Jede schaukelt für sich, alle spüren denselben Wind. Unten auf der Wiese schmelzen sie weg, statt durch das ganze Bild zu fallen.
 import type Phaser from 'phaser';
-import type { Farm } from './szene';
+import type { Buehne } from './buehne';
 interface Flocke { im: Phaser.GameObjects.Image; tief: number; x: number; y: number; px: number; v: number; amp: number; takt: number; w: number; dreh: number; alter: number; leben: number }
 /** Anteil, Größe in Bildschirmpunkten, Fall je Sekunde, Deckkraft, wie stark sie beim Schieben der Karte mitwandern */
 const TIEFEN = [{ teil: .54, px: [3, 4.6], v: [20, 32], deck: .8, zug: .92, farbe: 0xe9f2ff }, { teil: .34, px: [5.2, 8], v: [34, 52], deck: .92, zug: 1, farbe: 0xffffff }, { teil: .12, px: [11, 17], v: [62, 88], deck: .5, zug: 1.18, farbe: 0xffffff }];
 const zw = ([a, b]: number[]) => a + Math.random() * (b - a);
 export class Schnee {
   private l: Flocke[] = []; private kx = NaN; private ky = 0; private kz = 0;
-  constructor(farm: Farm, menge = 210) {
+  constructor(farm: Buehne, menge = 210) {
     // zwei weiche Bällchen mit leicht unrundem Rand
     for (const [n, tupfen] of ([[[32, 32, 27, 1], [35, 30, 17, .5], [29, 35, 15, .4]], [[32, 32, 25, 1], [30, 29, 19, .5], [34, 35, 18, .4]]] as number[][][]).entries()) {
-      const t = farm.textures.createCanvas('flocke' + n, 64, 64); if (!t) continue; const c = t.context;
+      if (farm.textures.exists('flocke' + n)) continue; const t = farm.textures.createCanvas('flocke' + n, 64, 64); if (!t) continue; const c = t.context;
       for (const [x, y, r, a] of tupfen) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,255,255,${.9 * a})`); g.addColorStop(.35, `rgba(255,255,255,${.72 * a})`); g.addColorStop(.7, `rgba(255,255,255,${.2 * a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }
       t.refresh();
     }

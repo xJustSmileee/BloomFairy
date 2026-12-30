@@ -4,13 +4,17 @@ export class Kamera {
   x = 0; y = 0; zoom = 1; private vx = 0; private vy = 0; private finger = new Map<number, { x: number; y: number }>();
   private rand = { x0: -1000, x1: 1000, y0: -560, y1: 560 }; private uhr = 0; private fahrt: { x: number; y: number; zoom: number } | null = null;
   private start = { x: 0, y: 0, t: 0 }; private weit = false; private wischt = false; private mehrere = false; private letzte = 0;
+  /** false = eine andere Bühne ist zu sehen, der Finger gehört dieser */ private an = true; private ab = new AbortController();
   constructor(el: HTMLElement, private ziel: Ziel, x: number, y: number) {
     this.zoom = Math.min(1.1, Math.max(this.min, innerHeight / 565)); this.x = x; this.y = y;
-    el.addEventListener('pointerdown', (e) => this.runter(e)); addEventListener('pointermove', (e) => this.bewegt(e));
-    for (const n of ['pointerup', 'pointercancel'] as const) addEventListener(n, (e) => this.hoch(e, n === 'pointercancel'));
-    el.addEventListener('wheel', (e) => { e.preventDefault(); this.zoomen(Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); ziel.beruehrt(); }, { passive: false });
-    addEventListener('resize', () => this.grenzen());
+    const o = { signal: this.ab.signal }; el.addEventListener('pointerdown', (e) => this.runter(e), o); addEventListener('pointermove', (e) => this.bewegt(e), o);
+    for (const n of ['pointerup', 'pointercancel'] as const) addEventListener(n, (e) => this.hoch(e, n === 'pointercancel'), o);
+    el.addEventListener('wheel', (e) => { e.preventDefault(); if (!this.an) return; this.zoomen(Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); ziel.beruehrt(); }, { passive: false, ...o });
+    addEventListener('resize', () => this.grenzen(), o);
   }
+  /** ruhen, solange eine andere Bühne zu sehen ist */
+  schalten(an: boolean) { this.an = an; this.finger.clear(); clearTimeout(this.uhr); this.vx = this.vy = 0; if (this.wischt) { this.wischt = false; this.ziel.loslassen(); } }
+  weg() { this.schalten(false); this.ab.abort(); }
   /** liegt gerade ein Finger auf dem Bild? */ get beruehrt() { return this.finger.size > 0; }
   rahmen(r: { x0: number; x1: number; y0: number; y1: number }) { this.rand = r; this.grenzen(); }
   /** sanft zu einem Punkt fahren, auf Wunsch auch näher heran */
@@ -28,6 +32,7 @@ export class Kamera {
     this.x += a.x - b.x; this.y += a.y - b.y; this.grenzen();
   }
   private runter(e: PointerEvent) {
+    if (!this.an) return;
     this.ziel.beruehrt(); this.finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.vx = this.vy = 0; this.fahrt = null; clearTimeout(this.uhr);
     if (this.finger.size > 1) { this.mehrere = true; if (this.wischt) { this.wischt = false; this.ziel.loslassen(); } return; }
     this.mehrere = this.weit = false; this.start = { x: e.clientX, y: e.clientY, t: performance.now() }; this.letzte = this.start.t;

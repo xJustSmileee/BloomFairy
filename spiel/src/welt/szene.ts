@@ -1,4 +1,3 @@
-import Phaser from 'phaser';
 import { BAEUME, HAUSTIERE, LAND, TIERE, WAREN, kantenlaengeVon, objekt, type Typ, type Ware } from '../regeln/daten';
 import { dingVon, fertige, frei, hat, tierArt, type Ding } from '../regeln/kern';
 import { ordnen, type Flaeche } from '../regeln/reihenfolge';
@@ -8,6 +7,7 @@ import { spiel } from '../spiel';
 import { ui } from '../ui/ui';
 import { ansicht, bilderFuer, type Ansicht, type GehegeAnsicht, type HaustierAnsicht } from './ansichten';
 import { Baumodus } from './baumodus';
+import { Buehne } from './buehne';
 import { G, datei, gib, type Bild } from './grafik';
 import { bild, feldAn, flaeche, grenze, imWeg, jahresschmuck, mitte, rahmen, waldrand, wiesenkraut, wildnis, wuerfel, type Zier } from './karte';
 import { Kamera } from './kamera';
@@ -16,12 +16,11 @@ import { Rand } from './rand';
 import { Zauber } from './wunder';
 
 const KERN = ['wiese', 'schatten', 'blase', 'blase_fertig', 'haken', 'zahl', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'baum_4', 'busch', 'busch_2', 'busch_3', 'fels', 'fels_2', 'fels_3', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'wasser', 'see_maske', 'strasse', 'anleger', 'planke', 'strasse_ende', 'ladeplatz', 'uferweg', 'seeweg', 'see', 'wagen'];
-export class Farm extends Phaser.Scene {
-  kamera!: Kamera; bau!: Baumodus; rand!: Rand; leben!: Leben; zauber!: Zauber;
+export class Farm extends Buehne {
+  bau!: Baumodus; rand!: Rand; leben!: Leben; zauber!: Zauber;
   ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>(); private wege = new Set<string>();
   private wald = new Map<string, Bild[]>(); private winde: Bild[] = []; private kraut: [Zier, Bild][] = []; private ordnung: { f: Flaeche; t: number }[] = []; private land = ''; private zaun: Bild[] = []; private nebel = new Map<string, Bild[]>();
-  /** Fotomodus: keine Sprechblasen, Antippen tut nichts */ still = false;
-  private wach = 0; private dpr = 1; private letztesFeld = -1;
+  private letztesFeld = -1;
   constructor() { super('farm'); }
 
   preload() {
@@ -44,7 +43,6 @@ export class Farm extends Phaser.Scene {
     spiel.beiAenderung((a, e) => { if (a && e?.ok) { this.abgleich(); this.wecken(); } });
     this.abgleich(); ui.bereit(this);
   }
-  private messen() { this.dpr = this.scale.width / innerWidth; }
   private zier(z: Zier, tiefe: number, farbe = 0xffffff): Bild[] {
     const p = bild(z.x, z.y), im = gib(this.add.image(p.x, p.y, 'leer'), z.bild, z.gross).setDepth(tiefe).setTint(farbe);
     if (!z.bild.startsWith('fels')) { im.setData('wind', (p.x * .013 + p.y * .007) % 6); this.winde.push(im); }
@@ -122,17 +120,6 @@ export class Farm extends Phaser.Scene {
       this.tweens.chain({ targets: im, tweens: [{ scaleX: x * 1.045, scaleY: y * .94, duration: 80 }, { scaleX: x * .98, scaleY: y * 1.035, duration: 100 }, { scaleX: x, scaleY: y, duration: 220, ease: 'Back.Out' }], onComplete: () => { if (im.active) im.setScale(x, y).setData('federt', false); } });
     }
   }
-  funken(x: number, y: number, n = 7) {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.28, s = this.add.image(x, y, 'funke').setDepth(50000).setScale(.2 + Math.random() * .4).setBlendMode('ADD');
-      this.tweens.add({ targets: s, x: x + Math.cos(a) * (20 + Math.random() * 40), y: y + Math.sin(a) * 24 - 20 - Math.random() * 25, alpha: 0, angle: 90, duration: 450 + Math.random() * 350, ease: 'Quad.Out', onComplete: () => s.destroy() });
-    }
-  }
-  woelkchen(x: number, y: number, tiefe: number, mass = 1.1) {
-    const r = this.add.image(x + Math.random() * 8 - 4, y, 'wolke').setDepth(tiefe).setScale(.35).setAlpha(.75);
-    this.tweens.add({ targets: r, y: y - 60 - Math.random() * 25, x: r.x + 14 + Math.random() * 18, scale: mass, alpha: 0, duration: 1900, onComplete: () => r.destroy() });
-  }
-  wecken() { this.wach = performance.now(); }
 
   // ---------- Fingerbedienung ----------
   feldBei(x: number, y: number): number { const p = feldAn(x, y); return this.raster.get(`${Math.floor(p.x)},${Math.floor(p.y)}`) ?? -1; }
@@ -242,11 +229,7 @@ export class Farm extends Phaser.Scene {
 
   // ---------- jeder Bildschritt ----------
   update(zeit: number, dt: number) {
-    const bewegt = this.kamera.schritt(dt); if (bewegt) this.wecken();
-    // ruhig 30 Bilder pro Sekunde, bei Berührung und Bewegung 60
-    const soll = performance.now() - this.wach < 1500 ? 60 : 30, loop = this.game.loop as unknown as { fpsLimit: number; hasFpsLimit: boolean; _limitRate: number };
-    if (loop.fpsLimit !== soll) { loop.fpsLimit = soll; loop.hasFpsLimit = true; loop._limitRate = 1000 / soll - 6; } // etwas Luft: Der Bildschirm ist nie ganz pünktlich, sonst fiele beim Bewegen jedes zweite Bild aus
-    const c = this.cameras.main, fein = this.kamera.zoom * this.dpr, rund = (v: number) => Math.round(v * fein) / fein; c.setZoom(fein); c.centerOn(rund(this.kamera.x), rund(this.kamera.y)); // immer um ganze Bildpunkte schieben, sonst flimmern feine Linien
+    this.blick(dt);
     const s = spiel.stand, jetzt = spiel.jetzt();
     for (const v of this.ansichten.values()) if (v.da) v.schritt(zeit, dt, jetzt, s);
     for (const im of this.winde) im.rotation = Math.sin(zeit / 1500 + (im.getData('wind') as number)) * .009;

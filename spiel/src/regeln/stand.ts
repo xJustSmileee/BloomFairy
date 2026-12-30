@@ -1,5 +1,5 @@
 // Aufbau des Spielstands und kleine Helfer zum Nachschlagen. Hier wird nichts verändert.
-import { BAEUME, BIENEN, FISCHE, FREUND, LAGER, LAND, MATERIAL, MEISTER, MINE, PFLANZEN, PRODUKTE, PROJEKTE, SCHLANGE, SCHOEN, TIERE, VORTEIL, WAREN, eintraege, kantenlaengeVon, objekt, type AufgabenArt, type Fisch, type Fundort, type Menge, type Pflanze, type Produkt, type Saison, type Speicher, type Tier, type Trank, type Typ, type Vorteil, type Ware, type Werk, type WunderId } from './daten';
+import { BAEUME, BIENEN, FISCHE, FREUND, LAGER, LAND, MATERIAL, MEISTER, MINE, PFLANZEN, PRODUKTE, PROJEKTE, SCHLANGE, SCHOEN, TIERE, VORTEIL, WAREN, eintraege, kantenlaengeVon, objekt, type AufgabenArt, type Fisch, type Fundort, type Menge, type Pflanze, type Produkt, type Saison, type Speicher, type Tier, type Trank, type Typ, type Vorteil, type Ware, type Werk, type WunderId, type Begegnung, type Laden } from './daten';
 
 export interface Zeit { ab: number; fertig: number }
 export interface Beet { pflanze: Pflanze; ab: number; reif: number }
@@ -22,6 +22,10 @@ export interface Ding {
   beet?: Beet | null; tiere?: (Zeit | null)[]; arbeit?: Arbeit[]; plaetze?: number; /** so viele Waren schon hergestellt */ benutzt?: number; /** zuletzt eingesammelt, für „Noch einmal“ */ vorhin?: Produkt[];
   /** rest = so oft trägt der Baum noch, 0 = verdorrt */ baum?: { ab: number; reif: number; rest: number }; honig?: Zeit | null; /** Haustier: satt und müde bis */ ruhe?: Zeit | null;
 }
+/** Was ein Gast im Dorf möchte. bis = serviert, so lange genießt er noch */
+export interface Wunsch { laden: Laden; ware: Ware; menge: number; preis: number; bis?: number }
+/** wer = Nummer in GAST_NAMEN, ab = angekommen */
+export interface OrtGast { nr: number; wer: number; ab: number; wunsch: Wunsch[] }
 export interface Stand {
   version: number; saat: number; naechsteNr: number; zuletzt: number;
   muenzen: number; splitter: number; ep: number; stufe: number;
@@ -39,6 +43,8 @@ export interface Stand {
   /** wie oft gefunden, welche Reihen belohnt */ sammlung: { buch: Record<string, number>; geholt: Partial<Record<Fundort, 1>> };
   /** Sternenstaub, und so viele Handgriffe wirkt jeder Trank noch */ staub: number; traenke: Partial<Record<Trank, number>>;
   /** erlebte kleine Wunder, ab = wann zum ersten Mal */ wunder: Partial<Record<WunderId, { ab: number }>>;
+  /** Lindenwinkel zum Hinfahren. ab = nächste Kutsche, platz = freigeräumte Stellen, besuche und gehoert je Gast */
+  ort: { flott: boolean; ab: number; stufe: number; punkte: number; platz: number[]; laeden: Partial<Record<Laden, 1>>; gaeste: OrtGast[]; pakete: number; besuche: Record<string, number>; gehoert: Record<string, number>; treffen: Partial<Record<Begegnung, { ab: number }>> };
   /** zählt alles mit: Erfolge, Statistik und Wochenaufgaben lesen hier */
   zaehler: Record<string, number>;
 }

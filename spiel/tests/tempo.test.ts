@@ -11,4 +11,13 @@ describe('Spieltempo', () => {
     expect(leer(1, 5)).toBeLessThan(.2); expect(leer(6, 9)).toBeLessThan(.3); expect(leer(10, 30)).toBeLessThan(.08); // seit alles Futter aus der eigenen Futtermühle kommt, ist man um Level 14 einmal kurz mit allem fertig
     expect(m.laengste).toBeLessThan(75_000);
   }, 40_000);
+  it('Lindenwinkel bleibt ein kurzer Ausflug, die Farm die Hauptsache', () => {
+    const { m, tage } = spieleTage('gemuetlich', 1, 38), f = m.fahrten, ab = m.dorfstufen[1], danach = tage.filter((t) => t.tag > ab);
+    expect(gesund(m.s)).toEqual([]); expect(ab).toBeLessThanOrEqual(29); expect(m.dorfstufen[2] - ab).toBeLessThanOrEqual(1);
+    expect(m.dorfstufen[5] - ab).toBeGreaterThanOrEqual(4); expect(m.dorfstufen[5] - ab).toBeLessThanOrEqual(10);
+    expect(Math.max(...f.map((x) => x.s))).toBeLessThan(240); // höchstens vier Minuten je Besuch
+    const dorf = f.reduce((n, x) => n + x.muenzen, 0) / danach.reduce((n, t) => n + t.verdient, 0); expect(dorf).toBeGreaterThan(.08); expect(dorf).toBeLessThan(.35);
+    for (const t of danach) expect(Number(t.voll.split(' ')[1].split('/')[0]), `Lager an Tag ${t.tag}`).toBeGreaterThan(25); // die Gäste kaufen es nicht leer
+    expect(m.s.ort.gehoert[6]).toBe(4);
+  }, 90_000);
 });
