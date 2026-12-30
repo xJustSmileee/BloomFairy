@@ -41,6 +41,12 @@ class Klang {
     g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.0008, t + dauer); s.connect(f).connect(g).connect(this.ton); s.start(t, Math.random() * .6, dauer + .05);
   }
   private glocke(n: number, t: number, laut: number, ziel = this.ton, lang = 1.1) { this.note(n, t, lang, laut, 'sine', ziel); this.note(n + 19, t, lang * .35, laut * .28, 'sine', ziel); this.note(n + 24, t, lang * .18, laut * .16, 'triangle', ziel); }
+  private get an() { return this.c?.state === 'running' && !!wahl.ton; }
+  /** Töne für die kleinen Wunder */
+  glitzern(n: number) { if (this.an) this.glocke(LEITER[(n * 3 + 2) % 5 + 6], this.c!.currentTime, .07, this.ton, .9); }
+  gackern(stufe: number, alle = false) { if (!this.an) return; const t = this.c!.currentTime, h = LEITER[stufe]; this.note(h - 7, t, .05, .1, 'triangle', this.ton, 6); this.note(h, t + .045, .16, .15, 'triangle', this.ton, -1.5); this.rausch(t, .04, .05, 2400); if (alle) { this.note(h + 4, t + .05, .3, .1, 'triangle'); this.note(h - 5, t + .05, .3, .1, 'triangle'); } }
+  schnurren() { if (!this.an) return; const t = this.c!.currentTime; for (let i = 0; i < 14; i++) this.rausch(t + i * .045, .04, .09 * Math.sin((i + 1) / 15 * Math.PI), 240, 'lowpass'); }
+  summen() { if (!this.an) return; const t = this.c!.currentTime; this.note(57 + Math.random() * 3, t, .7, .025, 'sawtooth', this.ton, 2, .2); }
   spiele(l: Laut) {
     const c = this.c; if (!c || c.state !== 'running' || !wahl.ton) return; const t = c.currentTime, vor = this.zuletzt.get(l) ?? -1; if (t - vor < .045) return; this.zuletzt.set(l, t);
     switch (l) {

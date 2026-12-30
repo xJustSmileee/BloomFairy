@@ -58,6 +58,11 @@ export function wiesenkraut(): Zier[] {
   }
   return l.sort((a, b) => a.bild < b.bild ? -1 : a.bild > b.bild ? 1 : a.x - a.y - b.x + b.y);
 }
+/** Stößt ein Kraut an etwas Gebautes? Geprüft werden Fuß, linker und rechter Rand, Mitte und Spitze (die ragt im Bild nach oben, also nach hinten). Dann weicht es, statt halb darunter hervorzuschauen. */
+export const imWeg = (x: number, y: number, gross: number, l: Flaeche[]) => {
+  const orte = [[0, 0], [-.18, -.18], [.18, .18], [-.27, .27], [-.52, .52]].map(([a, b]) => [x + a * gross, y + b * gross]), rand = .2;
+  return l.some((f) => orte.some(([a, b]) => a > f.x0 - rand && a < f.x1 + rand && b > f.y0 - rand && b < f.y1 + rand));
+};
 /** Was am Fluss wächst: Halme und Seerosen im Wasser, Segge und Steine an der Wasserkante, Moosstein und Farn am trockenen Ufer. Der Schiffssteg bleibt frei. */
 const UFERGRUPPEN: [string, number, number, number][][] = [ // Bild, Schritte am Ufer entlang, Abstand zum Wasserrand (minus = im Wasser), Größe
   [['halm_1', 0, -.24, 1], ['halm_2', .62, -.16, 1], ['uferstein', -.62, -.04, 1]],

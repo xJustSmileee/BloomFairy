@@ -78,7 +78,7 @@ export class Rand {
     if (w && w.fertig > jetzt) { const teil = Math.min(9000, (w.fertig - w.ab) * .4), raus = (jetzt - w.ab) / teil, rein = (w.fertig - jetzt) / teil; hin = raus < 1; da = raus < 1 || rein < 1; y = KARREN_Y + Math.min(1, hin ? raus : rein) * (FERN - KARREN_Y); }
     const p = bild(STRASSE, y), faehrt = !!w && w.fertig > jetzt, name = hin ? 'wagen_h' : 'wagen'; if (this.karren.getData('name') !== name) gib(this.karren, name, .92, !hin);
     this.karren.setVisible(da).setPosition(p.x, p.y - (faehrt ? Math.abs(Math.sin(zeit / 160)) * 2.5 : 0)).setDepth(randTiefe(p.y)).setAlpha(Math.min(1, (FERN - y) / 1.5 + .02)); this.karrenSchatten.setVisible(da).setPosition(p.x + 4, p.y + 2).setAlpha(this.karren.alpha * .8);
-    this.karrenBlase.zeige(w && !faehrt ? 's_muenze' : '', p.x, p.y - 78, zeit);
+    this.karrenBlase.zeige(w && !faehrt ? 's_muenze' : '', p.x, p.y - 78, zeit, { fertig: true });
     // Schiff: fährt ein, liegt am Steg, fährt weiter
     const liegt = amSteg(s, jetzt), ziel = liegt ? STEG : this.schiffX >= STEG - .01 ? 50 : 14; if (liegt && this.schiffX > STEG + .01) this.schiffX = 14;
     this.schiffX += Math.max(-1, Math.min(1, ziel - this.schiffX)) * Math.min(1, dt * .0022); if (ziel === 50 && this.schiffX > 49) this.schiffX = 14; if (ziel === 14 && this.schiffX < STEG - 1) this.schiffX = 14;
@@ -88,7 +88,7 @@ export class Rand {
     // Am Steg ist das Schiff festgemacht: Planke zum Verladen und ein Tau vom Pfahl zum Bug
     const fest = liegt && Math.abs(this.schiffX - STEG) < .04; this.planke.setVisible(fest); this.tau.setVisible(fest);
     if (fest) { this.planke.setPosition(q.x + 43, q.y - 34).setDepth(randTiefe(q.y) + .1); this.tau.setDepth(randTiefe(q.y) + .2); seil(this.tau, q.x + 71, q.y - 28, x + 61, q.y - 10 + Math.sin(zeit / 1100) * 3, 5); }
-    this.schiffBlase.zeige(liegt && Math.abs(this.schiffX - STEG) < .2 ? (s.schiff!.kisten.every((k) => k.voll) ? 's_geschenk' : (geht && 's_' + geht.ware) ?? '') : '', x + 14, q.y - 190, zeit);
+    this.schiffBlase.zeige(liegt && Math.abs(this.schiffX - STEG) < .2 ? (s.schiff!.kisten.every((k) => k.voll) ? 's_geschenk' : (geht && 's_' + geht.ware) ?? '') : '', x + 14, q.y - 190, zeit, { fertig: !!s.schiff?.kisten.every((k) => k.voll) });
     // Halme wiegen sich im Wind, ihr Spiegelbild zittert auf dem Wasser
     for (const [im, sp, w] of this.halme) { const t = zeit / 1000 + w; im.rotation = Math.sin(t * .9) * .014; sp.x = im.x + Math.sin(t * 1.7) * .7; sp.setAlpha(.9 + Math.sin(t * .8) * .1); }
   }

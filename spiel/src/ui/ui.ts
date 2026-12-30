@@ -1,5 +1,5 @@
 // Menüs als HTML über dem Spielfeld: Kopfleiste, Knöpfe, Meldungen, Säen und der Rahmen für alle Fenster.
-import { eintraege, epBis, FREUND, FUND, FUND_TEXTE, HINDERNISSE, MATERIAL, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Speicher, type Ware } from '../regeln/daten';
+import { eintraege, epBis, FREUND, FUND, FUND_TEXTE, HINDERNISSE, MATERIAL, objekt, PFLANZEN, WAREN, type Menge, type Pflanze, type Speicher, type Ware, type WunderId, WUNDER } from '../regeln/daten';
 import { anteil, belegt, dingVon, hat, platz, uhrFaellig, type Aktion, type Ding, type Ergebnis } from '../regeln/kern';
 import { belebenPreis } from '../regeln/teile/baeume';
 import { einlagerbar, splitterFuer } from '../regeln/teile/bauen';
@@ -31,6 +31,7 @@ import { seeFenster } from './fenster/see';
 import { aufstiegFenster, stufeFenster } from './fenster/stufe';
 import { tafelFenster } from './fenster/tafel';
 import { werkFenster } from './fenster/werk';
+import { wunderFenster } from './fenster/wunder';
 import { bereitlegen } from './vorrat';
 
 type Gut = Extract<Ergebnis, { ok: true }>;
@@ -43,11 +44,11 @@ class Ui {
   start() {
     $('#ui').innerHTML = `<div class="leiste"><button class="pille stufe" id="stufe"><span class="stern">${icon('stern')}<b></b></span><span class="balken"><i></i></span></button><div class="pille" id="muenzen">${icon('muenze')}<b></b></div><div class="pille" id="splitter">${icon('splitter')}<b></b></div></div>
       <div class="leiste rechts"><button class="pille" id="speicher">${icon('silo', 'breit')}<b></b><span class="balken"><i></i></span></button><button class="pille" id="lager">${icon('lager', 'breit')}<b></b><span class="balken"><i></i></span></button></div>
-      <div class="knoepfe" id="links"><button class="rund" id="laden">${icon('laden')}<small>Laden</small></button><button class="rund" id="umbauen">${icon('hammer')}<small>Umbauen</small></button></div><div class="knoepfe" id="rechts"><button class="rund" id="meinefarm">${icon('zahnrad')}<small>Farm</small></button><button class="rund" id="dorfknopf">${icon('dorf')}<small>Dorf</small></button><button class="rund" id="freude">${icon('geschenk')}<small>Geschenke</small></button></div>
-      <div id="schauleiste"><button class="knopf" data-s="bild">Bild speichern</button><button class="knopf ruhig" data-s="ende">Zurück</button></div><div id="bauleiste"></div><div id="licht"></div><div id="hilfe"></div><div id="meldung"></div><div id="chip"></div><div id="saat"></div><div id="schleier"><div id="fenster"></div></div><div id="zeiger"><i></i></div><div id="start"><div>${haus('muehle', 150, 170)}<p>Die Farm erwacht …</p><span class="balken"><i></i></span></div></div>`;
+      <div class="knoepfe" id="links"><button class="rund" id="laden">${icon('laden')}<small>Laden</small></button><button class="rund" id="umbauen">${icon('hammer')}<small>Umbauen</small></button></div><div class="knoepfe" id="rechts"><button class="rund versteckt" id="buch">${icon('wunder')}<small>Wunder</small></button><button class="rund" id="meinefarm">${icon('zahnrad')}<small>Farm</small></button><button class="rund" id="dorfknopf">${icon('dorf')}<small>Dorf</small></button><button class="rund" id="freude">${icon('geschenk')}<small>Geschenke</small></button></div>
+      <div id="schauleiste"><button class="knopf" data-s="bild">Bild speichern</button><button class="knopf ruhig" data-s="ende">Zurück</button></div><div id="bauleiste"></div><div id="licht"></div><div id="hilfe"></div><div id="meldung"></div><button id="wunderruf"></button><div id="chip"></div><div id="saat"></div><div id="schleier"><div id="fenster"></div></div><div id="zeiger"><i></i></div><div id="start"><div>${haus('muehle', 150, 170)}<p>Die Farm erwacht …</p><span class="balken"><i></i></span></div></div>`;
     $('#lager').onclick = () => this.lager('lager'); $('#speicher').onclick = () => this.lager('ernte'); $('#stufe').onclick = () => this.oeffnen(stufeFenster());
     $('#hilfe').onclick = (e) => { if ((e.target as HTMLElement).id === 'genug') { this.marlene.ende(); this.zeigeHilfe(); this.melden('In Ordnung! Die Hilfe findest du unter „Farm“.'); } };
-    $('#laden').onclick = () => this.oeffnen(ladenFenster()); $('#meinefarm').onclick = () => this.oeffnen(farmFenster()); $('#freude').onclick = () => this.oeffnen(freudeFenster()); $('#umbauen').onclick = () => this.farm.bau.start(); $('#dorfknopf').onclick = () => this.oeffnen(dorfFenster());
+    $('#laden').onclick = () => this.oeffnen(ladenFenster()); $('#meinefarm').onclick = () => this.oeffnen(farmFenster()); $('#freude').onclick = () => this.oeffnen(freudeFenster()); $('#umbauen').onclick = () => this.farm.bau.start(); $('#dorfknopf').onclick = () => this.oeffnen(dorfFenster()); $('#buch').onclick = () => { const id = this.wunderNeu; this.wunderNeu = null; $('#buch').classList.remove('neues-wunder'); this.meldeZeit = 0; $('#meldung').classList.remove('da'); this.oeffnen(wunderFenster(id)); }; $('#wunderruf').onclick = () => { this.wunderRuf(null); this.farm.zauber.hinsehen(); };
     $('#schauleiste').onclick = (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-s]')?.dataset.s; if (t === 'ende') this.schau(false); if (t === 'bild') this.farm.foto(); };
     $('#schleier').addEventListener('click', (e) => { if (e.target === e.currentTarget && this.fenster?.id !== 'aufstieg') this.schliessen(); });
     $('#fenster').addEventListener('click', (e) => this.klick(e)); $('#fenster').addEventListener('scroll', (e) => this.geblaettert(e.target as HTMLElement), true);
@@ -62,7 +63,7 @@ class Ui {
 
   // ---------- Kopfleiste, Meldungen, fliegende Waren ----------
   private kopf() {
-    const s = spiel.stand; $('#dorfknopf').classList.toggle('versteckt', s.stufe < FREUND.ab); $('#ui').classList.toggle('mitdorf', s.stufe >= FREUND.ab);
+    const s = spiel.stand; $('#buch').classList.toggle('versteckt', s.stufe < 3 && !Object.keys(s.wunder).length); $('#dorfknopf').classList.toggle('versteckt', s.stufe < FREUND.ab); $('#ui').classList.toggle('mitdorf', s.stufe >= FREUND.ab);
     $('#muenzen b').textContent = zahl(s.muenzen); $('#splitter b').textContent = zahl(s.splitter); 
     $('#stufe b').textContent = String(s.stufe); $('#stufe .balken i').style.width = `${Math.min(100, s.ep / epBis(s.stufe) * 100)}%`;
     for (const [q, wo] of [['#speicher', 'ernte'], ['#lager', 'lager']] as const) { const n = belegt(s, wo), p = platz(s, wo); $(q + ' b').textContent = `${n}/${p}`; $(q + ' .balken i').style.width = `${Math.min(100, n / p * 100)}%`; $(q).classList.toggle('voll', n > p - 3); }
@@ -131,6 +132,16 @@ class Ui {
   }
   /** etwas für die Sammlung gefunden */
   private fundstueck(id: string, neu: boolean) { const m = $('#meldung'), [name] = FUND_TEXTE[id]; this.melden(''); m.innerHTML = neu ? `${icon(id, 'fund')}<span><b>Neues Fundstück!</b><br>${name}</span>` : `${icon(id, 'fund')}<span>${name} doppelt: +2 ${icon('staub')}</span>`; this.meldeZeit = performance.now() + 3600; if (neu) { klang.spiele('geschenk'); this.flug(id, { x: innerWidth / 2, y: innerHeight - 90 }, '#dorfknopf', 900); } }
+  // ---------- kleine Wunder ----------
+  private wunderNeu: WunderId | null = null; private ruft: string | null = null;
+  /** zeigt gerade ein Hinweis von Marlene etwas? Dann warten die Wunder. */
+  get hilftGerade() { return this.marlene.lernt || $('#hilfe').classList.contains('da') || !!document.querySelector('#start'); }
+  /** kleiner Zettel: Dort passiert gleich etwas. Antippen fährt hin. */
+  wunderRuf(wo: string | null) { if (wo === this.ruft) return; this.ruft = wo; const e = $('#wunderruf'); if (wo) e.innerHTML = `${icon('wunder')}<span>${wo} passiert etwas Zauberhaftes</span>`; e.classList.toggle('da', !!wo); }
+  /** Ein Wunder steht jetzt im Buch */
+  wunderFest(id: WunderId) {
+    this.wunderNeu = id; this.melden(''); $('#meldung').innerHTML = `<img class="wunderbild" src="${datei('wunder_' + id)}" alt=""><span><b>Neu im Wunderbuch</b><br>${WUNDER[id].name}</span>`; this.meldeZeit = performance.now() + 4600; klang.spiele('geschenk'); $('#buch').classList.add('neues-wunder'); this.flug('wunder', { x: innerWidth / 2, y: innerHeight - 90 }, '#buch', 900);
+  }
   /** Freundschaftspunkte steigen als Herzchen auf */
   plusHerz(n: number, von: Punkt) { this.plus(`+${n}${icon('herz')}`, von.x, von.y - 20); }
   /** Alle Menüs weg, damit man die Farm in Ruhe ansehen und ein Bild machen kann */

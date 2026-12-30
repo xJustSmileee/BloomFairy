@@ -18,6 +18,7 @@ const misch = (a: number, b: number, t: number) => [16, 8, 0].reduce((n, s) => n
 const BLATT: Record<Jahreszeit, { bild: string; farben: number[]; n: number }> = { fruehling: { bild: 'blatt', farben: [0xffc4dd, 0xffe3ef, 0xffb0cf], n: 14 }, sommer: { bild: 'punkt', farben: [0xfffbe0, 0xffffff], n: 10 }, herbst: { bild: 'blatt', farben: [0xf08a2c, 0xd9542b, 0xf2c13a], n: 16 }, winter: { bild: 'punkt', farben: [0xffffff], n: 0 } };
 interface Teil { im: Im; x: number; y: number; v: number; w: number; farbe: number }
 export class Leben {
+  /** so weit wurde die Uhr der Farm vorgedreht */ private vor = 0; private eile: { bis: number; tempo: number } | null = null;
   dunkel = 0; /** 'sonne', 'wolken' oder 'regen' */ wetter: 'sonne' | 'wolken' | 'regen' = 'sonne'; zeit: Jahreszeit = jahreszeit(); /** nur zum Prüfen */ fest: { tag?: number; wetter?: Leben['wetter'] } = {};
   private nacht: Im; private lichter: { im: Im; stark: number; w: number }[] = []; private regen: Teil[] = []; private blaetter: Teil[] = []; private schatten: Im[] = []; private falter: { im: Im; x: number; y: number; zx: number; zy: number; t: number }[] = []; private gluehen: Im[] = []; private nass = 0; private schnee?: Schnee; private wolkig = 0; private saat = Math.floor(Math.random() * 1e6);
   constructor(private farm: Farm) {
@@ -49,9 +50,12 @@ export class Leben {
     while (this.lichter.length > l.length) this.lichter.pop()!.im.destroy();
     l.forEach(([x, y, g, k], i) => { const q = this.lichter[i] ??= { im: this.farm.add.image(0, 0, 'schein').setBlendMode('ADD').setDepth(39100).setVisible(false), stark: 0, w: i * 1.7 }; q.im.setPosition(x, y).setScale(g); q.stark = k; });
   }
+  /** Der Abend oder der Morgen kommt sanft in wenigen Sekunden herbei */
+  zurZeit(wann: 'tag' | 'nacht') { const t = this.uhr(), weit = ((wann === 'nacht' ? .76 : .06) - t + 1) % 1; this.eile = { bis: weit, tempo: weit / 7 }; }
+  private uhr() { return this.fest.tag ?? (performance.now() / TAG + .02 + this.vor) % 1; }
   private welches(): Leben['wetter'] { if (this.fest.wetter) return this.fest.wetter; if (!wahl.wetter) return 'sonne'; const r = wuerfel(this.saat + Math.floor(performance.now() / SCHLITZ) * 31)(); return performance.now() < SCHLITZ / 2 || r < .56 ? 'sonne' : r < .8 ? 'wolken' : 'regen'; }
   schritt(zeit: number, dt: number) {
-    const k = this.farm.kamera, z = k.zoom, b = innerWidth / z, h = innerHeight / z, x0 = k.x - b / 2, y0 = k.y - h / 2, t = this.fest.tag ?? (performance.now() / TAG + .02) % 1, s = dt / 1000;
+    const k = this.farm.kamera, z = k.zoom, b = innerWidth / z, h = innerHeight / z, x0 = k.x - b / 2, y0 = k.y - h / 2, s = dt / 1000, t = this.uhr(); if (this.eile) { const n = Math.min(this.eile.bis, this.eile.tempo * Math.min(s, .1)); this.vor += n; this.farm.wecken(); if ((this.eile.bis -= n) <= 0) this.eile = null; }
     // Himmel
     let i = HIMMEL.findIndex((q) => q[0] > t); if (i < 1) i = HIMMEL.length - 1; const [ta, fa, da] = HIMMEL[i - 1], [tb, fb, db] = HIMMEL[i], m = wahl.nacht ? (t - ta) / (tb - ta) : 0; let farbe = wahl.nacht ? misch(fa, fb, m) : 0xffffff; this.dunkel = wahl.nacht ? da + (db - da) * m : 0;
     this.wetter = this.welches(); this.nass += Math.max(-s / 4, Math.min(s / 4, Number(this.wetter === 'regen') - this.nass)); this.wolkig += Math.max(-s / 5, Math.min(s / 5, Number(this.wetter !== 'sonne') - this.wolkig));

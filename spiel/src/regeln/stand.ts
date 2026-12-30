@@ -1,5 +1,5 @@
 // Aufbau des Spielstands und kleine Helfer zum Nachschlagen. Hier wird nichts verändert.
-import { BAEUME, BIENEN, FISCHE, FREUND, LAGER, LAND, MATERIAL, MEISTER, MINE, PFLANZEN, PRODUKTE, PROJEKTE, SCHLANGE, SCHOEN, TIERE, VORTEIL, WAREN, eintraege, kantenlaengeVon, objekt, type AufgabenArt, type Fisch, type Fundort, type Menge, type Pflanze, type Produkt, type Saison, type Speicher, type Tier, type Trank, type Typ, type Vorteil, type Ware, type Werk } from './daten';
+import { BAEUME, BIENEN, FISCHE, FREUND, LAGER, LAND, MATERIAL, MEISTER, MINE, PFLANZEN, PRODUKTE, PROJEKTE, SCHLANGE, SCHOEN, TIERE, VORTEIL, WAREN, eintraege, kantenlaengeVon, objekt, type AufgabenArt, type Fisch, type Fundort, type Menge, type Pflanze, type Produkt, type Saison, type Speicher, type Tier, type Trank, type Typ, type Vorteil, type Ware, type Werk, type WunderId } from './daten';
 
 export interface Zeit { ab: number; fertig: number }
 export interface Beet { pflanze: Pflanze; ab: number; reif: number }
@@ -38,6 +38,7 @@ export interface Stand {
   /** fertige Projekte und was schon in den Körben liegt */ dorf: { fertig: number; gegeben: Menge };
   /** wie oft gefunden, welche Reihen belohnt */ sammlung: { buch: Record<string, number>; geholt: Partial<Record<Fundort, 1>> };
   /** Sternenstaub, und so viele Handgriffe wirkt jeder Trank noch */ staub: number; traenke: Partial<Record<Trank, number>>;
+  /** erlebte kleine Wunder, ab = wann zum ersten Mal */ wunder: Partial<Record<WunderId, { ab: number }>>;
   /** zählt alles mit: Erfolge, Statistik und Wochenaufgaben lesen hier */
   zaehler: Record<string, number>;
 }

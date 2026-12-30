@@ -4,15 +4,42 @@ import { bild } from './karte';
 import type { Farm } from './szene';
 /** alles am Rand liegt vor der Farm, weiter vorn ist höher */
 export const randTiefe = (y: number) => 30000 + (y + 2000) * .01;
-/** Blase mit einer Ware darin */
+/** fertig = golden mit Haken: Hier kann man etwas abholen. Sonst weiß: ein Wunsch oder Hinweis. unten = so tief darf die Blase rutschen, wenn das Dach nicht im Bild ist. */
+export interface BlasenArt { fertig?: boolean; zahl?: number; unten?: number; nr?: number }
+/** Blase mit einer Ware darin. Liegt vor allen Gebäuden und bleibt aus jeder Entfernung gut lesbar. */
 export class Blase {
-  private b: Bild; private s: Bild; private ware = '';
-  constructor(private farm: Farm) { this.b = gib(farm.add.image(0, 0, 'leer'), 'blase').setDepth(44000).setVisible(false); this.s = farm.add.image(0, 0, 'leer').setDepth(44001).setVisible(false); }
-  zeige(ware: string, x: number, y: number, zeit: number) {
-    if (this.farm.still) ware = ''; if (ware !== this.ware) { this.ware = ware; this.b.setVisible(!!ware); this.s.setVisible(!!ware); if (ware) gib(this.s, ware, .58); }
-    if (ware) { const q = y + Math.sin(zeit / 420) * 3; this.b.setPosition(x, q); this.s.setPosition(x, q - 35); }
+  private teile?: { dunkel: Bild; hell: Bild; b: Bild; s: Bild; haken: Bild; zahl: Bild; n: Phaser.GameObjects.Text; schein: Phaser.GameObjects.Image }; private ware = ''; private fertig = false; private zahl = 0; private seit = 0; private glanz = -9999; private breit = 0;
+  constructor(private farm: Farm) {}
+  private bauen() {
+    const f = this.farm, neu = (n: string) => gib(f.add.image(0, 0, 'leer'), n);
+    return { schein: f.add.image(0, 0, 'schein').setBlendMode('ADD').setTint(0xffd76a).setVisible(false), dunkel: neu('blase').setTintFill(0x3a2410).setAlpha(.38), hell: neu('blase').setTintFill(0xffffff), b: neu('blase'), s: neu('blase'), haken: neu('haken'), zahl: neu('zahl'), n: f.add.text(0, 0, '', { fontFamily: getComputedStyle(document.body).fontFamily, fontSize: '56px', fontStyle: '800', color: '#fff3d5' }).setOrigin(.5) };
   }
-  weg() { this.b.destroy(); this.s.destroy(); }
+  zeige(ware: string, x: number, y: number, zeit: number, { fertig = false, zahl = 0, unten = y, nr = 0 }: BlasenArt = {}) {
+    if (this.farm.still) ware = ''; if (!ware && !this.teile) return;
+    const t = this.teile ??= this.bauen();
+    if (ware !== this.ware || fertig !== this.fertig || zahl !== this.zahl) {
+      if (!this.ware || fertig !== this.fertig || zahl > this.zahl) this.seit = zeit;
+      this.ware = ware; this.fertig = fertig; this.zahl = zahl; const da = !!ware; t.dunkel.setVisible(da); t.hell.setVisible(da && fertig); t.b.setVisible(da); t.s.setVisible(da); t.haken.setVisible(da && fertig); t.zahl.setVisible(da && zahl > 1); t.n.setVisible(da && zahl > 1).setText(String(zahl));
+      if (ware) { for (const im of [t.b, t.hell, t.dunkel]) gib(im, fertig ? 'blase_fertig' : 'blase'); gib(t.s, ware); }
+    }
+    if (!ware) { t.schein.setVisible(false); return; }
+    // Größe in Bildschirmpunkten, damit man sie auch von weit weg erkennt und sie ganz nah nicht alles verdeckt
+    const k = this.farm.kamera, z = k.zoom, px = fertig ? Math.min(94, Math.max(64, 106 * z)) : Math.min(68, Math.max(48, 70 * z)), hoch = px * .86 / z; this.breit = px / z;
+    // Ist das Dach nicht im Bild, rutscht die Blase nach unten vor das Haus, aber nie davon weg
+    if (unten > y) { y = Math.max(y, Math.min(unten, k.welt(0, 62).y + hoch)); const l = k.welt(12, 0).x + this.breit / 2, r = k.welt(innerWidth - 12, 0).x - this.breit / 2; x = Math.max(x - 60, Math.min(x + 60, Math.max(l, Math.min(r, x)))); }
+    // Beim Erscheinen ein kleiner Schwung, danach nur ab und zu ein kleiner Hüpfer, jedes Haus zu seiner Zeit
+    const a = Math.min(1, (zeit - this.seit) / 350), auf = a < .55 ? .85 + .23 * (a / .55) : 1.08 - .08 * ((a - .55) / .45), h = (zeit + nr * 1370) % 6000; y -= h < 480 ? Math.sin(h / 480 * Math.PI) * 4 / z : 0;
+    const m = px / 64 / z * auf, d = 44000 + y * .01, setze = (im: Bild, dx: number, dy: number, g: number, tiefe: number) => im.setPosition(x + dx * m, y + dy * m).setScale((im.getData('mx') as number) * m * g).setDepth(d + tiefe);
+    setze(t.dunkel, 0, 5, 1.1, -.0008); setze(t.hell, 0, 2, 1.08, -.0004); // heller Rand und weicher Schatten lösen die Blase vom bunten Haus dahinter
+    setze(t.b, 0, 0, 1, 0); setze(t.s, fertig ? -4 : 0, -26, fertig ? .76 : .66, .002); setze(t.haken, 28, -41, 1.08, .004); setze(t.zahl, 28, -14, 1, .005); t.n.setPosition(x + 28 * m, y - 13.6 * m).setScale(m * (this.zahl > 9 ? .19 : .24)).setDepth(d + .006);
+    const g = 1 - (zeit - this.glanz) / 1800; t.schein.setVisible(g > 0); if (g > 0) t.schein.setPosition(x, y - 25 * m).setScale(this.breit * 2.4 / t.schein.width).setAlpha(Math.min(1, g * 1.6)).setDepth(d - .0012);
+  }
+  /** kurzes Leuchten in dem Augenblick, in dem etwas fertig wird */
+  blitz(zeit: number) { this.glanz = zeit; }
+  /** Liegt der Finger auf der Blase? Etwas Luft drumherum, damit man sie leicht trifft. */
+  trifft(x: number, y: number) { const b = this.teile?.b, r = 6 / this.farm.kamera.zoom; return !!this.ware && !!b && Math.abs(x - b.x) < this.breit * .56 + r && y < b.y + r && y > b.y - this.breit * .78 - r; }
+  get ort() { const b = this.teile?.b; return this.ware && b ? { x: b.x, y: b.y - this.breit * .4 } : null; }
+  weg() { if (this.teile) for (const o of Object.values(this.teile)) o.destroy(); this.teile = undefined; this.ware = ''; }
 }
 /** läuft über Wegpunkte. name = Bild von vorn, name_h = Bild von hinten, dazu _geht = mitten im Schritt */
 export class Figur {

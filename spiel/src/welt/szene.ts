@@ -9,16 +9,17 @@ import { ui } from '../ui/ui';
 import { ansicht, bilderFuer, type Ansicht, type GehegeAnsicht, type HaustierAnsicht } from './ansichten';
 import { Baumodus } from './baumodus';
 import { G, datei, gib, type Bild } from './grafik';
-import { bild, feldAn, flaeche, grenze, jahresschmuck, mitte, rahmen, waldrand, wiesenkraut, wildnis, wuerfel, type Zier } from './karte';
+import { bild, feldAn, flaeche, grenze, imWeg, jahresschmuck, mitte, rahmen, waldrand, wiesenkraut, wildnis, wuerfel, type Zier } from './karte';
 import { Kamera } from './kamera';
 import { Leben, jahreszeit } from './leben';
 import { Rand } from './rand';
+import { Zauber } from './wunder';
 
-const KERN = ['wiese', 'schatten', 'blase', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'baum_4', 'busch', 'busch_2', 'busch_3', 'fels', 'fels_2', 'fels_3', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'wasser', 'see_maske', 'strasse', 'anleger', 'planke', 'strasse_ende', 'ladeplatz', 'uferweg', 'seeweg', 'see', 'wagen'];
+const KERN = ['wiese', 'schatten', 'blase', 'blase_fertig', 'haken', 'zahl', 'funke', 'wolke', 'feld', 'weizen_1', 'baum_1', 'baum_2', 'baum_3', 'baum_4', 'busch', 'busch_2', 'busch_3', 'fels', 'fels_2', 'fels_3', 'tuempel', 'zaun', 'verkauf', 's_muenze', 'fluss', 'wasser', 'see_maske', 'strasse', 'anleger', 'planke', 'strasse_ende', 'ladeplatz', 'uferweg', 'seeweg', 'see', 'wagen'];
 export class Farm extends Phaser.Scene {
-  kamera!: Kamera; bau!: Baumodus; rand!: Rand; leben!: Leben;
+  kamera!: Kamera; bau!: Baumodus; rand!: Rand; leben!: Leben; zauber!: Zauber;
   ansichten = new Map<number, Ansicht>(); private formen = new Map<number, string>(); private raster = new Map<string, number>(); private wege = new Set<string>();
-  private wald = new Map<string, Bild[]>(); private winde: Bild[] = []; private ordnung: { f: Flaeche; t: number }[] = []; private land = ''; private zaun: Bild[] = []; private nebel = new Map<string, Bild[]>();
+  private wald = new Map<string, Bild[]>(); private winde: Bild[] = []; private kraut: [Zier, Bild][] = []; private ordnung: { f: Flaeche; t: number }[] = []; private land = ''; private zaun: Bild[] = []; private nebel = new Map<string, Bild[]>();
   /** Fotomodus: keine Sprechblasen, Antippen tut nichts */ still = false;
   private wach = 0; private dpr = 1; private letztesFeld = -1;
   constructor() { super('farm'); }
@@ -35,10 +36,10 @@ export class Farm extends Phaser.Scene {
     for (let x = -900; x < 5500; x += k) for (let y = -1700; y < 1750; y += k) this.add.image(x, y, 'wiese').setOrigin(0).setScale(w.mass * 1.0006).setDepth(-10);
     for (const z of waldrand()) { const vorn = z.x > LAND.groesse || z.y < 0, p = bild(z.x, z.y); this.zier(z, (vorn ? 30000 : 10) + (p.y + 2000) * .01); }
     // Gräser und Wiesenblumen: eigene, deckende Bilder. Nach Sorte geordnet, dann zeichnet das Handy sie in wenigen Zügen. Äcker und Gebäude liegen darüber.
-    for (const z of wiesenkraut()) { const p = bild(z.x, z.y); gib(this.add.image(p.x, p.y, 'leer'), z.bild, z.gross, z.x * 10 % 2 < 1).setDepth(.9); }
+    for (const z of wiesenkraut()) { const p = bild(z.x, z.y); this.kraut.push([z, gib(this.add.image(p.x, p.y, 'leer'), z.bild, z.gross, z.x * 10 % 2 < 1).setDepth(.9)]); }
     for (const z of jahresschmuck(jahreszeit())) { const p = bild(z.x, z.y); gib(this.add.image(p.x, p.y, 'leer'), z.bild, z.gross).setDepth(3); }
     const m = bild(30, 6);
-    this.kamera = new Kamera(this.game.canvas, this.ziel(), m.x, m.y - 35); this.bau = new Baumodus(this); this.rand = new Rand(this); this.leben = new Leben(this);
+    this.kamera = new Kamera(this.game.canvas, this.ziel(), m.x, m.y - 35); this.bau = new Baumodus(this); this.rand = new Rand(this); this.leben = new Leben(this); this.zauber = new Zauber(this);
     this.scale.on('resize', () => this.messen()); this.messen();
     spiel.beiAenderung((a, e) => { if (a && e?.ok) { this.abgleich(); this.wecken(); } });
     this.abgleich(); ui.bereit(this);
@@ -61,7 +62,7 @@ export class Farm extends Phaser.Scene {
     }
     for (const [nr, v] of this.ansichten) if (!da.has(nr)) { v.weg(); this.ansichten.delete(nr); this.formen.delete(nr); anders = true; }
     const land = s.land.join('|'), neuLand = land !== this.land; if (land !== this.land) { this.land = land; this.kamera.rahmen(rahmen(s.land)); anders = true; }
-    if (anders) this.sortieren(neuLand);
+    if (anders) { this.sortieren(neuLand); const l = s.dinge.map(flaeche); for (const [z, im] of this.kraut) im.setVisible(!imWeg(z.x, z.y, z.gross, l)); } // Gräser und Blumen weichen allem Gebauten und kommen danach wieder
   }
   private sortieren(anders = false) {
     const s = spiel.stand, p = LAND.parzelle, n = LAND.groesse / p, l = s.dinge.map(flaeche), fremd: string[] = [];
@@ -212,8 +213,8 @@ export class Farm extends Phaser.Scene {
   }
   private werk(d: Ding) {
     if (!fertige(d.arbeit, spiel.jetzt()).length) { ui.werk(d.nr); return; }
-    const e = spiel.tu({ art: 'abholen', ding: d.nr }), p = mitte(d);
-    if (e.ok) { this.funken(p.x, p.y + 30, 10); ui.fliegen(e.plus, p.x, p.y + 20, 0, e.ep); }
+    const p = this.ansichten.get(d.nr)?.blasenOrt ?? mitte(d), e = spiel.tu({ art: 'abholen', ding: d.nr });
+    if (e.ok) { this.funken(p.x, p.y, 10); ui.fliegen(e.plus, p.x, p.y, 0, e.ep); }
   }
   private gehege(d: Ding) {
     const v = this.ansichten.get(d.nr) as GehegeAnsicht, jetzt = spiel.jetzt(), t = d.tiere ?? [], art = TIERE[tierArt(d)!], p = mitte(d);
@@ -250,6 +251,6 @@ export class Farm extends Phaser.Scene {
     for (const v of this.ansichten.values()) if (v.da) v.schritt(zeit, dt, jetzt, s);
     for (const im of this.winde) im.rotation = Math.sin(zeit / 1500 + (im.getData('wind') as number)) * .009;
     for (const l of this.nebel.values()) for (const n of l) n.x = (n.getData('x') as number) + Math.sin(zeit / 5200 + (n.getData('w') as number)) * 26;
-    this.rand.schritt(zeit, dt, jetzt, s); this.leben.schritt(zeit, dt); this.bau.schritt(zeit); ui.schritt();
+    this.rand.schritt(zeit, dt, jetzt, s); this.leben.schritt(zeit, dt); this.zauber.schritt(dt, s); this.bau.schritt(zeit); ui.schritt();
   }
 }

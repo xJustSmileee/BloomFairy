@@ -16,6 +16,7 @@ export * from './daten/deko';
 export * from './daten/aufgaben';
 export * from './daten/fische';
 export * from './daten/dorf';
+export * from './daten/wunder';
 
 /** Kornspeicher und Lagerhaus wachsen getrennt. stueck = so viel braucht man von jedem der drei Baumaterialien */
 export const LAGER = { start: 50, jeStufe: 25, stueck: (stufe: number) => Math.min(15, stufe) };

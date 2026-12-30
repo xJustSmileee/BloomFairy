@@ -793,21 +793,21 @@
  },
  "blase": {
   "anker": [
-   128,
-   250
+   126,
+   215
   ],
   "groesse": [
    256,
    256
   ],
-  "mass": 0.25,
+  "mass": 0.26667,
   "sichtbar": [
-   20,
-   7,
-   236,
-   253
+   8,
+   41,
+   248,
+   215
   ],
-  "platzhalter": true
+  "platzhalter": false
  },
  "funke": {
   "anker": [
@@ -12344,6 +12344,438 @@
    2,
    274,
    144
+  ],
+  "platzhalter": false
+ },
+ "blase_fertig": {
+  "anker": [
+   128,
+   219
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.26667,
+  "sichtbar": [
+   8,
+   37,
+   248,
+   219
+  ],
+  "platzhalter": false
+ },
+ "haken": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.09167,
+  "sichtbar": [
+   9,
+   8,
+   246,
+   248
+  ],
+  "platzhalter": false
+ },
+ "zahl": {
+  "anker": [
+   128,
+   128
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.09167,
+  "sichtbar": [
+   9,
+   8,
+   246,
+   248
+  ],
+  "platzhalter": false
+ },
+ "fee_sitzt": {
+  "anker": [
+   64.0,
+   101.2
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.42982,
+  "sichtbar": [
+   7,
+   2,
+   121,
+   126
+  ],
+  "platzhalter": false
+ },
+ "fee_nascht": {
+  "anker": [
+   63.5,
+   101.2
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.41026,
+  "sichtbar": [
+   5,
+   2,
+   122,
+   126
+  ],
+  "platzhalter": false
+ },
+ "fee_fliegt": {
+  "anker": [
+   64.0,
+   64.0
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.45161,
+  "sichtbar": [
+   2,
+   9,
+   126,
+   119
+  ],
+  "platzhalter": false
+ },
+ "fee_winkt": {
+  "anker": [
+   64.0,
+   63.5
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.42742,
+  "sichtbar": [
+   2,
+   3,
+   126,
+   124
+  ],
+  "platzhalter": false
+ },
+ "falter_1": {
+  "anker": [
+   64.0,
+   63.5
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.35484,
+  "sichtbar": [
+   2,
+   22,
+   126,
+   105
+  ],
+  "platzhalter": false
+ },
+ "falter_2": {
+  "anker": [
+   64.0,
+   63.5
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.35484,
+  "sichtbar": [
+   2,
+   21,
+   126,
+   106
+  ],
+  "platzhalter": false
+ },
+ "falter_3": {
+  "anker": [
+   64.0,
+   64.0
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.35484,
+  "sichtbar": [
+   2,
+   20,
+   126,
+   108
+  ],
+  "platzhalter": false
+ },
+ "note_1": {
+  "anker": [
+   63.5,
+   64.0
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.17172,
+  "sichtbar": [
+   14,
+   2,
+   113,
+   126
+  ],
+  "platzhalter": false
+ },
+ "note_2": {
+  "anker": [
+   64.0,
+   64.0
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.19355,
+  "sichtbar": [
+   2,
+   5,
+   126,
+   123
+  ],
+  "platzhalter": false
+ },
+ "note_3": {
+  "anker": [
+   64.0,
+   64.0
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.24324,
+  "sichtbar": [
+   27,
+   2,
+   101,
+   126
+  ],
+  "platzhalter": false
+ },
+ "lichtgeist": {
+  "anker": [
+   64.0,
+   64.0
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.29032,
+  "sichtbar": [
+   2,
+   2,
+   126,
+   126
+  ],
+  "platzhalter": false
+ },
+ "s_wunder": {
+  "anker": [
+   64.0,
+   64.0
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.35484,
+  "sichtbar": [
+   2,
+   6,
+   126,
+   122
+  ],
+  "platzhalter": false
+ },
+ "biene": {
+  "anker": [
+   64.0,
+   63.5
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.18548,
+  "sichtbar": [
+   2,
+   6,
+   126,
+   121
+  ],
+  "platzhalter": false
+ },
+ "honigherz": {
+  "anker": [
+   64.0,
+   63.5
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.29032,
+  "sichtbar": [
+   2,
+   4,
+   126,
+   123
+  ],
+  "platzhalter": false
+ },
+ "traum": {
+  "anker": [
+   2,
+   104
+  ],
+  "groesse": [
+   128,
+   128
+  ],
+  "mass": 0.24194,
+  "sichtbar": [
+   2,
+   24,
+   126,
+   104
+  ],
+  "platzhalter": false
+ },
+ "wunder_bluetentanz": {
+  "anker": [
+   128.0,
+   127.5
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.59524,
+  "sichtbar": [
+   2,
+   10,
+   254,
+   245
+  ],
+  "platzhalter": false
+ },
+ "wunder_fruehstueck": {
+  "anker": [
+   127.5,
+   128.0
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.76142,
+  "sichtbar": [
+   29,
+   2,
+   226,
+   254
+  ],
+  "platzhalter": false
+ },
+ "wunder_huehnerkonzert": {
+  "anker": [
+   128.0,
+   128.0
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.59524,
+  "sichtbar": [
+   2,
+   28,
+   254,
+   228
+  ],
+  "platzhalter": false
+ },
+ "wunder_kaetzchen": {
+  "anker": [
+   127.5,
+   128.0
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.59761,
+  "sichtbar": [
+   2,
+   2,
+   253,
+   254
+  ],
+  "platzhalter": false
+ },
+ "wunder_laternenzauber": {
+  "anker": [
+   128.0,
+   127.5
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.59524,
+  "sichtbar": [
+   2,
+   45,
+   254,
+   210
+  ],
+  "platzhalter": false
+ },
+ "wunder_bienenherz": {
+  "anker": [
+   128.0,
+   128.0
+  ],
+  "groesse": [
+   256,
+   256
+  ],
+  "mass": 0.6,
+  "sichtbar": [
+   3,
+   2,
+   253,
+   254
   ],
   "platzhalter": false
  }

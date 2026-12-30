@@ -19,13 +19,14 @@ import { markt, zeitungUhr, type MarktAktion } from './teile/markt';
 import { schiff, schiffUhr, type SchiffAktion } from './teile/schiff';
 import { tiere, type TierAktion } from './teile/tiere';
 import { werke, type WerkAktion } from './teile/werke';
+import { wunder, type WunderAktion } from './teile/wunder';
 export * from './stand';
 export { neuerStand, VERSION } from './anfang';
 export { lesen, zeitHeilen } from './umwandeln';
 export type { Grund } from './kontext';
 
-export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | BesuchAktion | MarktAktion | FreudeAktion | HelferAktion | AufgabenAktion | AngelAktion | DorfAktion | { art: 'uhr' };
-const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, ...besucher, ...markt, ...belohnungen, ...helfer, ...aufgaben, ...angeln, ...dorf, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
+export type Aktion = FeldAktion | TierAktion | WerkAktion | AuftragAktion | LagerAktion | BauAktion | BaumAktion | LandAktion | SchiffAktion | BesuchAktion | MarktAktion | FreudeAktion | HelferAktion | AufgabenAktion | AngelAktion | DorfAktion | WunderAktion | { art: 'uhr' };
+const REGELN = { ...felder, ...tiere, ...werke, ...auftraege, ...lager, ...bauen, ...baeume, ...land, ...schiff, ...besucher, ...markt, ...belohnungen, ...helfer, ...aufgaben, ...angeln, ...dorf, ...wunder, uhr: () => {} } as Record<string, (k: Kontext, a: Aktion) => Antwort>;
 const UHREN: Uhr[] = [tafelUhr, schiffUhr, besuchUhr, zeitungUhr, truheUhr, wocheUhr, tageUhr, koederUhr];
 /** true: von selbst ist etwas fällig, dann soll die Anzeige die Aktion „uhr“ schicken */
 export const uhrFaellig = (s: Stand, jetzt: number) => UHREN.some((u) => u.naechste(s, jetzt) <= jetzt);

@@ -1,6 +1,6 @@
 // Spielstände lesen. Ältere Fassungen werden Schritt für Schritt auf den neuesten Aufbau gebracht, nie weggeworfen.
 import { neuerStand, VERSION } from './anfang';
-import { ANFANG, AUFGABEN, BESUCHER, ERFOLGE, FISCHE, FREUND, FREUNDE, FUNDORTE, FUND_TEXTE, LAND, MARKT, PFLANZEN, PRODUKTE, PROJEKTE, RAD, SAISON, STUFE_MAX, TRAENKE, TRANK_VOLL, TRUHE, WAREN, objekt, type Menge, type Trank } from './daten';
+import { ANFANG, AUFGABEN, BESUCHER, ERFOLGE, FISCHE, FREUND, FREUNDE, FUNDORTE, FUND_TEXTE, LAND, MARKT, PFLANZEN, PRODUKTE, PROJEKTE, RAD, SAISON, STUFE_MAX, TRAENKE, TRANK_VOLL, TRUHE, WAREN, WUNDER, objekt, type Menge, type Trank } from './daten';
 import { freierPlatz, neuesDing, type Arbeit, type Auftrag, type Beet, type Stand, type Zeit } from './stand';
 import { lohnEp } from './teile/auftraege';
 
@@ -43,6 +43,8 @@ const SCHRITTE: Record<number, (s: Roh, jetzt: number) => Roh> = {
     const p = freierPlatz(s, 2, 35, 4); if (p) s.dinge.push(neuesDing(s.naechsteNr++, 'futterkueche', p.x, p.y)); else s.kiste = { ...s.kiste, futterkueche: 1 };
     return s;
   },
+  // 10 -> 11: das Buch der kleinen Wunder
+  10: (s: Roh) => ({ ...s, version: 11, wunder: {} }),
 };
 /** Einzelne kaputte Stellen werden repariert, damit eine Farm nie ganz verloren geht: Unbekanntes fällt weg, krumme Zahlen werden gerade. */
 function heilen(s: Stand): Stand {
@@ -66,6 +68,7 @@ function heilen(s: Stand): Stand {
   s.freunde = FREUNDE.map((_, i) => { const f = s.freunde[i] as Roh, p = heil(f?.p); return { p, ab: heil(f?.ab), geholt: Math.min(FREUND.herzen.filter((n) => p >= n).length, heil(f?.geholt)) }; });
   s.dorf = { fertig: Math.min(PROJEKTE.length, heil(s.dorf.fertig)), gegeben: paar(s.dorf.gegeben, (w) => Object.hasOwn(WAREN, w)) }; s.staub = heil(s.staub); s.traenke = paar(s.traenke, (t) => Object.hasOwn(TRAENKE, t)); for (const t of Object.keys(s.traenke) as Trank[]) if (!(s.traenke[t] = Math.min(TRAENKE[t].male * TRANK_VOLL, s.traenke[t]!))) delete s.traenke[t];
   s.sammlung = { buch: paar(s.sammlung.buch, (d) => Object.hasOwn(FUND_TEXTE, d)), geholt: Object.fromEntries(Object.keys(objekteIn(s.sammlung.geholt) ? s.sammlung.geholt : {}).filter((r) => Object.hasOwn(FUNDORTE, r)).map((r) => [r, 1])) }; for (const d of Object.keys(s.sammlung.buch)) if (!s.sammlung.buch[d]) delete s.sammlung.buch[d];
+  s.wunder = Object.fromEntries(Object.entries(s.wunder).filter(([w, q]) => Object.hasOwn(WUNDER, w) && zahl(q?.ab)));
   const e = s.see; e.koeder = heil(e.koeder); e.ab = heil(e.ab); if (e.haken && !(Object.hasOwn(FISCHE, e.haken.fisch) && zahl(e.haken.cm))) e.haken = null; e.buch = Object.fromEntries(Object.entries(e.buch).filter(([f, q]) => Object.hasOwn(FISCHE, f) && zahl(q?.n) && zahl(q?.cm)));
   return s;
 }

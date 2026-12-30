@@ -2,7 +2,7 @@
 export interface Ziel { tippen(px: number, py: number): void; greifen(px: number, py: number): boolean; wischen(px: number, py: number): void; loslassen(): void; beruehrt(): void; halten(px: number, py: number): boolean }
 export class Kamera {
   x = 0; y = 0; zoom = 1; private vx = 0; private vy = 0; private finger = new Map<number, { x: number; y: number }>();
-  private rand = { x0: -1000, x1: 1000, y0: -560, y1: 560 }; private uhr = 0; private fahrt: { x: number; y: number } | null = null;
+  private rand = { x0: -1000, x1: 1000, y0: -560, y1: 560 }; private uhr = 0; private fahrt: { x: number; y: number; zoom: number } | null = null;
   private start = { x: 0, y: 0, t: 0 }; private weit = false; private wischt = false; private mehrere = false; private letzte = 0;
   constructor(el: HTMLElement, private ziel: Ziel, x: number, y: number) {
     this.zoom = Math.min(1.1, Math.max(this.min, innerHeight / 565)); this.x = x; this.y = y;
@@ -11,9 +11,10 @@ export class Kamera {
     el.addEventListener('wheel', (e) => { e.preventDefault(); this.zoomen(Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); ziel.beruehrt(); }, { passive: false });
     addEventListener('resize', () => this.grenzen());
   }
+  /** liegt gerade ein Finger auf dem Bild? */ get beruehrt() { return this.finger.size > 0; }
   rahmen(r: { x0: number; x1: number; y0: number; y1: number }) { this.rand = r; this.grenzen(); }
-  /** sanft zu einem Punkt fahren */
-  hin(x: number, y: number) { this.fahrt = { x, y }; this.vx = this.vy = 0; }
+  /** sanft zu einem Punkt fahren, auf Wunsch auch näher heran */
+  hin(x: number, y: number, zoom = this.zoom) { this.fahrt = { x, y, zoom }; this.vx = this.vy = 0; }
   private get min() { return Math.max(.38, innerWidth / (this.rand.x1 - this.rand.x0), innerHeight / (this.rand.y1 - this.rand.y0)); }
   welt = (cx: number, cy: number) => ({ x: this.x + (cx - innerWidth / 2) / this.zoom, y: this.y + (cy - innerHeight / 2) / this.zoom });
   schirm = (x: number, y: number) => ({ x: (x - this.x) * this.zoom + innerWidth / 2, y: (y - this.y) * this.zoom + innerHeight / 2 });
@@ -62,7 +63,7 @@ export class Kamera {
   /** gibt true zurück, solange sich etwas bewegt */
   schritt(dt: number): boolean {
     const z = this.fahrt;
-    if (z) { const k = 1 - Math.exp(-dt / 160), x = this.x, y = this.y; this.x += (z.x - x) * k; this.y += (z.y - y) * k; this.grenzen(); if (Math.hypot(this.x - x, this.y - y) < .3) this.fahrt = null; return true; }
+    if (z) { const k = 1 - Math.exp(-dt / 160), x = this.x, y = this.y, n = this.zoom; this.zoom += (z.zoom - n) * k; this.x += (z.x - x) * k; this.y += (z.y - y) * k; this.grenzen(); if (Math.hypot(this.x - x, this.y - y) < .3 && Math.abs(this.zoom - n) < .001) this.fahrt = null; return true; }
     if (this.finger.size || Math.hypot(this.vx, this.vy) < .01) return this.finger.size > 0;
     this.x += this.vx * dt; this.y += this.vy * dt; const k = Math.exp(-dt / 260); this.vx *= k; this.vy *= k; this.grenzen(); return true;
   }

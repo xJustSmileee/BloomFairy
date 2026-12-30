@@ -3,6 +3,7 @@ import type Phaser from 'phaser';
 import { BAEUME, HAUSTIERE, TIERE, kantenlaengeVon, objekt, type Ware } from '../regeln/daten';
 import { fertige, hat, imLand, reicht, tierArt, wuchs, type Ding, type Stand } from '../regeln/kern';
 import { G, gib, holen, tierBild, trifftBild, type Bild } from './grafik';
+import { Blase, type BlasenArt } from './figur';
 import { bild, feldAn, hindernisBild, mitte } from './karte';
 import type { Farm } from './szene';
 
@@ -10,12 +11,12 @@ export class Ansicht {
   /** Teile, die beim Antippen federn */ koerper: Bild[] = [];
   protected alles: Phaser.GameObjects.GameObject[] = [];
   protected p: { x: number; y: number };
-  private sprech?: { b: Bild; s: Bild; ware: string };
+  protected sprech?: Blase;
   constructor(readonly farm: Farm, public d: Ding, public t: number) { this.p = mitte(d); this.bauen(); }
   protected bauen() {}
   schritt(_zeit: number, _dt: number, _jetzt: number, _s: Stand) {}
   get da() { return this.alles.length > 0; }
-  weg() { for (const o of this.alles) { this.farm.tweens.killTweensOf(o); o.destroy(); } this.alles = []; this.koerper = []; this.sprech = undefined; }
+  weg() { for (const o of this.alles) { this.farm.tweens.killTweensOf(o); o.destroy(); } this.alles = []; this.koerper = []; this.sprech?.weg(); this.sprech = undefined; }
   /** neue Zeichenreihenfolge: einfach neu aufstellen */
   umhaengen(t: number) { this.weg(); this.t = t; this.bauen(); }
   verstecken() { this.weg(); }
@@ -32,17 +33,15 @@ export class Ansicht {
     else if (G['boden_' + b]) { this.dazu('boden_' + b, 1); this.dazu('gras_' + b, this.t + 1); }
     else this.schatten(b * .98);
   }
-  /** Blase über dem Ding, ware leer = keine */
-  protected blase(ware: string, zeit: number, hoch: number, dx = 0, gross = 1) {
-    if (this.farm.still) ware = '';
-    const k = gross * Math.min(1.9, Math.max(1, .95 / this.farm.kamera.zoom)); // von weit weg gesehen bleibt die Blase gut lesbar
-    if (!this.sprech) { if (!ware) return; this.sprech = { b: this.dazu('blase', 44000, 1, this.p.x + dx, this.p.y - hoch, false), s: this.dazu(ware, 44001, .58, this.p.x + dx, this.p.y - hoch, false), ware }; }
-    const b = this.sprech;
-    if (b.ware !== ware) { b.ware = ware; b.b.setVisible(!!ware); b.s.setVisible(!!ware); if (ware) gib(b.s, ware, .58); }
-    const y = this.p.y - hoch + Math.sin(zeit / 420) * 3; b.b.y = y; b.s.y = y - 35 * k; for (const im of [b.b, b.s]) im.setScale((im.getData('mx') as number) * k, (im.getData('my') as number) * k);
+  /** Blase über dem Ding, ware leer = keine. Golden mit Haken heißt: abholbereit. */
+  protected blase(ware: string, zeit: number, hoch: number, art: BlasenArt = {}) {
+    if (!this.sprech) { if (!ware) return; this.sprech = new Blase(this.farm); }
+    this.sprech.zeige(ware, this.p.x, this.p.y - hoch, zeit, { unten: this.p.y + kantenlaengeVon(this.d.typ) * 24 - 12, nr: this.d.nr, ...art });
   }
   /** die Blase lässt sich auch selbst antippen */
-  trifftBlase(x: number, y: number) { const b = this.sprech; return !!b?.ware && Math.abs(x - b.b.x) < 36 * b.b.scaleY * 4 && y < b.b.y + 6 && y > b.b.y - 70 * b.b.scaleY * 4; }
+  trifftBlase(x: number, y: number) { return !!this.sprech?.trifft(x, y); }
+  /** von hier fliegt das Abgeholte los */
+  get blasenOrt() { return this.sprech?.ort ?? { x: this.p.x, y: this.p.y - 20 }; }
   trifft(x: number, y: number) {
     const f = feldAn(x, y), b = kantenlaengeVon(this.d.typ);
     if (f.x > this.d.x && f.x < this.d.x + b && f.y > this.d.y && f.y < this.d.y + b) return true;
@@ -84,26 +83,14 @@ class Feld extends Ansicht {
 /** wo Rauch oder Staub aufsteigt, in Spielpixeln neben der Mitte */
 const RAUCH: Record<string, [number, number]> = { muehle: [10, -40], baeckerei: [77, -168], futterkueche: [72, -128], molkerei: [47, -165], zuckermuehle: [1, -162], grill: [71, -152], saftpresse: [0, -170], webstube: [0, -165], marmelade: [10, -170], naeherei: [0, -140], kerzen: [0, -200], suppe: [0, -130], konditorei: [0, -180], teestube: [100, -110], eis: [0, -195], schoko: [0, -165], schmelze: [30, -165], goldschmied: [40, -150] };
 class Werkstatt extends Ansicht {
-  declare private ware: Bild[]; declare private rauch: number; declare private schein: Phaser.GameObjects.Image; private war = -1;
-  protected bauen() {
-    this.ware = []; this.rauch = 0; this.haus(this.d.typ);
-    this.schein = this.farm.add.image(this.p.x, this.p.y, 'schein').setBlendMode('ADD').setTint(0xffd76a).setDepth(this.t + 1.9).setVisible(false); this.alles.push(this.schein);
-  }
+  declare private rauch: number; private war = -1;
+  protected bauen() { this.rauch = 0; this.haus(this.d.typ); }
   schritt(zeit: number, dt: number, jetzt: number) {
     const l = this.d.arbeit ?? [], fertig = fertige(l, jetzt), k = this.m ? -1 : 1;
-    // Fertig: Blase mit der Ware über dem Dach, wie bei den Tieren. Im Augenblick des Fertigwerdens hüpft das Haus und es funkelt.
-    const g = G[this.d.typ], oben = g ? (g.anker[1] - g.sichtbar[1]) * g.mass : 180;
-    this.blase(fertig.length ? 's_' + fertig[0].ware : '', zeit, Math.min(155, Math.max(96, oben * .74)), 0, 1.15);
-    if (this.war >= 0 && fertig.length > this.war) { this.farm.federn(this.d.nr); this.farm.funken(this.p.x, this.p.y - oben * .6, 14); } this.war = fertig.length;
-    this.schein.setVisible(!!fertig.length); if (fertig.length) this.schein.setPosition(this.p.x + k * (24 + (Math.min(5, fertig.length) - 1) * 16), this.p.y + 40).setAlpha(.55 + Math.sin(zeit / 300) * .2);
-    // Fertiges liegt außerdem sichtbar vor dem Gebäude
-    fertig.slice(0, 5).forEach((x, i) => {
-      let im = this.ware[i];
-      if (!im) im = this.ware[i] = this.dazu('s_' + x.ware, this.t + 2 + i * .1, .8, this.p.x + k * (24 + i * 36), this.p.y + 62 - i * 14, false).setData('ware', '');
-      if (im.getData('ware') !== x.ware) { gib(im, 's_' + x.ware, .8).setData('ware', x.ware).setVisible(true).setScale(0); this.farm.tweens.add({ targets: im, scale: .8 * .25, duration: 350, ease: 'Back.Out' }); }
-      im.y = this.p.y + 58 - i * 14 - Math.abs(Math.sin(zeit / 380 + i * .5)) * 5;
-    });
-    this.ware.slice(fertig.length).forEach((im) => im.setVisible(false).setData('ware', ''));
+    // Fertiges zeigt allein die goldene Blase. Am Boden sähe es aus wie die gemalten Säcke und Körbe und verschwände hinter dem Nachbarhaus.
+    const g = G[this.d.typ], oben = g ? (g.anker[1] - g.sichtbar[1]) * g.mass : 180, sorten = [...new Set(fertig.map((x) => x.ware))], w = sorten[Math.floor(zeit / 2500) % sorten.length]; // verschiedene Waren zeigen sich abwechselnd
+    this.blase(w ? 's_' + w : '', zeit, Math.max(90, oben * .78), { fertig: true, zahl: fertig.reduce((n, x) => n + (x.ware === w ? x.anzahl : 0), 0) });
+    if (this.war >= 0 && fertig.length > this.war) { this.farm.federn(this.d.nr); this.farm.funken(this.p.x, this.p.y - oben * .6, 14); this.sprech?.blitz(zeit); } this.war = fertig.length;
     if (l.length <= fertig.length) return;
     // bei der Arbeit: sanftes Schnaufen und Dampf oder Mehlstaub
     const im = this.koerper[0], mx = im.getData('mx') as number, my = im.getData('my') as number;
@@ -150,7 +137,7 @@ class Gehege extends Ansicht {
   schritt(zeit: number, dt: number, jetzt: number, s: Stand) {
     const t = this.d.tiere ?? [], art = TIERE[this.art]; while (this.laeufer.length < t.length) this.laeufer.push(this.neu(this.laeufer.length));
     const da = t.some((h) => h && h.fertig <= jetzt), leer = t.some((h) => !h);
-    this.blase(da ? 's_' + art.gibt : leer && hat(s, art.futter as Ware) ? 's_' + art.futter : '', zeit, 186);
+    this.blase(da ? 's_' + art.gibt : leer && hat(s, art.futter as Ware) ? 's_' + art.futter : '', zeit, 186, { fertig: da, zahl: da ? t.filter((h) => h && h.fertig <= jetzt).length : 0 });
     this.laeufer.forEach((h, i) => {
       const dx = h.zx - h.x, dy = h.zy - h.y, weg = Math.hypot(dx, dy); let huepf = 0, neig = 0, flach = 1, wie: '' | '_pickt' | '_schlaeft' = '';
       if (weg > .03) { const v = Math.min(weg, dt * .00055); h.x += dx / weg * v; h.y += dy / weg * v; h.t += dt * .013; huepf = Math.abs(Math.sin(h.t)) * 5; neig = Math.sin(h.t) * .05; if (Math.abs(dx + dy) > .02) h.links = this.m ? dx + dy > 0 : dx + dy < 0; }
@@ -168,6 +155,9 @@ class Gehege extends Ansicht {
   }
   tierPunkt(i: number) { const h = this.laeufer[i]; return h ? { x: h.im.x, y: h.im.y - 20 } : this.p; }
   gabePunkt(i: number) { const h = this.laeufer[i]; return h ? { x: h.gabe.x, y: h.gabe.y } : this.p; }
+  /** für das Hühnerkonzert: stehen bleiben und im Takt hüpfen */
+  stillhalten(i: number) { const h = this.laeufer[i]; if (h) { h.zx = h.x; h.zy = h.y; h.ruhe = 1500; } }
+  gackern(i: number, ms: number) { const h = this.laeufer[i]; if (h) h.froh = ms; }
   freude(i: number) { const h = this.laeufer[i]; if (h) h.froh = 1000; }
 }
 export type GehegeAnsicht = Gehege;
@@ -190,26 +180,36 @@ class Bienenstock extends Ansicht {
     this.bienen = Array.from({ length: 4 }, () => this.farm.add.image(this.p.x, this.p.y - 50, 'funke').setScale(.24).setTint(0xffc81e).setDepth(this.t + 5).setVisible(false)); this.alles.push(...this.bienen);
   }
   schritt(zeit: number, _dt: number, jetzt: number) {
-    const h = this.d.honig, fertig = !!h && h.fertig <= jetzt; this.blase(fertig ? 's_honig' : '', zeit, 104);
+    const h = this.d.honig, fertig = !!h && h.fertig <= jetzt; this.blase(fertig ? 's_honig' : '', zeit, 104, { fertig: true });
     this.bienen.forEach((b, i) => { const a = zeit / (620 + i * 90) + i * 1.7; b.setVisible(!!h && !fertig).setPosition(this.p.x + Math.cos(a) * (44 + i * 10), this.p.y - 52 + Math.sin(a * 2.3) * 22 + i * 7).setDepth(this.t + (Math.sin(a) > 0 ? 5 : -.5)); });
   }
 }
 /** Haustier: Körbchen als fester Platz, das Tier spaziert drumherum und schläft satt im Körbchen */
 class Haustier extends Ansicht {
+  /** kleines Wunder: Hierhin läuft es, und hier schläft es */ declare private ruf: { x: number; y: number } | undefined; declare private bett: { x: number; y: number; t: number; links: boolean } | undefined;
   declare private tier: Bild; declare private unten: Phaser.GameObjects.Image; declare private w: { x: number; y: number; zx: number; zy: number; ruhe: number; t: number; links: boolean } | undefined;
   protected bauen() {
     this.w ??= { x: this.d.x + .5, y: this.d.y + .5, zx: this.d.x + .5, zy: this.d.y + .5, ruhe: 1500, t: 0, links: false };
     this.koerper = [this.dazu('korb_' + this.d.typ, this.t, 1.2)]; for (const h of ['_sitzt', '_schlaeft']) if (G[this.d.typ + h]) holen(this.farm, this.d.typ + h, () => {}); this.unten = this.farm.add.image(0, 0, 'schatten').setScale(.34).setAlpha(.8).setDepth(1); this.alles.push(this.unten); this.tier = this.dazu(this.d.typ, this.t + 1, .92, this.p.x, this.p.y, false);
   }
   schritt(zeit: number, dt: number, jetzt: number, s: Stand) {
-    const w = this.w!, satt = !!this.d.ruhe && this.d.ruhe.fertig > jetzt, hx = this.d.x + .5, hy = this.d.y + .5, dx = w.zx - w.x, dy = w.zy - w.y, weg = Math.hypot(dx, dy); let huepf = 0, neig = 0;
+    if (this.bett) { const b = this.bett, m = Math.abs(this.tier.getData('my') as number) * .9; this.haltung('_schlaeft'); this.tier.setPosition(b.x, b.y).setRotation(0).setScale(b.links ? -m : m, m * (1 + Math.sin(zeit / 700) * .018)).setDepth(b.t); this.unten.setVisible(false); this.blase('', zeit, 92); return; }
+    const w = this.w!, satt = !this.ruf && !!this.d.ruhe && this.d.ruhe.fertig > jetzt, hx = this.d.x + .5, hy = this.d.y + .5, dx = w.zx - w.x, dy = w.zy - w.y, weg = Math.hypot(dx, dy); let huepf = 0, neig = 0;
     if (satt && (w.zx !== hx || w.zy !== hy)) { w.zx = hx; w.zy = hy; }
     if (weg > .03) { const v = Math.min(weg, dt * .0009); w.x += dx / weg * v; w.y += dy / weg * v; w.t += dt * .014; huepf = Math.abs(Math.sin(w.t)) * 5; neig = Math.sin(w.t) * .05; if (Math.abs(dx + dy) > .02) w.links = dx + dy < 0; }
-    else if (!satt && (w.ruhe -= dt) < 0) { w.ruhe = 1500 + Math.random() * 5000; const x = hx + Math.random() * 8 - 4, y = hy + Math.random() * 8 - 4; if (this.offen(s, x, y)) { w.zx = x; w.zy = y; } }
+    else if (!satt && !this.ruf && (w.ruhe -= dt) < 0) { w.ruhe = 1500 + Math.random() * 5000; const x = hx + Math.random() * 8 - 4, y = hy + Math.random() * 8 - 4; if (this.offen(s, x, y)) { w.zx = x; w.zy = y; } }
     const p = bild(w.x, w.y), daheim = Math.hypot(w.x - hx, w.y - hy) < .3, liegt = satt && daheim, gemalt = this.haltung(liegt ? '_schlaeft' : weg > .03 ? '' : '_sitzt'), m = Math.abs(this.tier.getData('my') as number);
     this.tier.setPosition(p.x, p.y - huepf - (daheim ? 7 : 0)).setRotation(neig).setScale(w.links ? -m : m, m * (liegt ? (gemalt ? 1 : .86) + Math.sin(zeit / 700) * .015 : 1)).setDepth(daheim ? this.t + 1 : this.farm.tiefeBei(w.x, w.y));
     this.unten.setPosition(p.x, p.y).setVisible(!daheim); this.blase(!satt && hat(s, HAUSTIERE[objekt(this.d.typ)!.haustier!].futter as Ware) ? 's_herz' : '', zeit, 92);
   }
+  /** zu einer Bank laufen. true = steht daneben, false = ist unterwegs, null = kein freier Weg */
+  zurBank(bank: Ding, s: Stand): boolean | null {
+    const w = this.w!; if (this.ruf) return Math.hypot(this.ruf.x - w.x, this.ruf.y - w.y) < .06;
+    const l = [[1.35, .5], [.5, -.35], [-.35, .5], [.5, 1.35]].map(([a, b]) => ({ x: bank.x + a, y: bank.y + b })).filter((q) => this.offen(s, q.x, q.y)).sort((a, b) => Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(b.x - w.x, b.y - w.y));
+    if (l[0]) { this.ruf = l[0]; w.zx = l[0].x; w.zy = l[0].y; return false; } return null;
+  }
+  schlafen(p: { x: number; y: number }, t: number, links: boolean) { this.bett = { ...p, t, links }; }
+  aufstehen() { this.bett = this.ruf = undefined; if (this.w) this.w.ruhe = 1200; }
   /** gemalte Haltung zeigen, sobald ihr Bild geladen ist */
   private haltung(wie: '' | '_sitzt' | '_schlaeft') { const n = this.d.typ + wie, da = !!G[n] && this.farm.textures.exists(n), soll = da ? n : this.d.typ; if (this.tier.getData('name') !== soll) gib(this.tier, soll, wie === '_schlaeft' ? .82 : .92); return da; }
   /** Ziel und Weg dürfen durch kein Gebäude führen */
@@ -248,7 +248,7 @@ class Deko extends Ansicht {
 class Gebaeude extends Ansicht {
   protected bauen() { this.haus(this.d.typ === 'haus' ? 'speicher' : this.d.typ); }
   schritt(zeit: number, _dt: number, jetzt: number, s: Stand) {
-    if (this.d.typ === 'tafel') this.blase(s.auftraege.some((a) => a.ab <= jetzt && reicht(s, a.posten)) ? 's_muenze' : '', zeit, 120);
+    if (this.d.typ === 'tafel') this.blase(s.auftraege.some((a) => a.ab <= jetzt && reicht(s, a.posten)) ? 's_muenze' : '', zeit, 120, { fertig: true });
   }
 }
 /** Auf dem Marktstand liegt, was man gerade anbietet */
@@ -256,7 +256,7 @@ class Marktstand extends Ansicht {
   declare private ware: Bild[];
   protected bauen() { this.haus('marktstand'); this.ware = [-.5, 0, .5].map((x, i) => { const p = this.ort(x, -.34); return this.dazu('s_muenze', this.t + 2 + i * .1, .5, p.x, p.y - 58, false).setVisible(false).setData('name', ''); }); }
   schritt(zeit: number, _dt: number, jetzt: number, s: Stand) {
-    const l = s.markt.angebote.filter((a) => a.fertig > jetzt); this.blase(s.markt.angebote.length > l.length ? 's_muenze' : '', zeit, 150);
+    const l = s.markt.angebote.filter((a) => a.fertig > jetzt); this.blase(s.markt.angebote.length > l.length ? 's_muenze' : '', zeit, 150, { fertig: true, zahl: s.markt.angebote.length - l.length });
     this.ware.forEach((im, i) => { const n = l[i] ? 's_' + l[i].ware : ''; im.setVisible(!!n); if (n && im.getData('name') !== n) gib(im, n, .5); });
   }
 }
@@ -270,14 +270,14 @@ class Botenbaum extends Ansicht {
   protected bauen() { this.koerper = [this.dazu('botenbaum', this.t)]; this.schatten(.9); const p = this.ort(.42, -.42); this.jule = this.dazu('botin', this.t + 2, .82, p.x, p.y); }
   schritt(zeit: number, _dt: number, jetzt: number, s: Stand) {
     const w = s.botin.weg, da = !w || w.fertig <= jetzt; if (da !== this.jule.visible) { this.jule.setVisible(da); this.farm.woelkchen(this.jule.x, this.jule.y - 20, this.t + 3); }
-    const m = this.jule.getData('my') as number; this.jule.scaleY = m * (1 + Math.sin(zeit / 500) * .012); this.blase(w && da ? 's_' + w.ware : '', zeit, 135);
+    const m = this.jule.getData('my') as number; this.jule.scaleY = m * (1 + Math.sin(zeit / 500) * .012); this.blase(w && da ? 's_' + w.ware : '', zeit, 135, { fertig: true });
   }
 }
 class Baustelle extends Ansicht {
   declare private hammer: number;
   protected bauen() { this.hammer = 0; const b = kantenlaengeVon(this.d.typ); this.haus(G['baustelle_' + b] ? 'baustelle_' + b : 'fels'); }
   schritt(zeit: number, dt: number, jetzt: number) {
-    const fertig = this.d.bau!.fertig <= jetzt; this.blase(fertig ? 's_geschenk' : '', zeit, 120);
+    const fertig = this.d.bau!.fertig <= jetzt; this.blase(fertig ? 's_geschenk' : '', zeit, 120, { fertig: true });
     if (!fertig && (this.hammer += dt) > 900) { this.hammer = 0; const q = this.ort(Math.random() - .5, -.5 - Math.random() * .4); this.farm.woelkchen(q.x, q.y - 20, this.t + 3, .8); }
   }
 }
